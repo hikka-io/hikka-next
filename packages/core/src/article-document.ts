@@ -256,3 +256,48 @@ export function articleInlineText(nodes: ArticleInlineNode[]): string {
 export function isBlankArticleParagraph(nodes: ArticleInlineNode[]): boolean {
     return articleInlineText(nodes) === '';
 }
+
+function visibleBlocks(blocks: ArticleBlockNode[]): ArticleBlockNode[] {
+    return blocks.flatMap((node) => {
+        switch (node.type) {
+            case 'spoiler':
+                return [];
+            case 'blockquote':
+                return visibleBlocks(node.children);
+            case 'list':
+                return node.items.flatMap(visibleBlocks);
+            default:
+                return [node];
+        }
+    });
+}
+
+function visibleText(nodes: ArticleInlineNode[]): string {
+    return nodes
+        .map((node) => {
+            if (node.type === 'text') return node.text;
+            if (node.type === 'spoiler_inline') return '';
+            return visibleText(node.children);
+        })
+        .join('');
+}
+
+/** The first image outside spoilers, for the social preview. */
+export function firstArticleImage(blocks: ArticleBlockNode[]): string | null {
+    for (const node of visibleBlocks(blocks)) {
+        if (node.type === 'images') return node.urls[0];
+    }
+
+    return null;
+}
+
+/** Paragraph text outside spoilers, joined with spaces, for the meta description. */
+export function articleExcerpt(blocks: ArticleBlockNode[]): string {
+    return visibleBlocks(blocks)
+        .filter((node) => node.type === 'paragraph')
+        .map((node) => visibleText(node.children))
+        .join(' ')
+        .replace(/[\u200B\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}

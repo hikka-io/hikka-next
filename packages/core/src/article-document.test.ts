@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    articleExcerpt,
     articleInlineText,
+    firstArticleImage,
     normalizeArticleDocument,
     unwrapArticlePreview,
 } from './article-document';
@@ -305,5 +307,66 @@ describe('articleInlineText', () => {
             paragraph.type === 'paragraph' &&
                 articleInlineText(paragraph.children),
         ).toBe('abc');
+    });
+});
+
+const imageGroup = (...urls: string[]) => ({
+    type: 'image_group',
+    children: urls.map((url) => ({ type: 'image', url, children: [text('')] })),
+});
+
+describe('firstArticleImage', () => {
+    it('returns the first image outside spoilers', () => {
+        const document = normalizeArticleDocument([
+            p(text('intro')),
+            {
+                type: 'spoiler',
+                children: [imageGroup('https://cdn.hikka.io/secret.jpg')],
+            },
+            {
+                type: 'blockquote',
+                children: [
+                    imageGroup(
+                        'https://cdn.hikka.io/a.jpg',
+                        'https://cdn.hikka.io/b.jpg',
+                    ),
+                ],
+            },
+            imageGroup('https://cdn.hikka.io/c.jpg'),
+        ]);
+
+        expect(firstArticleImage(document)).toBe('https://cdn.hikka.io/a.jpg');
+    });
+
+    it('returns null without images', () => {
+        expect(
+            firstArticleImage(normalizeArticleDocument([p(text('a'))])),
+        ).toBeNull();
+    });
+});
+
+describe('articleExcerpt', () => {
+    it('joins paragraph text and skips spoilers', () => {
+        const document = normalizeArticleDocument([
+            { type: 'h3', children: [text('Heading')] },
+            p(
+                text('First  '),
+                { type: 'spoiler_inline', children: [text('hidden')] },
+                text('line.'),
+            ),
+            { type: 'spoiler', children: [p(text('secret'))] },
+            p(text('\u200B')),
+            {
+                type: 'ul',
+                children: [
+                    {
+                        type: 'li',
+                        children: [{ type: 'lic', children: [text('Item')] }],
+                    },
+                ],
+            },
+        ]);
+
+        expect(articleExcerpt(document)).toBe('First line. Item');
     });
 });
