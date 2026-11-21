@@ -4361,6 +4361,66 @@ export type MangaTodoArgs = {
 };
 
 /**
+ * NotificationGroupPaginationResponse
+ */
+export type NotificationGroupPaginationResponse = {
+    pagination: PaginationResponse;
+    /**
+     * List
+     */
+    list: Array<NotificationGroupResponse>;
+};
+
+/**
+ * NotificationGroupResponse
+ */
+export type NotificationGroupResponse = {
+    /**
+     * Reference
+     *
+     * Stable group key; pass it to mark the group as seen
+     */
+    reference: string;
+    notification_type: NotificationTypeEnum;
+    /**
+     * Created
+     *
+     * Newest member's creation time
+     */
+    created: number;
+    /**
+     * Count
+     *
+     * Members in the group
+     */
+    count: number;
+    /**
+     * Unseen
+     *
+     * Members not seen yet
+     */
+    unseen: number;
+    /**
+     * Actors
+     *
+     * Distinct users behind the members
+     */
+    actors: number;
+    /**
+     * Targets
+     *
+     * Distinct things the members point at (comments, edits, collections, ...)
+     */
+    targets: number;
+    /**
+     * Notifications
+     *
+     * Newest members first, up to 50
+     */
+    notifications: Array<NotificationResponse>;
+};
+
+/**
  * NotificationPaginationResponse
  */
 export type NotificationPaginationResponse = {
@@ -7189,6 +7249,86 @@ export type NotificationsResponses = {
 
 export type NotificationsResponse =
     NotificationsResponses[keyof NotificationsResponses];
+
+export type NotificationGroupsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Auth
+         */
+        auth?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/notifications/grouped';
+};
+
+export type NotificationGroupsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NotificationGroupsError =
+    NotificationGroupsErrors[keyof NotificationGroupsErrors];
+
+export type NotificationGroupsResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationGroupPaginationResponse;
+};
+
+export type NotificationGroupsResponse =
+    NotificationGroupsResponses[keyof NotificationGroupsResponses];
+
+export type NotificationGroupSeenData = {
+    body?: never;
+    headers?: {
+        /**
+         * Auth
+         */
+        auth?: string | null;
+    };
+    path: {
+        /**
+         * Group Reference
+         */
+        group_reference: string;
+    };
+    query?: never;
+    url: '/notifications/grouped/{group_reference}/seen';
+};
+
+export type NotificationGroupSeenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type NotificationGroupSeenError =
+    NotificationGroupSeenErrors[keyof NotificationGroupSeenErrors];
+
+export type NotificationGroupSeenResponses = {
+    /**
+     * Successful Response
+     */
+    200: SuccessResponse;
+};
+
+export type NotificationGroupSeenResponse =
+    NotificationGroupSeenResponses[keyof NotificationGroupSeenResponses];
 
 export type UnseenNotificationsCountData = {
     body?: never;

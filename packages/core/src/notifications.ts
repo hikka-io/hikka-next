@@ -1,7 +1,7 @@
 import { isToday, isYesterday } from 'date-fns';
 
 import {
-    type ContentStatusEnum,
+    ContentStatusEnum,
     type ContentTypeEnum,
     type NotificationResponse,
     NotificationTypeEnum,
@@ -37,6 +37,8 @@ export type NotificationItem = {
     preview?: string;
     scoreSign?: 1 | -1;
     contentImage?: string;
+    // Episodes released after a schedule update, if it changed them.
+    episode?: number;
 };
 
 export const NO_NOTIFICATION_HREF = '#';
@@ -99,15 +101,16 @@ type NotificationHikkaData = {
     link: string;
 };
 
+// `before`/`after` hold only the fields the schedule update changed.
 type NotificationScheduleAnimeData = {
     slug: string;
     after: {
-        status: ContentStatusEnum;
-        episodes_released: number;
+        status?: ContentStatusEnum;
+        episodes_released?: number;
     };
     before: {
-        status: ContentStatusEnum;
-        episodes_released: number;
+        status?: ContentStatusEnum;
+        episodes_released?: number;
     };
     image: string;
     title_en: string;
@@ -171,7 +174,8 @@ const getCommentLink = (
     commentReference: string,
 ): string => `/comments/${contentType}/${slug}/${commentReference}`;
 
-// Downvotes hide the downvoter in the per-type data, so fall back to `initiator_user` on the envelope.
+// Prefers the account's current handle from `initiator_user`, so a rename neither breaks
+// the link nor splits one account in a group; older rows only have the stored one.
 const resolveActor = (
     notification: NotificationOf<NotificationData>,
 ): NotificationActor | undefined => {
@@ -184,8 +188,9 @@ const resolveActor = (
         'avatar' in data && typeof data.avatar === 'string'
             ? data.avatar
             : undefined;
-    const username = dataUsername ?? notification.initiator_user?.username;
-    const avatar = dataAvatar ?? notification.initiator_user?.avatar;
+    const initiator = notification.initiator_user;
+    const username = initiator?.username ?? dataUsername;
+    const avatar = initiator ? initiator.avatar : dataAvatar;
     if (!username) return undefined;
     return { username, avatar, href: `/u/${username}` };
 };
@@ -236,8 +241,10 @@ const createVoteNotification = (
     href: string,
 ): NotificationItem => {
     const { user_score } = notification.data;
-    const actor = resolveActor(notification);
     const scoreSign: 1 | -1 = user_score > 0 ? 1 : -1;
+    // Downvotes are anonymous. The backend stops storing the voter for new ones, but older
+    // rows still carry a username.
+    const actor = scoreSign > 0 ? resolveActor(notification) : undefined;
 
     return {
         ...getBaseNotification(notification),
@@ -343,17 +350,29 @@ const createHikkaUpdateNotification = (
     };
 };
 
+// Schedule updates that change only the status, e.g. a premiere already counted.
+const SCHEDULE_STATUS_COPY: Record<string, string> = {
+    [ContentStatusEnum.ONGOING]: 'Розпочався показ аніме',
+    [ContentStatusEnum.FINISHED]: 'Завершився показ аніме',
+};
+
 const createScheduleAnimeNotification = (
     notification: NotificationOf<NotificationScheduleAnimeData>,
 ): NotificationItem => {
     const { slug, image, after } = notification.data;
+    const episode = after.episodes_released ?? undefined;
 
     return {
         ...getBaseNotification(notification),
         title: getTitle(notification.data),
-        description: `Вийшов **${after.episodes_released}** епізод аніме`,
+        description:
+            episode !== undefined
+                ? `Вийшов **${episode}** епізод аніме`
+                : (SCHEDULE_STATUS_COPY[after.status ?? ''] ??
+                  'Оновлено розклад аніме'),
         href: `/anime/${slug}`,
         contentImage: image || undefined,
+        episode,
     };
 };
 

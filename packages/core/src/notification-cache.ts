@@ -9,6 +9,7 @@ import { queryId } from './query-id';
 
 export const NOTIFICATION_LIST_ID = 'notifications';
 export const NOTIFICATION_COUNT_ID = 'unseenNotificationsCount';
+export const NOTIFICATION_GROUPS_ID = 'notificationGroups';
 
 const NOTIFICATION_LIST_IDS = new Set([NOTIFICATION_LIST_ID]);
 
@@ -28,7 +29,7 @@ export function invalidateNotifications(
 ): Promise<void> {
     return invalidateByIds(
         queryClient,
-        [NOTIFICATION_LIST_ID, NOTIFICATION_COUNT_ID],
+        [NOTIFICATION_LIST_ID, NOTIFICATION_GROUPS_ID, NOTIFICATION_COUNT_ID],
         options,
     );
 }
@@ -106,9 +107,11 @@ export async function applyNotificationsSeen(
     }
 
     await Promise.all([
-        invalidateByIds(queryClient, [NOTIFICATION_LIST_ID], {
-            refetch: false,
-        }),
+        invalidateByIds(
+            queryClient,
+            [NOTIFICATION_LIST_ID, NOTIFICATION_GROUPS_ID],
+            { refetch: false },
+        ),
         invalidateByIds(queryClient, [NOTIFICATION_COUNT_ID]),
     ]);
 }
