@@ -2615,6 +2615,28 @@ export const zNotificationResponse = z.object({
 });
 
 /**
+ * NotificationGroupResponse
+ */
+export const zNotificationGroupResponse = z.object({
+    reference: z.string(),
+    notification_type: zNotificationTypeEnum,
+    created: z.number().int(),
+    count: z.number().int(),
+    unseen: z.number().int(),
+    actors: z.number().int(),
+    targets: z.number().int(),
+    notifications: z.array(zNotificationResponse),
+});
+
+/**
+ * NotificationGroupPaginationResponse
+ */
+export const zNotificationGroupPaginationResponse = z.object({
+    pagination: zPaginationResponse,
+    list: z.array(zNotificationGroupResponse),
+});
+
+/**
  * NotificationPaginationResponse
  */
 export const zNotificationPaginationResponse = z.object({
@@ -3373,6 +3395,33 @@ export const zNotificationsQuery = z.object({
  * Successful Response
  */
 export const zNotificationsResponse = zNotificationPaginationResponse;
+
+export const zNotificationGroupsHeaders = z.object({
+    auth: z.string().nullish(),
+});
+
+export const zNotificationGroupsQuery = z.object({
+    page: z.number().int().gt(0).lte(10000).optional().default(1),
+    size: z.number().int().gte(1).lte(100).optional().default(15),
+});
+
+/**
+ * Successful Response
+ */
+export const zNotificationGroupsResponse = zNotificationGroupPaginationResponse;
+
+export const zNotificationGroupSeenHeaders = z.object({
+    auth: z.string().nullish(),
+});
+
+export const zNotificationGroupSeenPath = z.object({
+    group_reference: z.string(),
+});
+
+/**
+ * Successful Response
+ */
+export const zNotificationGroupSeenResponse = zSuccessResponse;
 
 export const zUnseenNotificationsCountHeaders = z.object({
     auth: z.string().nullish(),

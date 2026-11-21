@@ -1,23 +1,18 @@
 import { type FC, Fragment, type Ref } from 'react';
 
-import {
-    type GroupedNotifications,
-    groupSimilarNotifications,
-    NOTIFICATION_SECTIONS,
-} from '@hikka/core';
+import { type GroupedNotifications, NOTIFICATION_SECTIONS } from '@hikka/core';
 
 import LoadMoreButton from '@/components/load-more-button';
 import { SkeletonText } from '@/components/ui/skeleton';
 
-import type { Notification } from '../types';
+import type { NotificationGroup as NotificationGroupData } from '../types';
 import NotFoundNotifications from './not-found-notifications';
 import NotificationGroup from './notification-group';
-import NotificationItem from './notification-item';
 import NotificationItemSkeleton from './notification-item-skeleton';
 
 type Props = {
-    normalized: Notification[] | undefined;
-    grouped: GroupedNotifications<Notification>;
+    groups: NotificationGroupData[] | undefined;
+    grouped: GroupedNotifications<NotificationGroupData>;
     hasNextPage: boolean | undefined;
     isFetchingNextPage: boolean;
     fetchNextPage: () => void;
@@ -29,7 +24,7 @@ const SECTION_LABEL_CLASSNAME =
     'border-border border-b surface-inset px-3 py-1.5 font-medium text-muted-foreground text-xs';
 
 const NotificationsContent: FC<Props> = ({
-    normalized,
+    groups,
     grouped,
     hasNextPage,
     isFetchingNextPage,
@@ -39,7 +34,7 @@ const NotificationsContent: FC<Props> = ({
 }) => {
     return (
         <div className="no-scrollbar -m-4 flex h-full flex-1 flex-col overflow-y-auto md:m-0">
-            {normalized === undefined ? (
+            {groups === undefined ? (
                 <>
                     <div className={SECTION_LABEL_CLASSNAME}>
                         <SkeletonText barClassName="w-16" />
@@ -48,32 +43,24 @@ const NotificationsContent: FC<Props> = ({
                     <NotificationItemSkeleton />
                     <NotificationItemSkeleton />
                 </>
-            ) : normalized.length === 0 ? (
+            ) : groups.length === 0 ? (
                 <NotFoundNotifications />
             ) : (
                 NOTIFICATION_SECTIONS.map(({ key, label }) => {
-                    const items = grouped[key];
-                    if (items.length === 0) return null;
+                    const sectionGroups = grouped[key];
+                    if (sectionGroups.length === 0) return null;
                     return (
                         <Fragment key={key}>
                             <div className={SECTION_LABEL_CLASSNAME}>
                                 {label}
                             </div>
-                            {groupSimilarNotifications(items).map((entry) =>
-                                entry.kind === 'group' ? (
-                                    <NotificationGroup
-                                        key={entry.key}
-                                        items={entry.items}
-                                        onNavigate={onNavigate}
-                                    />
-                                ) : (
-                                    <NotificationItem
-                                        key={entry.item.reference}
-                                        data={entry.item}
-                                        onNavigate={onNavigate}
-                                    />
-                                ),
-                            )}
+                            {sectionGroups.map((group) => (
+                                <NotificationGroup
+                                    key={group.reference}
+                                    group={group}
+                                    onNavigate={onNavigate}
+                                />
+                            ))}
                         </Fragment>
                     );
                 })

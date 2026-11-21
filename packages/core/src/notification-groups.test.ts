@@ -1,10 +1,16 @@
-import { describe, expect, it } from 'vitest';
-
-import { NotificationTypeEnum } from '@hikka/api';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    type NotificationGroupResponse,
+    type NotificationResponse,
+    NotificationTypeEnum,
+} from '@hikka/api';
+
+import {
+    convertNotificationGroup,
     getNotificationGroupDescription,
-    groupSimilarNotifications,
+    groupNotificationGroupsByDay,
+    type NotificationGroup,
 } from './notification-groups';
 import type { NotificationItem } from './notifications';
 
@@ -26,81 +32,62 @@ const item = (
 
 const actor = (username: string) => ({ username, href: `/u/${username}` });
 
-describe('groupSimilarNotifications', () => {
-    it('collapses consecutive notifications of the same kind', () => {
-        const a = item(NotificationTypeEnum.EDIT_ACCEPTED);
-        const b = item(NotificationTypeEnum.EDIT_ACCEPTED);
-        const c = item(NotificationTypeEnum.FOLLOW);
+const group = (
+    items: NotificationItem[],
+    overrides: Partial<NotificationGroup> = {},
+): NotificationGroup => ({
+    reference: 'ref',
+    type: items[0].type,
+    created: items[0].created,
+    count: items.length,
+    unseen: 0,
+    actors: new Set(items.map((i) => i.actor?.username).filter(Boolean)).size,
+    targets: new Set(items.map((i) => i.href)).size,
+    items,
+    ...overrides,
+});
 
-        expect(groupSimilarNotifications([a, b, c])).toStrictEqual([
-            { kind: 'group', key: expect.any(String), items: [a, b] },
-            { kind: 'single', item: c },
-        ]);
+describe('convertNotificationGroup', () => {
+    const response = (
+        notifications: Partial<NotificationResponse>[],
+    ): NotificationGroupResponse => ({
+        reference: 'follow::2026-11-07',
+        notification_type: NotificationTypeEnum.FOLLOW,
+        created: 1_700_000_000,
+        count: 7,
+        unseen: 2,
+        actors: 7,
+        targets: 0,
+        notifications: notifications as NotificationResponse[],
     });
 
-    it('groups non-adjacent items at the position of the newest one', () => {
-        const a = item(NotificationTypeEnum.COMMENT_REPLY);
-        const b = item(NotificationTypeEnum.FOLLOW);
-        const c = item(NotificationTypeEnum.COMMENT_REPLY);
-
-        expect(groupSimilarNotifications([a, b, c])).toStrictEqual([
-            { kind: 'group', key: expect.any(String), items: [a, c] },
-            { kind: 'single', item: b },
-        ]);
-    });
-
-    it('keys a group by kind so it stays stable as items arrive', () => {
-        const a = item(NotificationTypeEnum.FOLLOW);
-        const b = item(NotificationTypeEnum.FOLLOW);
-        const c = item(NotificationTypeEnum.FOLLOW);
-
-        const [before] = groupSimilarNotifications([b, c]);
-        const [after] = groupSimilarNotifications([a, b, c]);
-        expect(before.kind === 'group' && before.key).toBe(
-            after.kind === 'group' && after.key,
+    it('keeps server counters and converts members', () => {
+        const converted = convertNotificationGroup(
+            response([{ reference: 'a' }, { reference: 'b' }]),
+            (n) =>
+                item(NotificationTypeEnum.FOLLOW, { reference: n.reference }),
         );
-    });
 
-    it('groups third-party logins per application', () => {
-        const x = (description: string) =>
-            item(NotificationTypeEnum.THIRDPARTY_LOGIN, { description });
-        const a = x('app **ukrsubs**');
-        const b = x('app **other**');
-        const c = x('app **ukrsubs**');
-
-        expect(
-            groupSimilarNotifications([a, b, c]).map((e) => e.kind),
-        ).toStrictEqual(['group', 'single']);
-    });
-
-    it('splits upvotes from downvotes', () => {
-        const up = item(NotificationTypeEnum.COMMENT_VOTE, { scoreSign: 1 });
-        const down = item(NotificationTypeEnum.COMMENT_VOTE, {
-            scoreSign: -1,
+        expect(converted).toMatchObject({
+            reference: 'follow::2026-11-07',
+            type: NotificationTypeEnum.FOLLOW,
+            count: 7,
+            unseen: 2,
+            actors: 7,
         });
-
-        expect(
-            groupSimilarNotifications([up, down]).map((e) => e.kind),
-        ).toStrictEqual(['single', 'single']);
+        expect(converted?.items.map((i) => i.reference)).toStrictEqual([
+            'a',
+            'b',
+        ]);
     });
 
-    it('never groups Hikka updates', () => {
-        const a = item(NotificationTypeEnum.HIKKA_UPDATE);
-        const b = item(NotificationTypeEnum.HIKKA_UPDATE);
-
+    it('drops a group whose members all fail to convert', () => {
         expect(
-            groupSimilarNotifications([a, b]).map((e) => e.kind),
-        ).toStrictEqual(['single', 'single']);
-    });
-
-    it('groups new episodes only for the same anime', () => {
-        const a = item(NotificationTypeEnum.SCHEDULE_ANIME, { title: 'A' });
-        const b = item(NotificationTypeEnum.SCHEDULE_ANIME, { title: 'A' });
-        const c = item(NotificationTypeEnum.SCHEDULE_ANIME, { title: 'B' });
-
-        expect(
-            groupSimilarNotifications([a, b, c]).map((e) => e.kind),
-        ).toStrictEqual(['group', 'single']);
+            convertNotificationGroup(
+                response([{ reference: 'a' }]),
+                () => null,
+            ),
+        ).toBeNull();
     });
 });
 
@@ -113,7 +100,7 @@ describe('getNotificationGroupDescription', () => {
             }),
         );
 
-        expect(getNotificationGroupDescription(items)).toBe(
+        expect(getNotificationGroupDescription(group(items))).toBe(
             'Модератор **Anifloppa** прийняв **6** Ваших правок',
         );
     });
@@ -128,67 +115,169 @@ describe('getNotificationGroupDescription', () => {
                 }),
         );
 
-        expect(getNotificationGroupDescription(items)).toBe(
+        expect(getNotificationGroupDescription(group(items))).toBe(
             'Користувачі **Lorg0n**, **Nagicchi** та ще 2 оцінили Вашу колекцію',
         );
     });
 
-    it('declines the target count for votes on different comments', () => {
-        const items = ['/c/1', '/c/2'].map((href) =>
-            item(NotificationTypeEnum.COMMENT_VOTE, {
-                actor: actor('a'),
-                href,
-            }),
-        );
-
-        expect(getNotificationGroupDescription(items)).toBe(
-            'Користувач **a** оцінив **2** Ваші коментарі',
-        );
-    });
-
-    it('keeps the follow target singular', () => {
+    it('trusts server counters over the truncated member list', () => {
         const items = ['a', 'b'].map((u) =>
-            item(NotificationTypeEnum.FOLLOW, {
-                actor: actor(u),
-                href: `/u/${u}`,
-            }),
+            item(NotificationTypeEnum.COMMENT_VOTE, { actor: actor(u) }),
         );
 
-        expect(getNotificationGroupDescription(items)).toBe(
-            'Користувачі **a** і **b** підписалися на Ваш профіль',
+        expect(
+            getNotificationGroupDescription(
+                group(items, { count: 80, actors: 40, targets: 3 }),
+            ),
+        ).toBe(
+            'Користувачі **a**, **b** та ще 38 оцінили **3** Ваші коментарі',
         );
     });
 
-    it('summarises new episodes', () => {
-        const items = [1, 2, 3].map(() =>
-            item(NotificationTypeEnum.SCHEDULE_ANIME),
+    it('names one actor and counts the rest', () => {
+        const items = [
+            item(NotificationTypeEnum.FOLLOW, { actor: actor('a') }),
+        ];
+
+        expect(
+            getNotificationGroupDescription(group(items, { actors: 4 })),
+        ).toBe('Користувачі **a** та ще 3 підписалися на Ваш профіль');
+    });
+
+    it('summarises new episodes as a range', () => {
+        const items = [7, 6, 5].map((episode) =>
+            item(NotificationTypeEnum.SCHEDULE_ANIME, { episode }),
         );
 
-        expect(getNotificationGroupDescription(items)).toBe(
-            'Вийшли **3** нові епізоди аніме',
+        expect(getNotificationGroupDescription(group(items))).toBe(
+            'Вийшли епізоди **5–7** аніме',
+        );
+    });
+
+    it('lists non-consecutive episodes', () => {
+        const items = [7, 5].map((episode) =>
+            item(NotificationTypeEnum.SCHEDULE_ANIME, { episode }),
+        );
+
+        expect(getNotificationGroupDescription(group(items))).toBe(
+            'Вийшли епізоди **5**, **7** аніме',
+        );
+    });
+
+    it('ignores status-only schedule updates', () => {
+        const items = [
+            item(NotificationTypeEnum.SCHEDULE_ANIME),
+            item(NotificationTypeEnum.SCHEDULE_ANIME, { episode: 12 }),
+        ];
+
+        expect(getNotificationGroupDescription(group(items))).toBe(
+            'Вийшов **12** епізод аніме',
+        );
+    });
+
+    it('counts replies rather than replied-to comments', () => {
+        const items = ['a', 'b', 'a'].map((u) =>
+            item(NotificationTypeEnum.COMMENT_REPLY, { actor: actor(u) }),
+        );
+
+        expect(getNotificationGroupDescription(group(items))).toBe(
+            'Користувачі **a** і **b** залишили **3** відповіді',
         );
     });
 
     it('counts repeated third-party logins', () => {
-        const items = [1, 2, 3, 4, 5].map(() =>
+        const items = [
             item(NotificationTypeEnum.THIRDPARTY_LOGIN, {
                 description:
                     'Ви авторизувались через сторонній застосунок **ukrsubs**',
             }),
-        );
+        ];
 
-        expect(getNotificationGroupDescription(items)).toBe(
+        expect(
+            getNotificationGroupDescription(group(items, { count: 5 })),
+        ).toBe(
             'Ви авторизувались через сторонній застосунок **ukrsubs** **5** разів',
         );
     });
 
-    it('falls back to an anonymous subject', () => {
+    it('falls back to an anonymous subject for downvotes', () => {
         const items = [1, 2].map(() =>
-            item(NotificationTypeEnum.COMMENT_TAG, { href: '/c/1' }),
+            item(NotificationTypeEnum.COMMENT_VOTE, { scoreSign: -1 }),
         );
 
-        expect(getNotificationGroupDescription(items)).toBe(
-            'Хтось згадав Вас у коментарі',
+        expect(getNotificationGroupDescription(group(items))).toBe(
+            'Хтось оцінив Ваш коментар',
+        );
+        // Legacy rows can still make the server count downvoters
+        expect(
+            getNotificationGroupDescription(group(items, { actors: 2 })),
+        ).toBe('Хтось оцінив Ваш коментар');
+    });
+});
+
+describe('groupNotificationGroupsByDay', () => {
+    const at = (day: string) =>
+        group([item(NotificationTypeEnum.FOLLOW)], {
+            reference: `follow::${day}`,
+        });
+
+    it('sections by the Kyiv day of the reference', () => {
+        // 23:30 UTC on Nov 7 is already Nov 8 in Kyiv
+        const now = Date.UTC(2026, 10, 7, 23, 30);
+        const today = at('2026-11-08');
+        const yesterday = at('2026-11-07');
+        const earlier = at('2026-11-06');
+
+        expect(
+            groupNotificationGroupsByDay([today, yesterday, earlier], now),
+        ).toStrictEqual({
+            today: [today],
+            yesterday: [yesterday],
+            earlier: [earlier],
+        });
+    });
+
+    it('crosses month boundaries', () => {
+        const now = Date.UTC(2026, 11, 1, 12);
+        const yesterday = at('2026-11-30');
+
+        expect(
+            groupNotificationGroupsByDay([yesterday], now).yesterday,
+        ).toStrictEqual([yesterday]);
+    });
+});
+
+describe('Kyiv day formatter', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.resetModules();
+    });
+
+    it('falls back to the legacy zone id on older tz databases', async () => {
+        const RealFormat = Intl.DateTimeFormat;
+        const spy = vi
+            .spyOn(Intl, 'DateTimeFormat')
+            // A `function`, not an arrow: the code under test calls it with `new`.
+            // biome-ignore lint/complexity/useArrowFunction: must be constructible
+            .mockImplementation(function (locale, options) {
+                if (options?.timeZone === 'Europe/Kyiv')
+                    throw new RangeError('Invalid timeZone');
+                return new RealFormat(locale, options);
+            });
+        vi.resetModules();
+        const { groupNotificationGroupsByDay: byDay } = await import(
+            './notification-groups'
+        );
+        const today = group([item(NotificationTypeEnum.FOLLOW)], {
+            reference: 'follow::2026-11-08',
+        });
+
+        expect(
+            byDay([today], Date.UTC(2026, 10, 7, 23, 30)).today,
+        ).toStrictEqual([today]);
+        expect(spy).toHaveBeenCalledWith(
+            'en-US',
+            expect.objectContaining({ timeZone: 'Europe/Kiev' }),
         );
     });
 });

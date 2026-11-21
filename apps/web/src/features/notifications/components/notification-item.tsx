@@ -17,10 +17,17 @@ import NotificationLeadingVisual from './notification-leading-visual';
 type Props = {
     data: Notification;
     onNavigate?: () => void;
+    // Replaces the default mark-as-seen, which also flips every older notification.
+    onSeen?: () => void;
     className?: string;
 };
 
-const NotificationItem: FC<Props> = ({ data, onNavigate, className }) => {
+const NotificationItem: FC<Props> = ({
+    data,
+    onNavigate,
+    onSeen,
+    className,
+}) => {
     const queryClient = useQueryClient();
     const { mutate: markSeen } = useMutation({
         ...notificationSeenMutation(),
@@ -28,8 +35,10 @@ const NotificationItem: FC<Props> = ({ data, onNavigate, className }) => {
     });
 
     const handleNotificationClick = () => {
-        if (!data.seen)
-            markSeen({ path: { notification_reference: data.reference } });
+        if (!data.seen) {
+            if (onSeen) onSeen();
+            else markSeen({ path: { notification_reference: data.reference } });
+        }
         onNavigate?.();
     };
 

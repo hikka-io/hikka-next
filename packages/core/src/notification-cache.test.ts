@@ -135,13 +135,16 @@ describe('applyNotificationsSeen', () => {
 });
 
 describe('invalidateNotifications', () => {
-    it('stale-marks the list and the count', async () => {
+    it('stale-marks the lists and the count', async () => {
         const queryClient = new QueryClient();
         seed(queryClient);
+        const groupsKey = [{ _id: 'notificationGroups', infinite: true }];
+        queryClient.setQueryData(groupsKey, { pages: [] });
 
         await invalidateNotifications(queryClient);
 
         expect(queryClient.getQueryState(LIST_KEY)?.isInvalidated).toBe(true);
+        expect(queryClient.getQueryState(groupsKey)?.isInvalidated).toBe(true);
         expect(queryClient.getQueryState(COUNT_KEY)?.isInvalidated).toBe(true);
     });
 });

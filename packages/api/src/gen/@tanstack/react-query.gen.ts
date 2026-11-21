@@ -108,6 +108,8 @@ import {
     malContentList,
     mangaCharacters,
     mangaInfo,
+    notificationGroups,
+    notificationGroupSeen,
     notifications,
     notificationSeen,
     novelCharacters,
@@ -457,6 +459,12 @@ import type {
     MangaInfoData,
     MangaInfoError,
     MangaInfoResponse2,
+    NotificationGroupsData,
+    NotificationGroupSeenData,
+    NotificationGroupSeenError,
+    NotificationGroupSeenResponse,
+    NotificationGroupsError,
+    NotificationGroupsResponse,
     NotificationsData,
     NotificationSeenData,
     NotificationSeenError,
@@ -774,6 +782,117 @@ export const notificationsInfiniteOptions = (
         },
     );
     return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const notificationGroupsQueryKey = (
+    options?: Options<NotificationGroupsData>,
+) => createQueryKey('notificationGroups', options);
+
+/**
+ * Grouped notifications
+ *
+ * Notifications aggregated by type and day, newest activity first. Pagination counts groups, not notifications.
+ */
+export const notificationGroupsOptions = (
+    options?: Options<NotificationGroupsData>,
+) =>
+    queryOptions<
+        NotificationGroupsResponse,
+        NotificationGroupsError,
+        NotificationGroupsResponse,
+        ReturnType<typeof notificationGroupsQueryKey>
+    >({
+        queryFn: async ({ queryKey, signal }) => {
+            const { data } = await notificationGroups({
+                ...options,
+                ...queryKey[0],
+                signal,
+                throwOnError: true,
+            });
+            return data;
+        },
+        queryKey: notificationGroupsQueryKey(options),
+    });
+
+export const notificationGroupsInfiniteQueryKey = (
+    options?: Options<NotificationGroupsData>,
+): QueryKey<Options<NotificationGroupsData>> =>
+    createQueryKey('notificationGroups', options, true);
+
+/**
+ * Grouped notifications
+ *
+ * Notifications aggregated by type and day, newest activity first. Pagination counts groups, not notifications.
+ */
+export const notificationGroupsInfiniteOptions = (
+    options?: Options<NotificationGroupsData>,
+) => {
+    const opts = infiniteQueryOptions<
+        NotificationGroupsResponse,
+        NotificationGroupsError,
+        InfiniteData<NotificationGroupsResponse>,
+        QueryKey<Options<NotificationGroupsData>>,
+        | number
+        | Pick<
+              QueryKey<Options<NotificationGroupsData>>[0],
+              'body' | 'headers' | 'path' | 'query'
+          >
+    >(
+        // @ts-ignore
+        {
+            queryFn: async ({ pageParam, queryKey, signal }) => {
+                // @ts-ignore
+                const page: Pick<
+                    QueryKey<Options<NotificationGroupsData>>[0],
+                    'body' | 'headers' | 'path' | 'query'
+                > =
+                    typeof pageParam === 'object'
+                        ? pageParam
+                        : {
+                              query: {
+                                  page: pageParam,
+                              },
+                          };
+                const params = createInfiniteParams(queryKey, page);
+                const { data } = await notificationGroups({
+                    ...options,
+                    ...params,
+                    signal,
+                    throwOnError: true,
+                });
+                return data;
+            },
+            queryKey: notificationGroupsInfiniteQueryKey(options),
+        },
+    );
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Mark notification group as seen
+ */
+export const notificationGroupSeenMutation = (
+    options?: Partial<Options<NotificationGroupSeenData>>,
+): UseMutationOptions<
+    NotificationGroupSeenResponse,
+    NotificationGroupSeenError,
+    Options<NotificationGroupSeenData>
+> => {
+    const mutationOptions: UseMutationOptions<
+        NotificationGroupSeenResponse,
+        NotificationGroupSeenError,
+        Options<NotificationGroupSeenData>
+    > = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await notificationGroupSeen({
+                ...options,
+                ...fnOptions,
+                throwOnError: true,
+            });
+            return data;
+        },
+    };
+    return mutationOptions;
 };
 
 export const unseenNotificationsCountQueryKey = (

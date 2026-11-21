@@ -1,8 +1,5 @@
-import type { AnimationEvent, FC } from 'react';
+import type { FC } from 'react';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-
-import { notificationSeenMutation } from '@hikka/api';
 import {
     getDeclensionWord,
     getNotificationGroupActors,
@@ -18,21 +15,25 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { invalidateNotifications } from '@/utils/api/invalidate-content-state';
 import { cn } from '@/utils/cn';
 
 import { ACCENT_BADGE_CLASSES } from '../notification-accents';
-import type { Notification } from '../types';
+import type {
+    Notification,
+    NotificationGroup as NotificationGroupData,
+} from '../types';
+import { useMarkGroupSeen } from '../use-mark-group-seen';
 import NotificationItem from './notification-item';
 import NotificationLeadingVisual from './notification-leading-visual';
 
 type Props = {
-    // Newest first, as the list delivers them; always two or more.
-    items: Notification[];
+    // A server group; `items` are its newest members. A group of one renders as a plain row.
+    group: NotificationGroupData;
     onNavigate?: () => void;
 };
 
 const UNSEEN_FORMS = ['нове', 'нові', 'нових'] as const;
+const NOTIFICATION_FORMS = ['сповіщення', 'сповіщення', 'сповіщень'] as const;
 
 const StackAvatar: FC<{ src?: string; alt?: string; className: string }> = ({
     src,
@@ -85,40 +86,36 @@ const GroupLeadingVisual: FC<{ items: Notification[] }> = ({ items }) => {
     );
 };
 
-const NotificationGroup: FC<Props> = ({ items, onNavigate }) => {
-    const queryClient = useQueryClient();
-    const { mutateAsync: markSeen } = useMutation(notificationSeenMutation());
+const NotificationGroup: FC<Props> = ({ group, onNavigate }) => {
+    const markGroupSeen = useMarkGroupSeen(group);
 
+    const { items, count, unseen } = group;
     const [latest] = items;
-    const unseen = items.filter((item) => !item.seen);
-    // Groups never mix upvotes and downvotes, so the sum is the signed count.
-    const score = latest.scoreSign ? latest.scoreSign * items.length : 0;
 
-    const handleAnimationEnd = async (
-        event: AnimationEvent<HTMLDivElement>,
-    ) => {
-        if (
-            event.target !== event.currentTarget ||
-            event.animationName !== 'collapsible-panel-down' ||
-            unseen.length === 0
-        )
-            return;
-        await Promise.allSettled(
-            unseen.map((item) =>
-                markSeen({ path: { notification_reference: item.reference } }),
-            ),
+    if (count === 1)
+        return (
+            <NotificationItem
+                data={latest}
+                onNavigate={onNavigate}
+                onSeen={markGroupSeen}
+            />
         );
-        await invalidateNotifications(queryClient);
-    };
+
+    const hidden = count - items.length;
+    // The server never groups upvotes with downvotes, so this is the signed count.
+    const score = latest.scoreSign ? latest.scoreSign * count : 0;
 
     return (
-        <Collapsible className="border-border border-t first:border-t-0">
+        <Collapsible
+            onOpenChange={(open) => open && markGroupSeen()}
+            className="border-border border-t first:border-t-0"
+        >
             <CollapsibleTrigger
                 nativeButton={false}
                 render={<div />}
                 className={cn(
                     'group/item flex w-full cursor-pointer gap-3 border-l-4 px-3 py-2.5 text-left outline-none transition-colors focus-visible:bg-muted',
-                    unseen.length > 0
+                    unseen > 0
                         ? 'border-l-primary-foreground/60 bg-primary-foreground/10'
                         : 'border-l-transparent',
                     'hover:bg-muted',
@@ -146,7 +143,7 @@ const NotificationGroup: FC<Props> = ({ items, onNavigate }) => {
                                     ? `+${score}`
                                     : score < 0
                                       ? score
-                                      : items.length}
+                                      : count}
                             </span>
                             <MaterialSymbolsKeyboardArrowDownRounded className="size-5 text-muted-foreground transition-transform group-hover/item:text-foreground group-data-panel-open/item:rotate-180" />
                         </div>
@@ -155,17 +152,17 @@ const NotificationGroup: FC<Props> = ({ items, onNavigate }) => {
                         preview
                         className="prose-inline line-clamp-2 text-muted-foreground text-xs! group-hover/item:text-foreground"
                     >
-                        {getNotificationGroupDescription(items)}
+                        {getNotificationGroupDescription(group)}
                     </MDViewer>
                     <div className="flex items-center gap-1.5 text-xs">
                         <RelativeTime
                             value={latest.created}
                             className="opacity-60 group-hover/item:opacity-100"
                         />
-                        {unseen.length > 0 && unseen.length < items.length && (
+                        {unseen > 0 && unseen < count && (
                             <span className="font-medium text-primary-foreground">
-                                · {unseen.length}{' '}
-                                {getDeclensionWord(unseen.length, UNSEEN_FORMS)}
+                                · {unseen}{' '}
+                                {getDeclensionWord(unseen, UNSEEN_FORMS)}
                             </span>
                         )}
                     </div>
@@ -174,7 +171,6 @@ const NotificationGroup: FC<Props> = ({ items, onNavigate }) => {
 
             <CollapsibleContent
                 keepMounted
-                onAnimationEnd={handleAnimationEnd}
                 className="overflow-hidden border-border border-t data-closed:animate-collapsible-up data-open:animate-collapsible-down"
             >
                 {items.map((item) => (
@@ -182,9 +178,16 @@ const NotificationGroup: FC<Props> = ({ items, onNavigate }) => {
                         key={item.reference}
                         data={item}
                         onNavigate={onNavigate}
+                        onSeen={markGroupSeen}
                         className="pl-8"
                     />
                 ))}
+                {hidden > 0 && (
+                    <p className="border-border border-t px-3 py-2.5 pl-8 text-muted-foreground text-xs">
+                        Ще {hidden}{' '}
+                        {getDeclensionWord(hidden, NOTIFICATION_FORMS)}
+                    </p>
+                )}
             </CollapsibleContent>
         </Collapsible>
     );
