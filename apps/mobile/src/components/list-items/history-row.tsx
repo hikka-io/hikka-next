@@ -87,8 +87,8 @@ const HistoryRow: FC<Props> = ({
                             className="shrink-0 text-muted-foreground text-xs tabular-nums"
                         >
                             {relativeTime
-                                ? formatTimeAgo(item.created, Date.now())
-                                : formatHistoryTime(item.created)}
+                                ? formatTimeAgo(item.updated, Date.now())
+                                : formatHistoryTime(item.updated)}
                         </Text>
                     }
                 >

@@ -1,8 +1,8 @@
 import { APP_LOCALE_TAG } from '../i18n';
 
-type Created = { created: number };
+type Updated = { updated: number };
 
-export type HistoryDay<T extends Created> = {
+export type HistoryDay<T extends Updated> = {
     key: string;
     label: string;
     detail: string;
@@ -54,7 +54,7 @@ export const isSameHistoryDay = (a: number, b: number, timeZone?: string) =>
 export const formatHistoryTime = (seconds: number, timeZone?: string) =>
     formatter('time', timeZone).format(seconds * 1000);
 
-export function groupHistoryByDay<T extends Created>(
+export function groupHistoryByDay<T extends Updated>(
     items: T[],
     nowMs: number,
     timeZone?: string,
@@ -64,7 +64,7 @@ export function groupHistoryByDay<T extends Created>(
     const days = new Map<string, HistoryDay<T>>();
 
     for (const item of items) {
-        const ms = item.created * 1000;
+        const ms = item.updated * 1000;
         const key = dayKey(ms, timeZone);
         const day = days.get(key);
 
