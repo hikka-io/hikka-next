@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getSecondaryTitle } from './secondary-title';
 
 const ANIME = {
-    title_ua: 'Провідниця Фрірен',
+    title_ua: 'Проводжальниця Фрірен',
     title_en: "Frieren: Beyond Journey's End",
     title_ja: 'Sousou no Frieren',
 };
