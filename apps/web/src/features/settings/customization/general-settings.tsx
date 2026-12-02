@@ -1,6 +1,11 @@
 import { useRouter } from '@tanstack/react-router';
 
-import { NAME_LANGUAGE_OPTIONS, TITLE_LANGUAGE_OPTIONS } from '@hikka/core';
+import {
+    NAME_LANGUAGE_OPTIONS,
+    SECONDARY_TITLE_LANGUAGE_OPTIONS,
+    type SecondaryTitleLanguage,
+    TITLE_LANGUAGE_OPTIONS,
+} from '@hikka/core';
 
 import MaterialSymbolsComputerOutlineRounded from '@/components/icons/material-symbols/MaterialSymbolsComputerOutlineRounded';
 import MaterialSymbolsNightlightOutlineRounded from '@/components/icons/material-symbols/MaterialSymbolsNightlightOutlineRounded';
@@ -34,6 +39,13 @@ const GeneralSettings = () => {
                     | 'title_ua'
                     | 'title_en'
                     | 'title_ja',
+            },
+        });
+
+    const handleChangeSecondaryTitleLanguage = (value: string[]) =>
+        update({
+            preferences: {
+                secondary_title_language: value[0] as SecondaryTitleLanguage,
             },
         });
 
@@ -108,6 +120,31 @@ const GeneralSettings = () => {
                         <SelectList>
                             <SelectGroup>
                                 {TITLE_LANGUAGE_OPTIONS.map(
+                                    ({ value, label }) => (
+                                        <SelectItem key={value} value={value}>
+                                            {label}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectGroup>
+                        </SelectList>
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="flex w-full flex-col gap-2">
+                <Label>Мова другорядної назви</Label>
+
+                <Select
+                    value={[preferences.secondary_title_language ?? 'title_ja']}
+                    onValueChange={handleChangeSecondaryTitleLanguage}
+                >
+                    <SelectTrigger>
+                        <SelectValue placeholder="Виберіть мову..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectList>
+                            <SelectGroup>
+                                {SECONDARY_TITLE_LANGUAGE_OPTIONS.map(
                                     ({ value, label }) => (
                                         <SelectItem key={value} value={value}>
                                             {label}

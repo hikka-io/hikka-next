@@ -9,7 +9,12 @@ import {
     type UiStylesOutput,
     type UserCustomizationResponse,
 } from '@hikka/api';
-import type { NameLanguage, TitleLanguage, UIEffect } from '@hikka/core';
+import type {
+    NameLanguage,
+    SecondaryTitleLanguage,
+    TitleLanguage,
+    UIEffect,
+} from '@hikka/core';
 import {
     DEFAULT_USER_UI,
     mergeEffects,
@@ -31,12 +36,13 @@ type SessionFeedSettings = UiFeedSettingsOutput & {
     widgets: UiFeedWidget[];
 };
 
-/** Narrows the API-widened `title_language`/`name_language` strings to their app unions. */
+/** Narrows the API-widened language strings to their app unions. */
 type SessionPreferences = Omit<
     NonNullable<UserCustomizationResponse['preferences']>,
-    'title_language' | 'name_language' | 'feed'
+    'title_language' | 'secondary_title_language' | 'name_language' | 'feed'
 > & {
     title_language?: TitleLanguage;
+    secondary_title_language?: SecondaryTitleLanguage;
     name_language?: NameLanguage;
     feed: SessionFeedSettings;
 };
