@@ -13,6 +13,7 @@ export type CardImageProps = {
     width?: number;
     height?: number;
     sizes?: string;
+    onFailed?: () => void;
 };
 
 type Props = {
@@ -43,7 +44,7 @@ const CardImage: FC<Props> = ({
         return image;
     }
 
-    const { width, height, sizes, ...rest } = imageProps || {};
+    const { width, height, sizes, onFailed, ...rest } = imageProps || {};
 
     // Blurred posters are never revealed, so a heavy blur(16px) hides any
     // detail finer than ~16px. Requesting a tiny source (instead of the
@@ -69,6 +70,7 @@ const CardImage: FC<Props> = ({
                 )}
                 alt="Poster"
                 loading="lazy"
+                onFailed={onFailed}
             />
         );
     }
@@ -88,6 +90,7 @@ const CardImage: FC<Props> = ({
             src={image}
             className={cn('max-h-full! max-w-full!', className)}
             alt="Poster"
+            onFailed={onFailed}
             {...(Object.keys(rest).length > 0 ? rest : { loading: 'lazy' })}
         />
     );

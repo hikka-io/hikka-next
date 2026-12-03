@@ -4,6 +4,7 @@ import { PlateElement } from 'platejs/react';
 import MaterialSymbolsDeleteForever from '@/components/icons/material-symbols/MaterialSymbolsDeleteForever';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/utils/cn';
+import { getImageUrl } from '@/utils/imgproxy';
 
 import type { TImageElement } from '../editor/plugins/image-kit';
 
@@ -29,7 +30,7 @@ export function ImageElement({ className, ...props }: ImageElementProps) {
                 'relative size-28 cursor-pointer rounded-md bg-center bg-cover',
             )}
             style={{
-                backgroundImage: `url(${url})`,
+                backgroundImage: `url(${getImageUrl(url)})`,
             }}
         >
             <div className="absolute bottom-0 left-0 flex w-full justify-end p-2">

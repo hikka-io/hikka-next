@@ -7,6 +7,8 @@ import AppearanceGrid from '@/features/entities/appearance-grid';
 import { useInfiniteList } from '@/utils/api/use-infinite-list';
 import { useParams } from '@/utils/navigation';
 
+import { MOBILE_CARD_WIDTH } from './card-width';
+
 type Props = {
     extended?: boolean;
 };
@@ -30,6 +32,7 @@ const Manga: FC<Props> = ({ extended }) => {
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
             ref={ref}
+            stackClassName={MOBILE_CARD_WIDTH}
             renderItem={(ch) => (
                 <MangaCard key={ch.manga.slug} item={ch.manga} />
             )}

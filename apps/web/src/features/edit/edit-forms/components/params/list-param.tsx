@@ -1,4 +1,6 @@
-import { type FC, useState } from 'react';
+import type { FC } from 'react';
+
+import { useStore } from '@tanstack/react-form';
 
 import { useFormContext } from '@/components/form/form-context';
 import MaterialSymbolsCloseSmallRounded from '@/components/icons/material-symbols/MaterialSymbolsCloseSmallRounded';
@@ -8,6 +10,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/utils/cn';
 
+import {
+    addListDraft,
+    getListDraftName,
+    type ListItem,
+} from '../../utils/list-draft';
+
 type Props = {
     param: Hikka.EditParam;
     mode: 'edit' | 'view';
@@ -16,21 +24,21 @@ type Props = {
 const ListParam: FC<Props> = ({ param, mode }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const form = useFormContext() as any;
-    const [newItem, setNewItem] = useState('');
+    const draftName = getListDraftName(param.slug);
 
-    const trimmed = newItem.trim();
+    // The typed name lives in the form: it is sent even if it was not added
+    const draft = useStore(
+        form.store,
+        (state: any) => state.values[draftName] ?? '',
+    ) as string;
+
+    const setDraft = (value: string) => form.setFieldValue(draftName, value);
 
     const addItem = () => {
-        if (!trimmed) return;
-        const current =
-            (form.getFieldValue(param.slug) as { value: string }[]) || [];
-        const exists = current.some(
-            (item) => item.value.toLowerCase() === trimmed.toLowerCase(),
-        );
-        if (!exists) {
-            form.setFieldValue(param.slug, [...current, { value: trimmed }]);
-        }
-        setNewItem('');
+        const current = (form.getFieldValue(param.slug) as ListItem[]) || [];
+
+        form.setFieldValue(param.slug, addListDraft(current, draft));
+        setDraft('');
     };
 
     return (
@@ -89,9 +97,9 @@ const ListParam: FC<Props> = ({ param, mode }) => {
                     </Label>
                     <div className="flex gap-2">
                         <Input
-                            value={newItem}
+                            value={draft}
                             placeholder={param.placeholder}
-                            onChange={(e) => setNewItem(e.target.value)}
+                            onChange={(e) => setDraft(e.target.value)}
                             className="flex-1"
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
@@ -101,7 +109,7 @@ const ListParam: FC<Props> = ({ param, mode }) => {
                             }}
                         />
                         <Button
-                            disabled={!trimmed}
+                            disabled={!draft.trim()}
                             onClick={addItem}
                             size="icon-md"
                             variant="secondary"

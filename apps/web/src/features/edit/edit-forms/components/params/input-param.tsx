@@ -69,7 +69,7 @@ const InputParam: FC<Props> = ({ mode, param }) => {
                             className="w-full disabled:cursor-text disabled:opacity-100"
                             onChange={(e) => field.handleChange(e.target.value)}
                             onBlur={field.handleBlur}
-                            value={field.state.value as string}
+                            value={(field.state.value as string | null) ?? ''}
                         />
                     )}
                 />

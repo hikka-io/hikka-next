@@ -36,13 +36,25 @@ declare global {
             linkProps?: Record<string, any>;
         };
 
-        type EditParamType = 'input' | 'markdown' | 'list';
+        type EditParamType =
+            | 'input'
+            | 'markdown'
+            | 'list'
+            | 'document'
+            | 'details'
+            | 'first_title'
+            | 'relations'
+            | 'media'
+            | 'image'
+            | 'external';
 
         type EditParam = {
             title: string;
             slug: string;
             placeholder?: string;
             type: EditParamType;
+            /** Shown only in the edits which already have this field. */
+            legacy?: boolean;
         };
 
         type AnimeEditParams = {
@@ -83,6 +95,17 @@ declare global {
             name_en: string;
             name_ja: string;
             description_ua: string;
+            article: string;
+            main_image_title: string;
+            image: string;
+            spoiler_names: string;
+            first_anime_appearance: string;
+            first_manga_appearance: string;
+            first_novel_appearance: string;
+            relations: string;
+            details: string;
+            media: string;
+            external: string;
         };
 
         type PersonEditParams = {

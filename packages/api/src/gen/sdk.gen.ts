@@ -478,7 +478,7 @@ import {
     zChangeUiResponse,
     zChangeUsernameResponse,
     zCharacterAnimeResponse2,
-    zCharacterInfoResponse,
+    zCharacterInfoResponse2,
     zCharacterMangaResponse2,
     zCharacterNovelResponse2,
     zCharacterVoicesResponse,
@@ -863,7 +863,7 @@ export const characterInfo = <ThrowOnError extends boolean = false>(
         ThrowOnError
     >({
         responseValidator: async (data) =>
-            await zCharacterInfoResponse.parseAsync(data),
+            await zCharacterInfoResponse2.parseAsync(data),
         url: '/characters/{slug}',
         ...options,
     });

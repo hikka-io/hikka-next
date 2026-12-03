@@ -12,6 +12,8 @@ import { imgproxyTransformer } from '@/utils/imgproxy';
 type Props = Omit<UnpicImageProps<Operations, undefined>, 'transformer'> & {
     transitionDisabled?: boolean;
     unoptimized?: boolean;
+    /** The file could not be loaded, e.g. it was deleted. */
+    onFailed?: () => void;
 };
 
 const Image = ({
@@ -22,15 +24,36 @@ const Image = ({
     unoptimized,
     src,
     onLoad,
+    onError,
+    onFailed,
     ...props
 }: Props) => {
     const [loaded, setLoaded] = useState(false);
 
-    const handleRef = useCallback((img: HTMLImageElement | null) => {
-        if (img?.complete) {
+    const handleRef = useCallback(
+        (img: HTMLImageElement | null) => {
+            if (!img?.complete) {
+                return;
+            }
+
+            // The image may fail before the page is hydrated
+            if (img.naturalWidth === 0) {
+                onFailed?.();
+                return;
+            }
+
             setLoaded(true);
-        }
-    }, []);
+        },
+        [onFailed],
+    );
+
+    const handleError = useCallback(
+        (e: React.SyntheticEvent<HTMLImageElement>) => {
+            onFailed?.();
+            onError?.(e);
+        },
+        [onFailed, onError],
+    );
 
     const handleLoad = useCallback(
         (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -52,6 +75,7 @@ const Image = ({
         ref: handleRef,
         src,
         onLoad: handleLoad,
+        onError: handleError,
         transformer: (str, operations) =>
             imgproxyTransformer(str, operations, unoptimized),
         className: resolvedClassName,

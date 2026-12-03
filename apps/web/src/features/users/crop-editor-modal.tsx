@@ -25,6 +25,8 @@ type Props = {
     file?: File;
     type: UploadTypeEnum;
     onClose?: () => void;
+    /** Image is used by the caller, user profile is not changed. */
+    onUploaded?: (url: string) => void;
 };
 
 const CROP_PARAMS = {
@@ -38,9 +40,15 @@ const CROP_PARAMS = {
         height: 400,
         border: 50,
     },
+    // Poster ratio of the character cover
+    character_image: {
+        width: 560,
+        height: 800,
+        border: [50, 30],
+    },
 };
 
-const CropEditorModal = ({ file, type, onClose }: Props) => {
+const CropEditorModal = ({ file, type, onClose, onUploaded }: Props) => {
     const router = useRouter();
     const queryClient = useQueryClient();
 
@@ -50,7 +58,12 @@ const CropEditorModal = ({ file, type, onClose }: Props) => {
     const uploadImageMutation = useMutation({
         ...uploadImageMutation_(),
         meta: MUTATION_META_SKIP_ERROR_TOAST,
-        onSuccess: () => {
+        onSuccess: (data) => {
+            if (onUploaded) {
+                onUploaded(data.url);
+                return;
+            }
+
             const successMessage =
                 type === UploadTypeEnum.AVATAR
                     ? 'Ви успішно оновили свій аватар.'
@@ -65,8 +78,11 @@ const CropEditorModal = ({ file, type, onClose }: Props) => {
             );
         },
         onSettled: () => {
-            invalidateSession(queryClient);
-            router.refresh();
+            if (!onUploaded) {
+                invalidateSession(queryClient);
+                router.refresh();
+            }
+
             onClose?.();
         },
     });
@@ -96,7 +112,7 @@ const CropEditorModal = ({ file, type, onClose }: Props) => {
                                     'pointer-events-none',
                             )}
                             image={file!}
-                            {...CROP_PARAMS[type as 'avatar' | 'cover']}
+                            {...CROP_PARAMS[type as keyof typeof CROP_PARAMS]}
                             color={[0, 0, 0, 0.7]}
                             scale={scale / 100}
                             rotate={0}

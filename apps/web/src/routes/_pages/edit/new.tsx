@@ -20,6 +20,7 @@ import {
     EditRulesAlert as RulesAlert,
     useContentBySlug,
 } from '@/features/edit';
+import { cn } from '@/utils/cn';
 import { generateHeadMeta } from '@/utils/metadata';
 import { editNewSearchSchema } from '@/utils/search-schemas';
 
@@ -88,8 +89,16 @@ function EditNewPage() {
 
     if (!content) return null;
 
+    // The character form is a preview with its own side column
+    const isCharacter = content_type === ContentTypeEnum.CHARACTER;
+
     return (
-        <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1fr_25%]">
+        <div
+            className={cn(
+                'grid grid-cols-1 gap-x-10 gap-y-8',
+                !isCharacter && 'lg:grid-cols-[1fr_25%]',
+            )}
+        >
             <Block>
                 <Header>
                     <HeaderContainer>
@@ -103,13 +112,15 @@ function EditNewPage() {
                     content={content}
                 />
             </Block>
-            <div className="flex flex-col gap-12">
-                <Content
-                    slug={slug}
-                    content_type={content_type}
-                    content={content}
-                />
-            </div>
+            {!isCharacter && (
+                <div className="flex flex-col gap-12">
+                    <Content
+                        slug={slug}
+                        content_type={content_type}
+                        content={content}
+                    />
+                </div>
+            )}
         </div>
     );
 }

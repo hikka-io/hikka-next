@@ -8,17 +8,12 @@ import TextExpand from '@/components/text-expand';
 import Block from '@/components/ui/block';
 import Card from '@/components/ui/card';
 import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
-import {
-    HorizontalCard,
-    HorizontalCardContainer,
-    HorizontalCardImage,
-    HorizontalCardTitle,
-} from '@/components/ui/horizontal-card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSession } from '@/features/auth/hooks/use-session';
 import { CONTENT_CONFIG } from '@/utils/constants/common';
 import { useParams } from '@/utils/navigation';
-import { getPlatformIcon } from '@/utils/platform-icons';
+
+import ExternalLinkCard from './external-link-card';
 
 type Props = {
     content_type: MainContentTypeEnum;
@@ -100,32 +95,11 @@ const Links: FC<Props> = ({ content_type }) => {
                 >
                     <div className="flex flex-col gap-4">
                         {linksData.map((link) => (
-                            <HorizontalCard key={link.url}>
-                                <HorizontalCardImage
-                                    imageRatio={1}
-                                    className="w-10"
-                                    image={
-                                        getPlatformIcon(link.url) ? (
-                                            <img
-                                                src={getPlatformIcon(link.url)!}
-                                                alt={link.text}
-                                                className="size-full object-contain"
-                                            />
-                                        ) : (
-                                            <p>{link.text[0]}</p>
-                                        )
-                                    }
-                                    to={link.url}
-                                />
-                                <HorizontalCardContainer>
-                                    <HorizontalCardTitle
-                                        href={link.url}
-                                        target="_blank"
-                                    >
-                                        {link.text}
-                                    </HorizontalCardTitle>
-                                </HorizontalCardContainer>
-                            </HorizontalCard>
+                            <ExternalLinkCard
+                                key={link.url}
+                                text={link.text}
+                                url={link.url}
+                            />
                         ))}
                     </div>
                 </TextExpand>

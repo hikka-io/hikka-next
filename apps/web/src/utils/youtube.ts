@@ -49,3 +49,38 @@ export default function parseYouTubeThumbnail(
     const videoId = extractYouTubeVideoId(url);
     return getYouTubeThumbnail(videoId, quality);
 }
+
+const YOUTUBE_HOSTS = [
+    'music.youtube.com',
+    'www.youtube.com',
+    'm.youtube.com',
+    'youtube.com',
+];
+
+const findVideoId = ({ hostname, pathname, searchParams }: URL) => {
+    const [first, second] = pathname.split('/').filter(Boolean);
+
+    if (hostname === 'youtu.be') return first;
+    if (!YOUTUBE_HOSTS.includes(hostname)) return null;
+    if (first === 'watch') return searchParams.get('v');
+
+    return ['shorts', 'embed', 'live'].includes(first) ? second : null;
+};
+
+/**
+ * Address the backend stores the video under, null if it's not a link to a
+ * YouTube video. Keep in sync with `get_youtube_id` of the backend.
+ */
+export function getYouTubeUrl(value: string): string | null {
+    if (!/^https?:\/\//i.test(value) || !URL.canParse(value)) return null;
+
+    const videoId = findVideoId(new URL(value));
+
+    if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+
+    return `https://www.youtube.com/watch?v=${videoId}`;
+}
+
+/** Image of the media: thumbnail of the video or the image itself. */
+export const getMediaImage = (url: string): string =>
+    getYouTubeUrl(url) ? (parseYouTubeThumbnail(url) ?? url) : url;

@@ -22,3 +22,7 @@ export const validateRedirectUrl = (url: string): string => {
 
     return '/';
 };
+
+/** Short name of the external link: its address without details. */
+export const getUrlHost = (url: string): string =>
+    URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, '') : url;

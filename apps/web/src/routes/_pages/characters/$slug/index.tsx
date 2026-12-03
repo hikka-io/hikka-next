@@ -8,10 +8,14 @@ import {
     CharacterAnime as Anime,
     CharacterCover as Cover,
     CharacterDescription as Description,
+    CharacterFirstAppearance as FirstAppearance,
+    CharacterGallery as Gallery,
+    CharacterLinks as Links,
     CharacterManga as Manga,
     CharacterNovel as Novel,
+    CharacterRelations as Relations,
     CharacterTitle as Title,
-    CharacterVoices as Voices,
+    CharacterVoiceActors as VoiceActors,
 } from '@/features/entities';
 
 export const Route = createFileRoute('/_pages/characters/$slug/')({
@@ -25,8 +29,10 @@ function CharacterDetailPage() {
 
     return (
         <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-4">
-            <div className="flex flex-col gap-4 lg:col-span-1">
+            <div className="flex flex-col gap-8 lg:col-span-1">
                 <Cover />
+                <FirstAppearance className="hidden lg:flex" />
+                <VoiceActors className="hidden lg:flex" />
             </div>
             <div className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-8">
                 <Title />
@@ -35,10 +41,17 @@ function CharacterDetailPage() {
                     className="lg:hidden"
                     content_type={detailsContentType}
                 />
+                <div className="contents lg:hidden">
+                    <Collections content_type={ContentTypeEnum.CHARACTER} />
+                </div>
+                <FirstAppearance className="lg:hidden" />
+                <VoiceActors className="lg:hidden" />
+                <Relations />
                 <Anime />
                 <Manga />
                 <Novel />
-                <Voices />
+                <Gallery />
+                <Links className="lg:hidden" />
                 <div className="order-last lg:order-0">
                     <Comments
                         preview
@@ -47,12 +60,13 @@ function CharacterDetailPage() {
                     />
                 </div>
             </div>
-            <div className="flex flex-col gap-8 lg:col-span-1">
+            <div className="hidden flex-col gap-8 lg:col-span-1 lg:flex">
                 <Details
                     className="hidden lg:flex"
                     content_type={detailsContentType}
                 />
                 <Collections content_type={ContentTypeEnum.CHARACTER} />
+                <Links className="hidden lg:flex" />
             </div>
         </div>
     );

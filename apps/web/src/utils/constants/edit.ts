@@ -179,6 +179,18 @@ export const EDIT_PARAMS: Record<
     synopsis_ua: 'Опис UA',
     synopsis_en: 'Опис EN',
     name_native: 'Оригінальна назва',
+    article: 'Опис',
+    spoiler_names: 'Імена-спойлери',
+    first_anime_appearance: 'Перша поява в аніме',
+    first_manga_appearance: 'Перша поява в манзі',
+    first_novel_appearance: 'Перша поява в ранобе',
+    relations: 'Звʼязки',
+    details: 'Деталі',
+    media: 'Повʼязані медіа',
+    external: 'Примітки',
+    image: 'Основне зображення',
+    // Doesn't exist anymore, but old edits may have it
+    main_image_title: 'Назва основного зображення',
 };
 
 export const CHARACTER_EDIT_PARAMS: Record<string, Hikka.EditParam[]> = {
@@ -203,15 +215,6 @@ export const CHARACTER_EDIT_PARAMS: Record<string, Hikka.EditParam[]> = {
         },
     ],
 
-    description: [
-        {
-            slug: 'description_ua',
-            title: 'Українською',
-            placeholder: 'Введіть опис українською',
-            type: 'markdown',
-        },
-    ],
-
     synonyms: [
         {
             slug: 'synonyms',
@@ -219,13 +222,99 @@ export const CHARACTER_EDIT_PARAMS: Record<string, Hikka.EditParam[]> = {
             placeholder: 'Введіть новий синонім',
             type: 'list',
         },
+        {
+            slug: 'spoiler_names',
+            title: 'Імʼя-спойлер',
+            placeholder: 'Введіть імʼя, яке є спойлером',
+            type: 'list',
+        },
+    ],
+
+    description: [
+        {
+            slug: 'article',
+            title: 'Опис',
+            placeholder: 'Введіть опис персонажа',
+            type: 'document',
+        },
+        {
+            slug: 'description_ua',
+            title: 'Українською',
+            placeholder: 'Введіть опис українською',
+            type: 'markdown',
+            legacy: true,
+        },
+    ],
+
+    details: [
+        {
+            slug: 'details',
+            title: 'Деталі',
+            type: 'details',
+        },
+    ],
+
+    first: [
+        {
+            slug: 'first_anime_appearance',
+            title: 'Аніме',
+            type: 'first_title',
+        },
+        {
+            slug: 'first_manga_appearance',
+            title: 'Манґа',
+            type: 'first_title',
+        },
+        {
+            slug: 'first_novel_appearance',
+            title: 'Ранобе',
+            type: 'first_title',
+        },
+    ],
+
+    relations: [
+        {
+            slug: 'relations',
+            title: 'Звʼязки',
+            type: 'relations',
+        },
+    ],
+
+    media: [
+        {
+            slug: 'media',
+            title: 'Повʼязані медіа',
+            type: 'media',
+        },
+    ],
+
+    external: [
+        {
+            slug: 'external',
+            title: 'Примітки',
+            type: 'external',
+        },
+    ],
+
+    image: [
+        {
+            slug: 'image',
+            title: 'Основне зображення',
+            type: 'image',
+        },
     ],
 };
 
 export const CHARACTER_EDIT_GROUPS: Record<string, string> = {
     title: 'Імʼя',
-    description: 'Опис',
+    image: 'Основне зображення',
     synonyms: 'Синоніми',
+    description: 'Опис',
+    details: 'Деталі',
+    first: 'Перша поява',
+    relations: 'Звʼязки',
+    media: 'Повʼязані медіа',
+    external: 'Примітки',
 };
 
 export const PERSON_EDIT_PARAMS: Record<string, Hikka.EditParam[]> = {

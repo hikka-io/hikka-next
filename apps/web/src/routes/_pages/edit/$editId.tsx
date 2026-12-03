@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
 import {
     type CommentContentTypeEnum as CommentsContentType,
+    ContentTypeEnum,
     getCommentsListInfiniteOptions,
     getEditOptions,
     paginationPageParam,
@@ -69,6 +70,18 @@ function EditLayout() {
         parent: pathname === editUrl ? '/edit' : editUrl,
         anchored: true,
     });
+
+    // The character form is a preview with its own side column
+    const isCharacterForm =
+        pathname !== editUrl && edit.content_type === ContentTypeEnum.CHARACTER;
+
+    if (isCharacterForm) {
+        return (
+            <Block>
+                <Outlet />
+            </Block>
+        );
+    }
 
     return (
         <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1fr_25%]">

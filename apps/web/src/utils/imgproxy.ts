@@ -2,6 +2,11 @@ import type { Operations } from '@unpic/core/base';
 
 const IMGPROXY_URL = import.meta.env.VITE_IMGPROXY_URL;
 
+// Set only in the local development, where uploads aren't sent to the CDN
+const LOCAL_CDN_URL = import.meta.env.VITE_LOCAL_CDN_URL;
+
+const CDN_UPLOADS = 'https://cdn.hikka.io/uploads/';
+
 const ALLOWED_SOURCES = ['cdn.hikka.io'];
 
 function isAllowedSource(url: string): boolean {
@@ -11,6 +16,15 @@ function isAllowedSource(url: string): boolean {
     } catch {
         return false;
     }
+}
+
+/** Address the uploaded image can be loaded from. */
+export function getImageUrl(url: string): string {
+    if (!LOCAL_CDN_URL || !url.startsWith(CDN_UPLOADS)) {
+        return url;
+    }
+
+    return url.replace('https://cdn.hikka.io', LOCAL_CDN_URL);
 }
 
 function buildProcessingOptions(operations: Operations): string {
@@ -33,7 +47,9 @@ export function imgproxyTransformer(
     operations: Operations,
     skip?: boolean,
 ): string {
-    const sourceUrl = typeof src === 'string' ? src : src.toString();
+    const sourceUrl = getImageUrl(
+        typeof src === 'string' ? src : src.toString(),
+    );
 
     if (skip || !IMGPROXY_URL || !isAllowedSource(sourceUrl)) {
         return sourceUrl;

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { MarkdownPlugin } from '@platejs/markdown';
-import { createSlateEditor, type Value } from 'platejs';
+import { type AnySlatePlugin, createSlateEditor, type Value } from 'platejs';
 
 import { EditorStatic } from '@/components/plate/ui/editor-static';
 
@@ -10,15 +10,22 @@ import { StaticKit } from './static-kit';
 type StaticEditorProps = {
     value?: string | Value;
     className?: string;
+    /** Has to be the same array on every render. */
+    extraPlugins?: AnySlatePlugin[];
 };
 
-export function StaticViewer({ value, className }: StaticEditorProps) {
+export function StaticViewer({
+    value,
+    className,
+    extraPlugins,
+}: StaticEditorProps) {
     const editor = useMemo(() => {
         return createSlateEditor({
             nodeId: false,
-            plugins: StaticKit,
+            // Creating an editor removes the paragraph plugin from the array
+            plugins: [...StaticKit, ...(extraPlugins ?? [])],
         });
-    }, []);
+    }, [extraPlugins]);
 
     const resolvedValue = useMemo(() => {
         if (typeof value === 'string') {

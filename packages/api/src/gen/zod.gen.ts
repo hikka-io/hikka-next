@@ -181,22 +181,71 @@ export const zBodyUploadImage = z.object({
 });
 
 /**
- * CharacterCountResponse
+ * CharacterDetailContentEnum
  */
-export const zCharacterCountResponse = z.object({
-    data_type: z.literal('character'),
-    name_ua: z.string().nullable(),
-    name_en: z.string().nullable(),
-    name_ja: z.string().nullable(),
+export const zCharacterDetailContentEnum = z.enum(['anime', 'manga', 'novel']);
+
+/**
+ * CharacterInfoAppearanceResponse
+ */
+export const zCharacterInfoAppearanceResponse = z.object({
+    appearance_note: z.string().nullable(),
+    title_original: z.string().nullable(),
+    title_ua: z.string().nullable(),
+    title_en: z.string().nullable(),
+    data_type: z.string(),
     image: z.string().nullable(),
     slug: z.string(),
-    synonyms: z.array(z.string()),
-    description_ua: z.string().nullable(),
-    comments_count: z.number().int(),
-    voices_count: z.number().int(),
-    anime_count: z.number().int(),
-    manga_count: z.number().int(),
-    novel_count: z.number().int(),
+});
+
+/**
+ * CharacterInfoDetailContentResponse
+ */
+export const zCharacterInfoDetailContentResponse = z.object({
+    content_type: zCharacterDetailContentEnum,
+    title_original: z.string().nullable(),
+    title_ua: z.string().nullable(),
+    title_en: z.string().nullable(),
+    slug: z.string(),
+});
+
+/**
+ * CharacterInfoDetailValueResponse
+ */
+export const zCharacterInfoDetailValueResponse = z.object({
+    content: zCharacterInfoDetailContentResponse.nullish(),
+    url: z.string().url().min(1).max(2083).nullish(),
+    value: z.string().min(1).max(255),
+    spoiler: z.boolean().optional().default(false),
+});
+
+/**
+ * CharacterInfoDetailResponse
+ */
+export const zCharacterInfoDetailResponse = z.object({
+    content: zCharacterInfoDetailContentResponse.nullish(),
+    url: z.string().url().min(1).max(2083).nullish(),
+    value: z.string().min(1).max(255),
+    key: z.string().min(1).max(255),
+    spoiler: z.boolean().optional().default(false),
+    extra_values: z
+        .array(zCharacterInfoDetailValueResponse)
+        .optional()
+        .default([]),
+    icon: z
+        .string()
+        .min(1)
+        .max(64)
+        .regex(/^[a-z0-9-]+$/)
+        .nullish(),
+});
+
+/**
+ * CharacterInfoExternalResponse
+ */
+export const zCharacterInfoExternalResponse = z.object({
+    text: z.string(),
+    url: z.string(),
 });
 
 /**
@@ -210,6 +259,17 @@ export const zCharacterResponse = z.object({
     image: z.string().nullable(),
     slug: z.string(),
     synonyms: z.array(z.string()),
+});
+
+/**
+ * CharacterInfoRelationResponse
+ */
+export const zCharacterInfoRelationResponse = z.object({
+    character: zCharacterResponse,
+    character_role: z.string(),
+    related_role: z.string(),
+    spoiler: z.boolean(),
+    derived: z.boolean(),
 });
 
 /**
@@ -427,6 +487,7 @@ export const zDigestResponse = z.object({
 export const zEditArgs = z.object({
     description: z.string().max(2048).nullish(),
     auto: z.boolean().optional().default(false),
+    base: z.record(z.unknown()).nullish(),
     after: z.record(z.unknown()),
 });
 
@@ -895,6 +956,21 @@ export const zMangaSearchArgs = z.object({
 });
 
 /**
+ * MediaTypeEnum
+ */
+export const zMediaTypeEnum = z.enum(['youtube', 'image']);
+
+/**
+ * CharacterInfoMediaResponse
+ */
+export const zCharacterInfoMediaResponse = z.object({
+    type: zMediaTypeEnum,
+    spoiler: z.boolean(),
+    title: z.string(),
+    url: z.string(),
+});
+
+/**
  * NotificationTypeEnum
  */
 export const zNotificationTypeEnum = z.enum([
@@ -1090,6 +1166,45 @@ export const zPersonResponse = z.object({
     slug: z.string(),
     description_ua: z.string().nullable(),
     synonyms: z.array(z.string()),
+});
+
+/**
+ * CharacterInfoVoiceResponse
+ */
+export const zCharacterInfoVoiceResponse = z.object({
+    person: zPersonResponse,
+    language: z.string(),
+});
+
+/**
+ * CharacterInfoResponse
+ */
+export const zCharacterInfoResponse = z.object({
+    data_type: z.literal('character'),
+    name_ua: z.string().nullable(),
+    name_en: z.string().nullable(),
+    name_ja: z.string().nullable(),
+    image: z.string().nullable(),
+    slug: z.string(),
+    synonyms: z.array(z.string()),
+    description_ua: z.string().nullable(),
+    original_image: z.string().nullable(),
+    custom_image: z.string().nullable(),
+    comments_count: z.number().int(),
+    voices_count: z.number().int(),
+    anime_count: z.number().int(),
+    manga_count: z.number().int(),
+    novel_count: z.number().int(),
+    voice_actors: z.array(zCharacterInfoVoiceResponse),
+    relations: z.array(zCharacterInfoRelationResponse),
+    article: z.array(z.record(z.unknown())).nullable(),
+    first_anime_appearance: zCharacterInfoAppearanceResponse.nullable(),
+    first_manga_appearance: zCharacterInfoAppearanceResponse.nullable(),
+    first_novel_appearance: zCharacterInfoAppearanceResponse.nullable(),
+    media: z.array(zCharacterInfoMediaResponse),
+    spoiler_names: z.array(z.string()),
+    details: z.array(zCharacterInfoDetailResponse),
+    external: z.array(zCharacterInfoExternalResponse),
 });
 
 /**
@@ -2176,7 +2291,12 @@ export const zUpdateUserBody = z.object({
 /**
  * UploadTypeEnum
  */
-export const zUploadTypeEnum = z.enum(['attachment', 'avatar', 'cover']);
+export const zUploadTypeEnum = z.enum([
+    'attachment',
+    'character_image',
+    'avatar',
+    'cover',
+]);
 
 /**
  * UserArticleStatsResponse
@@ -2597,8 +2717,6 @@ export const zValidationError = z.object({
     loc: z.array(z.union([z.string(), z.number().int()])),
     msg: z.string(),
     type: z.string(),
-    input: z.unknown().optional(),
-    ctx: z.record(z.unknown()).optional(),
 });
 
 /**
@@ -3351,7 +3469,7 @@ export const zCharacterInfoPath = z.object({
 /**
  * Successful Response
  */
-export const zCharacterInfoResponse = zCharacterCountResponse;
+export const zCharacterInfoResponse2 = zCharacterInfoResponse;
 
 export const zSearchCharactersBody = zQuerySearchArgs;
 
