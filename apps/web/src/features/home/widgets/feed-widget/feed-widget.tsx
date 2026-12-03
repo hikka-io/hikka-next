@@ -3,26 +3,26 @@ import { type FC, useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useInView } from 'react-intersection-observer';
 
-import {
-    ContentTypeEnum,
-    type FeedArgs,
-    feedPageParam,
-    getFeedInfiniteOptions,
-} from '@hikka/api';
+import { ContentTypeEnum } from '@hikka/api';
+import { buildFeedArgs, isFeedDisabled } from '@hikka/core';
 
 import MaterialSymbolsDynamicFeedRounded from '@/components/icons/material-symbols/MaterialSymbolsDynamicFeedRounded';
+import LoadError from '@/components/load-error';
 import LoadMoreButton from '@/components/load-more-button';
-import Card from '@/components/ui/card';
+import Block from '@/components/ui/block';
 import { Checkbox } from '@/components/ui/checkbox';
+import DividedList from '@/components/ui/divided-list';
 import EmptyState from '@/components/ui/empty-state';
 import { Field, FieldLabel, FieldTitle } from '@/components/ui/field';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
-import { useSession } from '@/features/auth/hooks/use-session';
-import { useSessionUI } from '@/features/auth/hooks/use-session-ui';
-import { useUpdateSessionUI } from '@/features/auth/hooks/use-update-session-ui';
-import { cn } from '@/utils/cn';
+import { Header, HeaderActions, HeaderTitle } from '@/components/ui/header';
+import {
+    useSession,
+    useSessionUI,
+    useUpdateSessionUI,
+} from '@/services/session';
 
-import type { WidgetProps } from '../../constants';
+import { homeFeedOptions } from '../../queries';
+import type { WidgetProps } from '../../types';
 import FeedItem, { type FeedItemResponse } from './components/feed-item';
 import FeedItemSkeleton from './components/feed-item-skeleton';
 import FeedQuickFilters from './components/feed-quick-filters';
@@ -44,7 +44,7 @@ const EMPTY_FILTERS: FeedSubTypeFilters = {
     review_content_types: null,
 };
 
-const FeedWidget: FC<WidgetProps> = ({ isLast, side }) => {
+const FeedWidget: FC<WidgetProps> = ({ isLast }) => {
     const { user } = useSession();
     const { preferences } = useSessionUI();
     const { update } = useUpdateSessionUI();
@@ -79,48 +79,28 @@ const FeedWidget: FC<WidgetProps> = ({ isLast, side }) => {
         }
     };
 
-    const feedArgs = useMemo((): FeedArgs => {
-        const args: FeedArgs = {};
-
-        if (onlyFollowed) args.only_followed = true;
-
-        if (filters.feed_content_types !== null)
-            args.feed_content_types =
-                filters.feed_content_types as FeedArgs['feed_content_types'];
-        if (filters.comment_content_types?.length)
-            args.comment_content_types =
-                filters.comment_content_types as FeedArgs['comment_content_types'];
-        if (filters.article_content_types?.length)
-            args.article_content_types =
-                filters.article_content_types as FeedArgs['article_content_types'];
-        if (filters.article_categories?.length)
-            args.article_categories =
-                filters.article_categories as FeedArgs['article_categories'];
-        if (filters.collection_content_types?.length)
-            args.collection_content_types =
-                filters.collection_content_types as FeedArgs['collection_content_types'];
-        if (filters.review_content_types?.length)
-            args.review_content_types =
-                filters.review_content_types as FeedArgs['review_content_types'];
-
-        return args;
-    }, [onlyFollowed, filters]);
+    const feedArgs = useMemo(
+        () => buildFeedArgs(filters, onlyFollowed),
+        [onlyFollowed, filters],
+    );
 
     const { ref: feedRef, inView } = useInView();
 
-    const allSectionsDisabled = filters.feed_content_types?.length === 0;
+    const allSectionsDisabled = isFeedDisabled(filters);
 
+    // biome-ignore lint/plugin/no-raw-infinite-query: cursor pagination (feedPageParam); useInfiniteList assumes page numbers
     const feedQuery = useInfiniteQuery({
-        ...getFeedInfiniteOptions({ body: feedArgs }),
-        ...feedPageParam(),
+        ...homeFeedOptions(feedArgs),
         enabled: !allSectionsDisabled,
     });
     const {
         data: feedData,
         isPending,
+        isError,
         hasNextPage,
         isFetchingNextPage,
         fetchNextPage,
+        refetch,
     } = feedQuery;
 
     const feedList: FeedItemResponse[] | undefined = useMemo(() => {
@@ -143,21 +123,10 @@ const FeedWidget: FC<WidgetProps> = ({ isLast, side }) => {
     }, [inView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
     return (
-        <Card
-            className={cn(
-                'gap-0 p-0',
-                // the center column bleeds its children itself; only sidebar
-                // placements need to cancel the page padding on their own
-                side !== 'center' &&
-                    '-mx-4 rounded-none border-x-0 sm:mx-0 sm:rounded-lg sm:border-x',
-            )}
-            id="feed-widget"
-        >
-            <div className="flex flex-col gap-4 p-4">
-                <Header>
-                    <HeaderContainer>
-                        <HeaderTitle variant="h4">Стрічка</HeaderTitle>
-                    </HeaderContainer>
+        <Block id="feed-widget">
+            <Header>
+                <HeaderTitle>Стрічка</HeaderTitle>
+                <HeaderActions>
                     {user && (
                         <FieldLabel className="h-8 w-fit! shrink-0 cursor-pointer">
                             <Field
@@ -180,15 +149,12 @@ const FeedWidget: FC<WidgetProps> = ({ isLast, side }) => {
                         value={filters}
                         onChange={handleFiltersChange}
                     />
-                </Header>
+                </HeaderActions>
+            </Header>
 
-                <FeedQuickFilters
-                    value={filters}
-                    onChange={handleFiltersChange}
-                />
-            </div>
+            <FeedQuickFilters value={filters} onChange={handleFiltersChange} />
 
-            <div className="flex flex-col divide-y divide-border border-border border-t">
+            <DividedList>
                 {isPending && !allSectionsDisabled
                     ? Array.from({ length: 3 }).map((_, i) => (
                           <FeedItemSkeleton key={i} />
@@ -197,36 +163,39 @@ const FeedWidget: FC<WidgetProps> = ({ isLast, side }) => {
                       feedList?.map((item) => (
                           <FeedItem key={getFeedItemKey(item)} item={item} />
                       ))}
+            </DividedList>
 
-                {(allSectionsDisabled ||
-                    (!isPending && feedList?.length === 0)) && (
-                    <div className="p-4">
-                        <EmptyState
-                            icon={<MaterialSymbolsDynamicFeedRounded />}
-                            title="Стрічка порожня"
-                            description={
-                                allSectionsDisabled
-                                    ? 'Усі розділи стрічки вимкнено. Увімкніть хоча б один розділ у фільтрах.'
-                                    : onlyFollowed
-                                      ? 'У вашій персональній стрічці поки немає записів. Підпишіться на інших користувачів, щоб бачити їхню активність.'
-                                      : 'Наразі тут немає записів. Спробуйте змінити фільтри або повернутися пізніше.'
-                            }
-                        />
-                    </div>
-                )}
+            {!allSectionsDisabled && isError && !feedList && (
+                <LoadError
+                    title="Не вдалося завантажити стрічку"
+                    onRetry={() => refetch()}
+                />
+            )}
 
-                {!allSectionsDisabled && hasNextPage && (
-                    <div className="p-4">
-                        <LoadMoreButton
-                            className="w-full"
-                            isFetchingNextPage={isFetchingNextPage}
-                            fetchNextPage={fetchNextPage}
-                            ref={isLast !== false ? feedRef : undefined}
-                        />
-                    </div>
-                )}
-            </div>
-        </Card>
+            {(allSectionsDisabled ||
+                (!isPending && feedList?.length === 0)) && (
+                <EmptyState
+                    icon={<MaterialSymbolsDynamicFeedRounded />}
+                    title="Стрічка порожня"
+                    description={
+                        allSectionsDisabled
+                            ? 'Усі розділи стрічки вимкнено. Увімкніть хоча б один розділ у фільтрах.'
+                            : onlyFollowed
+                              ? 'У вашій персональній стрічці поки немає записів. Підпишіться на інших користувачів, щоб бачити їхню активність.'
+                              : 'Наразі тут немає записів. Спробуйте змінити фільтри або повернутися пізніше.'
+                    }
+                />
+            )}
+
+            {!allSectionsDisabled && hasNextPage && (
+                <LoadMoreButton
+                    className="w-full"
+                    isFetchingNextPage={isFetchingNextPage}
+                    fetchNextPage={fetchNextPage}
+                    ref={isLast !== false ? feedRef : undefined}
+                />
+            )}
+        </Block>
     );
 };
 

@@ -1,29 +1,37 @@
 import type { FC } from 'react';
 
-import { personNovelInfiniteOptions } from '@hikka/api';
+import { ContentTypeEnum } from '@hikka/api';
+import { getTitle } from '@hikka/core';
 
 import NovelCard from '@/components/content-card/novel-card';
-import AppearanceGrid from '@/features/entities/appearance-grid';
+import MaterialSymbolsMenuBookRounded from '@/components/icons/material-symbols/MaterialSymbolsMenuBookRounded';
 import { useInfiniteList } from '@/utils/api/use-infinite-list';
 import { useParams } from '@/utils/navigation';
-import { getTitle } from '@/utils/title/get-title';
+
+import AppearanceGrid from '../appearance-grid';
+import { entityAppearanceOptions } from '../queries';
 
 type Props = {
     extended?: boolean;
 };
 
-const Novel: FC<Props> = ({ extended }) => {
+const PersonNovel: FC<Props> = ({ extended }) => {
     const params = useParams();
     const { list, fetchNextPage, hasNextPage, isFetchingNextPage, ref } =
         useInfiniteList(
-            personNovelInfiniteOptions({
-                path: { slug: String(params.slug) },
-            }),
+            entityAppearanceOptions(
+                ContentTypeEnum.PERSON,
+                'novel',
+                String(params.slug),
+                { preview: !extended },
+            ),
         );
 
     return (
         <AppearanceGrid
             title="Ранобе"
+            emptyTitle="Ранобе не знайдено"
+            emptyIcon={<MaterialSymbolsMenuBookRounded />}
             href={`/people/${params.slug}/novel`}
             extended={extended}
             list={list}
@@ -44,4 +52,4 @@ const Novel: FC<Props> = ({ extended }) => {
     );
 };
 
-export default Novel;
+export default PersonNovel;

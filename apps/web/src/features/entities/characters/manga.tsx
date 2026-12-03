@@ -1,11 +1,14 @@
 import type { FC } from 'react';
 
-import { characterMangaInfiniteOptions } from '@hikka/api';
+import { ContentTypeEnum } from '@hikka/api';
 
 import MangaCard from '@/components/content-card/manga-card';
-import AppearanceGrid from '@/features/entities/appearance-grid';
+import MaterialSymbolsPalette from '@/components/icons/material-symbols/MaterialSymbolsPalette';
 import { useInfiniteList } from '@/utils/api/use-infinite-list';
 import { useParams } from '@/utils/navigation';
+
+import AppearanceGrid from '../appearance-grid';
+import { entityAppearanceOptions } from '../queries';
 
 import { MOBILE_CARD_WIDTH } from './card-width';
 
@@ -13,18 +16,23 @@ type Props = {
     extended?: boolean;
 };
 
-const Manga: FC<Props> = ({ extended }) => {
+const CharacterManga: FC<Props> = ({ extended }) => {
     const params = useParams();
     const { list, fetchNextPage, hasNextPage, isFetchingNextPage, ref } =
         useInfiniteList(
-            characterMangaInfiniteOptions({
-                path: { slug: String(params.slug) },
-            }),
+            entityAppearanceOptions(
+                ContentTypeEnum.CHARACTER,
+                'manga',
+                String(params.slug),
+                { preview: !extended },
+            ),
         );
 
     return (
         <AppearanceGrid
             title="Манґа"
+            emptyTitle="Манґу не знайдено"
+            emptyIcon={<MaterialSymbolsPalette />}
             href={`/characters/${params.slug}/manga`}
             extended={extended}
             list={list}
@@ -40,4 +48,4 @@ const Manga: FC<Props> = ({ extended }) => {
     );
 };
 
-export default Manga;
+export default CharacterManga;

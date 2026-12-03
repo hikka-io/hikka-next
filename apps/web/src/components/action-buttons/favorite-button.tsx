@@ -4,7 +4,6 @@ import {
     type FavouriteContentTypeEnum,
     favouriteAddMutation,
     favouriteDeleteMutation,
-    getFavouriteOptions,
 } from '@hikka/api';
 
 import { MaterialSymbolsFavoriteOutlineRounded } from '@/components/icons/material-symbols/MaterialSymbolsFavoriteOutlineRounded';
@@ -15,6 +14,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { favouriteEntryOptions } from '@/utils/api/content-queries';
 import {
     applyFavouriteDeletion,
     applyFavouriteMutation,
@@ -36,8 +36,7 @@ const FavoriteButton = ({
     const queryClient = useQueryClient();
 
     const { data: favorite, isError: favoriteError } = useQuery({
-        ...getFavouriteOptions({ path: { content_type, slug } }),
-        retry: false,
+        ...favouriteEntryOptions(content_type, slug),
         // Logged-out users (disabled) would just 401 on this authenticated query.
         enabled: !disabled,
     });
@@ -56,35 +55,41 @@ const FavoriteButton = ({
                 applyFavouriteDeletion(queryClient, content_type, slug),
         });
 
-    const isFavorite = Boolean(favorite) && !favoriteError;
+    const isFavorite = Boolean(favorite);
+    const favoriteUnreadable = favorite === undefined && favoriteError;
 
     return (
-        <Tooltip delayDuration={0}>
-            <TooltipTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="icon-md"
-                    disabled={
-                        disabled ||
-                        addToFavoriteLoading ||
-                        deleteFromFavoriteLoading
-                    }
-                    onClick={() =>
-                        isFavorite
-                            ? deleteFromFavorite({
-                                  path: { content_type, slug },
-                              })
-                            : addToFavorite({ path: { content_type, slug } })
-                    }
-                    {...props}
-                >
-                    {isFavorite ? (
-                        <MaterialSymbolsFavoriteRounded className="size-5! text-red-500" />
-                    ) : (
-                        <MaterialSymbolsFavoriteOutlineRounded className="size-5! text-foreground" />
-                    )}
-                    {children}
-                </Button>
+        <Tooltip delay={0}>
+            <TooltipTrigger
+                render={
+                    <Button
+                        variant="ghost"
+                        size="icon-md"
+                        disabled={
+                            disabled ||
+                            favoriteUnreadable ||
+                            addToFavoriteLoading ||
+                            deleteFromFavoriteLoading
+                        }
+                        onClick={() =>
+                            isFavorite
+                                ? deleteFromFavorite({
+                                      path: { content_type, slug },
+                                  })
+                                : addToFavorite({
+                                      path: { content_type, slug },
+                                  })
+                        }
+                        {...props}
+                    />
+                }
+            >
+                {isFavorite ? (
+                    <MaterialSymbolsFavoriteRounded className="size-5! text-red-500" />
+                ) : (
+                    <MaterialSymbolsFavoriteOutlineRounded className="size-5! text-foreground" />
+                )}
+                {children}
             </TooltipTrigger>
             <TooltipContent>В улюблене</TooltipContent>
         </Tooltip>

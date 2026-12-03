@@ -7,11 +7,12 @@ import {
 } from '@unpic/react/base';
 
 import { cn } from '@/utils/cn';
-import { imgproxyTransformer } from '@/utils/imgproxy';
+import { imgproxyTransformer, type ResizeMode } from '@/utils/imgproxy';
 
 type Props = Omit<UnpicImageProps<Operations, undefined>, 'transformer'> & {
     transitionDisabled?: boolean;
     unoptimized?: boolean;
+    resize?: ResizeMode;
     /** The file could not be loaded, e.g. it was deleted. */
     onFailed?: () => void;
 };
@@ -22,6 +23,7 @@ const Image = ({
     transitionDisabled,
     background,
     unoptimized,
+    resize,
     src,
     onLoad,
     onError,
@@ -77,7 +79,7 @@ const Image = ({
         onLoad: handleLoad,
         onError: handleError,
         transformer: (str, operations) =>
-            imgproxyTransformer(str, operations, unoptimized),
+            imgproxyTransformer(str, operations, unoptimized, resize),
         className: resolvedClassName,
         background: background ?? 'var(--muted)',
         alt: alt ?? '',

@@ -1,56 +1,88 @@
 import type { FC, ReactNode } from 'react';
 
+import type { Draggable } from '@dnd-kit/dom';
 import {
-    closestCenter,
-    DndContext,
+    DragDropProvider,
     type DragEndEvent,
     KeyboardSensor,
     PointerSensor,
-    useSensor,
-    useSensors,
-} from '@dnd-kit/core';
-import {
-    SortableContext,
-    type SortingStrategy,
-    sortableKeyboardCoordinates,
-} from '@dnd-kit/sortable';
+} from '@dnd-kit/react';
+import { isSortable } from '@dnd-kit/react/sortable';
 
 type Props = {
-    id: string;
     items: string[];
-    strategy: SortingStrategy;
     onMove: (from: number, to: number) => void;
     children: ReactNode;
 };
 
-const SortableList: FC<Props> = ({ id, items, strategy, onMove, children }) => {
-    const sensors = useSensors(
-        useSensor(PointerSensor),
-        useSensor(KeyboardSensor, {
-            coordinateGetter: sortableKeyboardCoordinates,
-        }),
-    );
+/** The handles are buttons, and dnd-kit refuses to start a drag from a button. */
+const isInsideHandle = (event: PointerEvent, source: Draggable) => {
+    const handle = source.handle;
 
-    const handleDragEnd = ({ active, over }: DragEndEvent) => {
-        if (!over || active.id === over.id) return;
+    if (!handle) {
+        return false;
+    }
 
-        onMove(
-            items.indexOf(String(active.id)),
-            items.indexOf(String(over.id)),
-        );
+    if (!(event.target instanceof Node)) {
+        return false;
+    }
+
+    return handle.contains(event.target);
+};
+
+const SENSORS = [
+    PointerSensor.configure({
+        preventActivation: (event, source) => {
+            if (isInsideHandle(event, source)) {
+                return false;
+            }
+
+            const preventDefault = PointerSensor.defaults.preventActivation;
+
+            if (!preventDefault) {
+                return false;
+            }
+
+            return preventDefault(event, source);
+        },
+    }),
+    KeyboardSensor,
+];
+
+/**
+ * List of the items with `useSortable`. The items are moved in the DOM while
+ * dragging, the new order is passed to `onMove` once the item is dropped.
+ */
+const SortableList: FC<Props> = ({ items, onMove, children }) => {
+    const handleDragEnd = (event: DragEndEvent) => {
+        if (event.canceled) {
+            return;
+        }
+
+        const { source } = event.operation;
+
+        if (!isSortable(source)) {
+            return;
+        }
+
+        const from = source.initialIndex;
+        const to = source.index;
+
+        if (from === to) {
+            return;
+        }
+
+        if (from < 0 || from >= items.length) {
+            return;
+        }
+
+        onMove(from, to);
     };
 
     return (
-        <DndContext
-            id={id}
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-        >
-            <SortableContext items={items} strategy={strategy}>
-                {children}
-            </SortableContext>
-        </DndContext>
+        <DragDropProvider sensors={SENSORS} onDragEnd={handleDragEnd}>
+            {children}
+        </DragDropProvider>
     );
 };
 

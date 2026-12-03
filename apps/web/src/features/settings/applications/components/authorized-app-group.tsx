@@ -5,11 +5,8 @@ import { format } from 'date-fns/format';
 import { LucideChevronsUpDown } from 'lucide-react';
 import { toast } from 'sonner';
 
-import {
-    type AuthTokenInfoResponse,
-    revokeTokenMutation,
-    thirdPartyAuthTokensInfiniteOptions,
-} from '@hikka/api';
+import { type AuthTokenInfoResponse, revokeTokenMutation } from '@hikka/api';
+import { MUTATION_META_SKIP_ERROR_TOAST } from '@hikka/core';
 
 import MaterialSymbolsDeleteForeverRounded from '@/components/icons/material-symbols/MaterialSymbolsDeleteForeverRounded';
 import MaterialSymbolsVerifiedRounded from '@/components/icons/material-symbols/MaterialSymbolsVerifiedRounded';
@@ -37,7 +34,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { MUTATION_META_SKIP_ERROR_TOAST } from '@/utils/api/mutation-meta';
+import { invalidateAuthTokens } from '@/utils/api/invalidate-content-state';
 
 type Props = {
     appName: string;
@@ -53,9 +50,7 @@ const AuthorizedAppItem: FC<{ token: AuthTokenInfoResponse }> = ({ token }) => {
         ...revokeTokenMutation(),
         meta: MUTATION_META_SKIP_ERROR_TOAST,
         onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: thirdPartyAuthTokensInfiniteOptions().queryKey,
-            });
+            invalidateAuthTokens(queryClient);
             toast.success('Доступ успішно відкликано.');
         },
         onError: () => {
@@ -83,20 +78,22 @@ const AuthorizedAppItem: FC<{ token: AuthTokenInfoResponse }> = ({ token }) => {
                 </p>
             </div>
             <AlertDialog>
-                <AlertDialogTrigger asChild>
-                    <Button
-                        className="shrink-0"
-                        variant="outline"
-                        size="icon-sm"
-                        disabled={isRevoking}
-                    >
-                        {isRevoking ? (
-                            <Spinner />
-                        ) : (
-                            <MaterialSymbolsDeleteForeverRounded className="size-4" />
-                        )}
-                    </Button>
-                </AlertDialogTrigger>
+                <AlertDialogTrigger
+                    render={
+                        <Button
+                            className="shrink-0"
+                            variant="outline"
+                            size="icon-sm"
+                            disabled={isRevoking}
+                        >
+                            {isRevoking ? (
+                                <Spinner />
+                            ) : (
+                                <MaterialSymbolsDeleteForeverRounded className="size-4" />
+                            )}
+                        </Button>
+                    }
+                />
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>
@@ -126,18 +123,20 @@ const RevokeAllDialog: FC<{
 }> = ({ appName, isRevokingAll, onRevokeAll }) => {
     return (
         <AlertDialog>
-            <AlertDialogTrigger asChild>
-                <Button
-                    className="shrink-0"
-                    variant="destructive"
-                    size="md"
-                    disabled={isRevokingAll}
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    {isRevokingAll && <Spinner />}
-                    Відкликати всі
-                </Button>
-            </AlertDialogTrigger>
+            <AlertDialogTrigger
+                render={
+                    <Button
+                        className="shrink-0"
+                        variant="destructive"
+                        size="md"
+                        disabled={isRevokingAll}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {isRevokingAll && <Spinner />}
+                        Відкликати всі
+                    </Button>
+                }
+            />
             <AlertDialogContent onClick={(e) => e.stopPropagation()}>
                 <AlertDialogHeader>
                     <AlertDialogTitle>
@@ -169,9 +168,9 @@ const AppGroupHeaderInfo: FC<{
     return (
         <div className="flex flex-1 flex-col gap-2">
             <div className="flex items-center gap-2">
-                <h5 className="line-clamp-1">{appName}</h5>
+                <h3 className="line-clamp-1 font-bold text-base">{appName}</h3>
                 {verified && (
-                    <Tooltip delayDuration={0}>
+                    <Tooltip delay={0}>
                         <TooltipTrigger>
                             <div className="rounded-sm border border-border surface-inset p-1">
                                 <MaterialSymbolsVerifiedRounded className="text-primary-foreground" />
@@ -205,25 +204,21 @@ const AuthorizedAppGroup: FC<Props> = ({
 }) => {
     const queryClient = useQueryClient();
 
+    const { mutateAsync: revokeToken } = useMutation({
+        ...revokeTokenMutation(),
+        meta: MUTATION_META_SKIP_ERROR_TOAST,
+    });
+
     const { mutate: revokeAll, isPending: isRevokingAll } = useMutation({
         meta: MUTATION_META_SKIP_ERROR_TOAST,
-        mutationFn: async () => {
-            const { mutationFn } = revokeTokenMutation();
-            if (!mutationFn) return;
-
-            await Promise.all(
+        mutationFn: () =>
+            Promise.all(
                 tokens.map((token) =>
-                    mutationFn(
-                        { path: { token_reference: token.reference } },
-                        undefined as any,
-                    ),
+                    revokeToken({ path: { token_reference: token.reference } }),
                 ),
-            );
-        },
+            ),
         onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: thirdPartyAuthTokensInfiniteOptions().queryKey,
-            });
+            invalidateAuthTokens(queryClient);
             toast.success('Усі сеанси доступу успішно відкликано.');
         },
         onError: () => {
@@ -234,33 +229,31 @@ const AuthorizedAppGroup: FC<Props> = ({
     return (
         <Card className="flex-col gap-4">
             <Collapsible defaultOpen={false}>
-                <CollapsibleTrigger asChild>
-                    <div className="flex cursor-pointer items-center justify-between gap-4">
-                        <AppGroupHeaderInfo
+                <CollapsibleTrigger
+                    render={
+                        <div className="flex cursor-pointer items-center justify-between gap-4" />
+                    }
+                >
+                    <AppGroupHeaderInfo
+                        appName={appName}
+                        appDescription={appDescription}
+                        verified={verified}
+                        tokenCount={tokens.length}
+                    />
+                    <div className="flex shrink-0 items-center gap-2">
+                        <RevokeAllDialog
                             appName={appName}
-                            appDescription={appDescription}
-                            verified={verified}
-                            tokenCount={tokens.length}
+                            isRevokingAll={isRevokingAll}
+                            onRevokeAll={() => revokeAll()}
                         />
-                        <div className="flex shrink-0 items-center gap-2">
-                            <RevokeAllDialog
-                                appName={appName}
-                                isRevokingAll={isRevokingAll}
-                                onRevokeAll={() => revokeAll()}
-                            />
-                            <Button
-                                variant="ghost"
-                                size="md"
-                                className="w-9 p-0"
-                            >
-                                <LucideChevronsUpDown className="size-4" />
-                                <span className="sr-only">Toggle</span>
-                            </Button>
-                        </div>
+                        <Button variant="ghost" size="md" className="w-9 p-0">
+                            <LucideChevronsUpDown className="size-4" />
+                            <span className="sr-only">Toggle</span>
+                        </Button>
                     </div>
                 </CollapsibleTrigger>
-                <CollapsibleContent className="mt-4 w-full overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-                    <div className="flex flex-col">
+                <CollapsibleContent className="w-full overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down">
+                    <div className="flex flex-col pt-4">
                         {tokens.map((token) => (
                             <AuthorizedAppItem
                                 key={token.reference}

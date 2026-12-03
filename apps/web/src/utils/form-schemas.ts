@@ -1,0 +1,135 @@
+import { API_LIMITS } from '@hikka/api';
+import {
+    atLeastSymbols as atLeast,
+    atMostSymbols as atMost,
+    parseUrl,
+} from '@hikka/core';
+
+import { z } from '@/utils/i18n-zod';
+
+// Each schema mirrors the backend validator for its field (hikka-io/hikka `app/schemas.py`, `app/client/schemas.py`).
+
+export {
+    emailSchema,
+    invalidUsernameCharacters,
+    matchFields,
+    passwordSchema,
+    USERNAME_HINT,
+    userLinkTextSchema,
+    userLinkUrlSchema,
+    usernameSchema,
+} from '@hikka/core';
+
+/** `ClientCreate` / `ClientUpdate` endpoint limit (`app/constants.py`); the OpenAPI spec does not carry it. */
+const CLIENT_ENDPOINT_MAX_LENGTH = 128;
+
+export const ENDPOINT_HINT = 'Куди Hikka поверне користувача після входу';
+
+// The API runs `utils.remove_bad_characters` and `.strip()` before checking the length.
+const BAD_CHARACTERS = /[\u2800\ufff4]/g;
+
+const trimmedText = ({ min, max }: { min: number; max: number }) =>
+    z.string().superRefine((value, ctx) => {
+        const length = value.replace(BAD_CHARACTERS, '').trim().length;
+        if (length < min) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: atLeast(min),
+            });
+        } else if (length > max) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: atMost(max),
+            });
+        }
+    });
+
+export const clientNameSchema = trimmedText(API_LIMITS.clientName);
+
+export const clientDescriptionSchema = trimmedText(
+    API_LIMITS.clientDescription,
+);
+
+const ipv4 = (host: string): number[] | null => {
+    const parts = host.split('.');
+    if (parts.length !== 4 || !parts.every((p) => /^\d{1,3}$/.test(p)))
+        return null;
+    const nums = parts.map(Number);
+    return nums.every((n) => n <= 255) ? nums : null;
+};
+
+const isLocalHost = (host: string): boolean => {
+    const h = host.toLowerCase();
+    if (h === 'localhost' || h.endsWith('.localhost')) return true;
+    if (h.startsWith('[') && h.endsWith(']')) {
+        const v6 = h.slice(1, -1);
+        return (
+            v6 === '::1' ||
+            /^f[cd][0-9a-f]{2}:/.test(v6) ||
+            /^fe[89ab][0-9a-f]:/.test(v6)
+        );
+    }
+    const n = ipv4(h);
+    if (!n) return false;
+    return (
+        n[0] === 127 ||
+        n[0] === 10 ||
+        (n[0] === 192 && n[1] === 168) ||
+        (n[0] === 172 && n[1] >= 16 && n[1] <= 31) ||
+        (n[0] === 169 && n[1] === 254) ||
+        n.every((x) => x === 0)
+    );
+};
+
+/** Dot-separated labels ending in a letters-only TLD (IDN included). */
+const DOMAIN = /^(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}{2,}$/u;
+
+// `localhost:3000/cb` parses as a valid URL with the scheme "localhost", so a missing scheme is caught before parsing.
+export const suggestEndpoint = (value: string): string | null => {
+    if (value.includes('://')) return null;
+
+    // A bracketed IPv6 literal or a bare host, then an optional port.
+    const host = /^(\[[0-9a-f:.]+\]|[^/?#:\s[\]]+)(?::\d+)?(?=$|[/?#])/i.exec(
+        value,
+    )?.[1];
+
+    if (!host) return null;
+
+    const scheme = isLocalHost(host)
+        ? 'http://'
+        : DOMAIN.test(host)
+          ? 'https://'
+          : null;
+    const suggestion = scheme && `${scheme}${value}`;
+
+    return suggestion && parseUrl(suggestion) ? suggestion : null;
+};
+
+// The API measures `str(AnyUrl)`, which normalises like `URL.href` (a bare origin gains a trailing slash).
+export const endpointSchema = z.string().superRefine((raw, ctx) => {
+    const issue = (message: string) =>
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    const value = raw.trim();
+
+    if (value.length === 0) {
+        return issue('Вкажіть посилання');
+    }
+
+    const suggestion = suggestEndpoint(value);
+
+    if (suggestion) {
+        return issue(`Додайте схему: ${suggestion}`);
+    }
+
+    const url = parseUrl(raw);
+
+    if (!url) {
+        return issue('Потрібне повне посилання: https://… або myapp://…');
+    }
+
+    if (url.href.length > CLIENT_ENDPOINT_MAX_LENGTH) {
+        return issue(
+            `${atMost(CLIENT_ENDPOINT_MAX_LENGTH)} (зараз ${url.href.length})`,
+        );
+    }
+});

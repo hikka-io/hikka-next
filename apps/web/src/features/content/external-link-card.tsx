@@ -1,12 +1,13 @@
 import type { FC } from 'react';
 
+import { getPlatformIcon } from '@hikka/core';
+
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardImage,
     HorizontalCardTitle,
-} from '@/components/ui/horizontal-card';
-import { getPlatformIcon } from '@/utils/platform-icons';
+} from '@/components/horizontal-card';
 
 type Props = {
     text: string;

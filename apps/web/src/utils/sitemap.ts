@@ -1,6 +1,10 @@
-import type { Client, MainContentTypeEnum } from '@hikka/api';
+import {
+    type Client,
+    createRequestClient,
+    type MainContentTypeEnum,
+} from '@hikka/api';
 
-import { createServerHikkaClient } from './cookies/headers';
+import { PUBLIC_API_URL } from './api/base-url';
 import { getSiteUrl } from './url';
 
 /**
@@ -17,22 +21,51 @@ export const SITEMAP_RESPONSE_HEADERS = {
     'Cache-Control': 'public, max-age=3600, s-maxage=3600',
 };
 
+// nginx serves /sitemap/ on the public API host; the app behind the internal API_URL has no such route.
+export function createSitemapClient(): Client {
+    return createRequestClient({ baseUrl: PUBLIC_API_URL });
+}
+
+const SITEMAP_ENTRIES_TTL_MS = 60 * 60 * 1000;
+
+const sitemapEntriesCache = new Map<
+    MainContentTypeEnum,
+    { expiresAt: number; entries: Promise<SitemapResponse[]> }
+>();
+
 /**
  * Fetch the static sitemap JSON for a content type via the generated client's
- * low-level request (these endpoints are not part of the OpenAPI spec).
+ * low-level request (these endpoints are not part of the OpenAPI spec). The
+ * slug lists are large, so they are memoized per process for an hour; the
+ * in-flight promise is shared and a failed fetch is never kept.
  */
-export async function fetchSitemapEntries(
+export function fetchSitemapEntries(
     client: Client,
     type: MainContentTypeEnum,
 ): Promise<SitemapResponse[]> {
-    const { data } = await client.get<SitemapResponse[], unknown, true>({
-        url: `/sitemap/sitemap_${type}.json`,
-        throwOnError: true,
+    const cached = sitemapEntriesCache.get(type);
+    if (cached && cached.expiresAt > Date.now()) return cached.entries;
+
+    const entry = {
+        expiresAt: Date.now() + SITEMAP_ENTRIES_TTL_MS,
+        entries: client
+            .get<SitemapResponse[], unknown, true>({
+                url: `/sitemap/sitemap_${type}.json`,
+                throwOnError: true,
+            })
+            .then(({ data }) => data),
+    };
+    sitemapEntriesCache.set(type, entry);
+    entry.entries.catch(() => {
+        if (sitemapEntriesCache.get(type) === entry) {
+            sitemapEntriesCache.delete(type);
+        }
     });
-    return data;
+
+    return entry.entries;
 }
 
-export const URLS_PER_SITEMAP = 10_000;
+const URLS_PER_SITEMAP = 10_000;
 
 export interface SitemapIndexEntry {
     loc: string;
@@ -87,7 +120,7 @@ export async function handleTypeSitemapRequest(
     const pageParam = url.searchParams.get('page');
     const page = pageParam === null ? 1 : Number(pageParam);
 
-    const client = createServerHikkaClient();
+    const client = createSitemapClient();
     const entries = await fetchEntries(client);
     const pageEntries = paginateSitemap(entries, page);
 

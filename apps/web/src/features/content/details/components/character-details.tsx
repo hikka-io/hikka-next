@@ -6,8 +6,8 @@ import type { CharacterInfoResponse } from '@hikka/api';
 
 import Card from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { useTitle } from '@/features/auth/hooks/use-title';
 import SpoilerText from '@/features/entities/characters/spoiler-text';
+import { useTitle } from '@/services/session';
 import { cn } from '@/utils/cn';
 
 import CharacterDetail from './character-detail';

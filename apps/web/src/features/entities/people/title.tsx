@@ -5,10 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { personInfoOptions } from '@hikka/api';
 
 import { usePageTitleAnchor } from '@/features/app-shell';
-import { useTitle } from '@/features/auth/hooks/use-title';
+import { useTitle } from '@/services/session';
 import { useParams } from '@/utils/navigation';
 
-const Title = () => {
+const PersonTitle = () => {
     const divRef = useRef<HTMLDivElement>(null);
     const params = useParams();
     const { data: person } = useQuery(
@@ -26,7 +26,9 @@ const Title = () => {
             <div className="flex justify-between gap-4" ref={divRef}>
                 <div>
                     <div className="flex gap-4">
-                        <h2 ref={titleAnchor}>{title}</h2>
+                        <h1 ref={titleAnchor} className="font-bold text-2xl">
+                            {title}
+                        </h1>
                     </div>
                     <p className="mt-2">{person.name_native}</p>
                 </div>
@@ -35,4 +37,4 @@ const Title = () => {
     );
 };
 
-export default Title;
+export default PersonTitle;

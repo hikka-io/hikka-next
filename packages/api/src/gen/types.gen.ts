@@ -135,6 +135,10 @@ export type AnimeInfoResponse = {
      */
     media_type: string | null;
     /**
+     * Title Native
+     */
+    title_native: string | null;
+    /**
      * Title Ua
      */
     title_ua: string | null;
@@ -318,6 +322,10 @@ export type AnimeResponse = {
      */
     media_type: string | null;
     /**
+     * Title Native
+     */
+    title_native: string | null;
+    /**
      * Title Ua
      */
     title_ua: string | null;
@@ -435,6 +443,10 @@ export type AnimeResponseWithWatch = {
      * Media Type
      */
     media_type: string | null;
+    /**
+     * Title Native
+     */
+    title_native: string | null;
     /**
      * Title Ua
      */
@@ -661,6 +673,10 @@ export type AnimeSearchArgs = {
      * Sort
      */
     sort?: Array<string>;
+    /**
+     * Exclude Watch Status
+     */
+    exclude_watch_status?: Array<WatchStatusEnum>;
 };
 
 /**
@@ -681,7 +697,7 @@ export type AnimeStaffResponse = {
     /**
      * Roles
      */
-    roles: Array<AppSchemasRoleResponse>;
+    roles: Array<AppCommonSchemasPersonRoleResponse>;
     person: PersonResponse;
     /**
      * Weight
@@ -753,6 +769,60 @@ export type AnimeStatsResponse = {
      * Score 10
      */
     score_10?: number;
+};
+
+/**
+ * AnimeTodoArgs
+ */
+export type AnimeTodoArgs = {
+    /**
+     * Page
+     */
+    page?: number;
+    /**
+     * Query
+     */
+    query?: string | null;
+    /**
+     * Media Type
+     */
+    media_type?: Array<AnimeMediaEnum>;
+    /**
+     * Mal Id
+     */
+    mal_id?: number | null;
+    /**
+     * Fields
+     */
+    fields?: Array<string>;
+    /**
+     * Sort
+     */
+    sort?: Array<string>;
+    /**
+     * Season
+     */
+    season?: Array<SeasonEnum>;
+    /**
+     * Status
+     */
+    status?: Array<ContentStatusEnum>;
+    /**
+     * Rating
+     */
+    rating?: Array<AnimeAgeRatingEnum>;
+    /**
+     * Years
+     */
+    years?: [number | null, number | null];
+    /**
+     * Genres
+     */
+    genres?: Array<string>;
+    /**
+     * Studios
+     */
+    studios?: Array<string>;
 };
 
 /**
@@ -1635,6 +1705,33 @@ export type CharacterResponse = {
 };
 
 /**
+ * CharacterTodoArgs
+ */
+export type CharacterTodoArgs = {
+    /**
+     * Page
+     */
+    page?: number;
+    /**
+     * Query
+     */
+    query?: string | null;
+    /**
+     * Fields
+     */
+    fields?: Array<string>;
+    /**
+     * Sort
+     */
+    sort?: Array<string>;
+    content_type?: EditContentToDoEnum | null;
+    /**
+     * Content Slug
+     */
+    content_slug?: string | null;
+};
+
+/**
  * CharacterVoiceResponse
  */
 export type CharacterVoiceResponse = {
@@ -1697,23 +1794,6 @@ export type ClientCreate = {
  */
 export type ClientFullResponse = {
     /**
-     * Reference
-     */
-    reference: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Description
-     */
-    description: string;
-    /**
-     * Verified
-     */
-    verified: boolean;
-    user: UserResponse;
-    /**
      * Created
      */
     created: number;
@@ -1721,14 +1801,31 @@ export type ClientFullResponse = {
      * Updated
      */
     updated: number;
+    user: UserResponse;
     /**
-     * Secret
+     * Description
      */
-    secret: string;
+    description: string;
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Verified
+     */
+    verified: boolean;
+    /**
+     * Name
+     */
+    name: string;
     /**
      * Endpoint
      */
     endpoint: string;
+    /**
+     * Secret
+     */
+    secret: string;
 };
 
 /**
@@ -1747,23 +1844,6 @@ export type ClientPaginationResponse = {
  */
 export type ClientResponse = {
     /**
-     * Reference
-     */
-    reference: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Description
-     */
-    description: string;
-    /**
-     * Verified
-     */
-    verified: boolean;
-    user: UserResponse;
-    /**
      * Created
      */
     created: number;
@@ -1771,6 +1851,23 @@ export type ClientResponse = {
      * Updated
      */
     updated: number;
+    user: UserResponse;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Verified
+     */
+    verified: boolean;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -1850,6 +1947,20 @@ export type CollectionArgs = {
 };
 
 /**
+ * CollectionContentAddArgs
+ */
+export type CollectionContentAddArgs = {
+    /**
+     * Comment
+     */
+    comment?: string | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+};
+
+/**
  * CollectionContentArgs
  */
 export type CollectionContentArgs = {
@@ -1875,6 +1986,7 @@ export type CollectionContentArgs = {
  * CollectionContentResponse
  */
 export type CollectionContentResponse = {
+    content_type: CollectionContentTypeEnum;
     /**
      * Comment
      */
@@ -1883,7 +1995,6 @@ export type CollectionContentResponse = {
      * Label
      */
     label: string | null;
-    content_type: CollectionContentTypeEnum;
     /**
      * Order
      */
@@ -1924,6 +2035,7 @@ export type CollectionResponse = {
      * Data Type
      */
     data_type: 'collection';
+    content_type: CollectionContentTypeEnum;
     visibility: CollectionVisibilityEnum;
     author: FollowUserResponse;
     /**
@@ -1942,7 +2054,6 @@ export type CollectionResponse = {
      * Comments Count
      */
     comments_count: number;
-    content_type: CollectionContentTypeEnum;
     /**
      * Description
      */
@@ -2230,17 +2341,32 @@ export type CommentTextArgs = {
 };
 
 /**
+ * CommentTypeEnum
+ */
+export const CommentTypeEnum = {
+    ALL: 'all',
+    COMMENT: 'comment',
+    REVIEW: 'review',
+} as const;
+
+/**
+ * CommentTypeEnum
+ */
+export type CommentTypeEnum =
+    (typeof CommentTypeEnum)[keyof typeof CommentTypeEnum];
+
+/**
  * CommentsFilterArgs
  */
 export type CommentsFilterArgs = {
     /**
      * Recommended
      */
-    recommended?: 'yes' | 'no' | 'maybe' | null;
+    recommended?: ReviewRecommendedEnum | null;
     /**
      * Comment Type
      */
-    comment_type?: 'all' | 'comment' | 'review';
+    comment_type?: CommentTypeEnum;
     /**
      * Sort
      */
@@ -2355,7 +2481,7 @@ export type ContentAuthorResponse = {
     /**
      * Roles
      */
-    roles: Array<AppSchemasRoleResponse>;
+    roles: Array<AppCommonSchemasPersonRoleResponse>;
     person: PersonResponse;
 };
 
@@ -2792,6 +2918,10 @@ export type FavouriteAnimeResponse = {
      */
     media_type: string | null;
     /**
+     * Title Native
+     */
+    title_native: string | null;
+    /**
      * Title Ua
      */
     title_ua: string | null;
@@ -2951,6 +3081,7 @@ export type FavouriteCollectionResponse = {
      * Data Type
      */
     data_type: 'collection';
+    content_type: CollectionContentTypeEnum;
     visibility: CollectionVisibilityEnum;
     author: FollowUserResponse;
     /**
@@ -2969,7 +3100,6 @@ export type FavouriteCollectionResponse = {
      * Comments Count
      */
     comments_count: number;
-    content_type: CollectionContentTypeEnum;
     /**
      * Description
      */
@@ -3018,6 +3148,7 @@ export type FavouriteCollectionResponse = {
 export const FavouriteContentTypeEnum = {
     COLLECTION: 'collection',
     CHARACTER: 'character',
+    PERSON: 'person',
     ANIME: 'anime',
     MANGA: 'manga',
     NOVEL: 'novel',
@@ -3061,6 +3192,10 @@ export type FavouriteMangaResponse = {
      * Title Original
      */
     title_original: string | null;
+    /**
+     * Title Native
+     */
+    title_native: string | null;
     /**
      * Media Type
      */
@@ -3176,6 +3311,10 @@ export type FavouriteNovelResponse = {
      */
     title_original: string | null;
     /**
+     * Title Native
+     */
+    title_native: string | null;
+    /**
      * Media Type
      */
     media_type: string | null;
@@ -3270,8 +3409,51 @@ export type FavouritePaginationResponse = {
         | FavouriteNovelResponse
         | FavouriteCollectionResponse
         | FavouriteCharacterResponse
+        | FavouritePersonResponse
     >;
     pagination: PaginationResponse;
+};
+
+/**
+ * FavouritePersonResponse
+ */
+export type FavouritePersonResponse = {
+    /**
+     * Favourite Created
+     */
+    favourite_created: number;
+    /**
+     * Data Type
+     */
+    data_type: 'person';
+    /**
+     * Name Native
+     */
+    name_native: string | null;
+    /**
+     * Name Ua
+     */
+    name_ua: string | null;
+    /**
+     * Name En
+     */
+    name_en: string | null;
+    /**
+     * Image
+     */
+    image: string | null;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Description Ua
+     */
+    description_ua: string | null;
+    /**
+     * Synonyms
+     */
+    synonyms: Array<string>;
 };
 
 /**
@@ -3301,6 +3483,10 @@ export type FavouriteStatsResponse = {
      */
     character?: number;
     /**
+     * Person
+     */
+    person?: number;
+    /**
      * Anime
      */
     anime?: number;
@@ -3321,42 +3507,27 @@ export type FeedArgs = {
     /**
      * Collection Content Types
      */
-    collection_content_types?: Array<
-        'character' | 'person' | 'anime' | 'manga' | 'novel'
-    > | null;
+    collection_content_types?: Array<FeedCollectionContentTypeEnum> | null;
     /**
      * Comment Content Types
      */
-    comment_content_types?: Array<
-        | 'edit'
-        | 'collection'
-        | 'character'
-        | 'article'
-        | 'person'
-        | 'anime'
-        | 'manga'
-        | 'novel'
-    > | null;
+    comment_content_types?: Array<FeedCommentContentTypeEnum> | null;
     /**
      * Article Content Types
      */
-    article_content_types?: Array<
-        'anime' | 'manga' | 'novel' | 'no_content'
-    > | null;
+    article_content_types?: Array<FeedArticleContentTypeEnum> | null;
     /**
      * Review Content Types
      */
-    review_content_types?: Array<'anime' | 'manga' | 'novel'> | null;
+    review_content_types?: Array<FeedReviewContentTypeEnum> | null;
     /**
      * Article Categories
      */
-    article_categories?: Array<'original' | 'reviews' | 'news'> | null;
+    article_categories?: Array<FeedArticleCategoryEnum> | null;
     /**
      * Feed Content Types
      */
-    feed_content_types?: Array<
-        'collection' | 'article' | 'comment' | 'review'
-    > | null;
+    feed_content_types?: Array<FeedContentTypeEnum> | null;
     /**
      * Before
      */
@@ -3366,6 +3537,105 @@ export type FeedArgs = {
      */
     only_followed?: boolean;
 };
+
+/**
+ * FeedArticleCategoryEnum
+ */
+export const FeedArticleCategoryEnum = {
+    ORIGINAL: 'original',
+    REVIEWS: 'reviews',
+    NEWS: 'news',
+} as const;
+
+/**
+ * FeedArticleCategoryEnum
+ */
+export type FeedArticleCategoryEnum =
+    (typeof FeedArticleCategoryEnum)[keyof typeof FeedArticleCategoryEnum];
+
+/**
+ * FeedArticleContentTypeEnum
+ */
+export const FeedArticleContentTypeEnum = {
+    ANIME: 'anime',
+    MANGA: 'manga',
+    NOVEL: 'novel',
+    NO_CONTENT: 'no_content',
+} as const;
+
+/**
+ * FeedArticleContentTypeEnum
+ */
+export type FeedArticleContentTypeEnum =
+    (typeof FeedArticleContentTypeEnum)[keyof typeof FeedArticleContentTypeEnum];
+
+/**
+ * FeedCollectionContentTypeEnum
+ */
+export const FeedCollectionContentTypeEnum = {
+    CHARACTER: 'character',
+    PERSON: 'person',
+    ANIME: 'anime',
+    MANGA: 'manga',
+    NOVEL: 'novel',
+} as const;
+
+/**
+ * FeedCollectionContentTypeEnum
+ */
+export type FeedCollectionContentTypeEnum =
+    (typeof FeedCollectionContentTypeEnum)[keyof typeof FeedCollectionContentTypeEnum];
+
+/**
+ * FeedCommentContentTypeEnum
+ */
+export const FeedCommentContentTypeEnum = {
+    EDIT: 'edit',
+    COLLECTION: 'collection',
+    CHARACTER: 'character',
+    ARTICLE: 'article',
+    PERSON: 'person',
+    ANIME: 'anime',
+    MANGA: 'manga',
+    NOVEL: 'novel',
+} as const;
+
+/**
+ * FeedCommentContentTypeEnum
+ */
+export type FeedCommentContentTypeEnum =
+    (typeof FeedCommentContentTypeEnum)[keyof typeof FeedCommentContentTypeEnum];
+
+/**
+ * FeedContentTypeEnum
+ */
+export const FeedContentTypeEnum = {
+    COLLECTION: 'collection',
+    ARTICLE: 'article',
+    COMMENT: 'comment',
+    REVIEW: 'review',
+} as const;
+
+/**
+ * FeedContentTypeEnum
+ */
+export type FeedContentTypeEnum =
+    (typeof FeedContentTypeEnum)[keyof typeof FeedContentTypeEnum];
+
+/**
+ * FeedReviewContentTypeEnum
+ */
+export const FeedReviewContentTypeEnum = {
+    ANIME: 'anime',
+    MANGA: 'manga',
+    NOVEL: 'novel',
+} as const;
+
+/**
+ * FeedReviewContentTypeEnum
+ */
+export type FeedReviewContentTypeEnum =
+    (typeof FeedReviewContentTypeEnum)[keyof typeof FeedReviewContentTypeEnum];
 
 /**
  * FollowResponse
@@ -3427,6 +3697,10 @@ export type FollowUserResponse = {
      */
     username: string | null;
     /**
+     * Links
+     */
+    links: Array<UserLinkResponse>;
+    /**
      * Cover
      */
     cover: string | null;
@@ -3449,9 +3723,49 @@ export type FollowUserResponse = {
 };
 
 /**
+ * FranchiseRelationResponse
+ */
+export type FranchiseRelationResponse = {
+    related_content_type: RelatedContentTypeEnum;
+    relation_type: FranchiseRelationTypeEnum;
+    content_type: RelatedContentTypeEnum;
+    /**
+     * Related Slug
+     */
+    related_slug: string;
+    /**
+     * Slug
+     */
+    slug: string;
+};
+
+/**
+ * FranchiseRelationTypeEnum
+ */
+export const FranchiseRelationTypeEnum = {
+    ALTERNATIVE_SETTING: 'alternative_setting',
+    ALTERNATIVE_VERSION: 'alternative_version',
+    SIDE_STORY: 'side_story',
+    ADAPTATION: 'adaptation',
+    SPIN_OFF: 'spin_off',
+    SUMMARY: 'summary',
+    SEQUEL: 'sequel',
+} as const;
+
+/**
+ * FranchiseRelationTypeEnum
+ */
+export type FranchiseRelationTypeEnum =
+    (typeof FranchiseRelationTypeEnum)[keyof typeof FranchiseRelationTypeEnum];
+
+/**
  * FranchiseResponse
  */
 export type FranchiseResponse = {
+    /**
+     * Relations
+     */
+    relations: Array<FranchiseRelationResponse>;
     /**
      * Anime
      */
@@ -3496,24 +3810,6 @@ export type GenreResponse = {
      * Type
      */
     type: string;
-};
-
-/**
- * HSLColor
- */
-export type HslColor = {
-    /**
-     * H
-     */
-    h: number;
-    /**
-     * S
-     */
-    s: number;
-    /**
-     * L
-     */
-    l: number;
 };
 
 /**
@@ -3861,7 +4157,11 @@ export type MangaInfoResponse = {
      * Title Original
      */
     title_original: string | null;
-    stats: AppSchemasReadStatsResponse;
+    /**
+     * Title Native
+     */
+    title_native: string | null;
+    stats: AppCommonSchemasReadReadStatsResponse;
     /**
      * Synopsis En
      */
@@ -4005,6 +4305,10 @@ export type MangaResponse = {
      */
     title_original: string | null;
     /**
+     * Title Native
+     */
+    title_native: string | null;
+    /**
      * Media Type
      */
     media_type: string | null;
@@ -4110,6 +4414,10 @@ export type MangaResponseWithRead = {
      * Title Original
      */
     title_original: string | null;
+    /**
+     * Title Native
+     */
+    title_native: string | null;
     /**
      * Media Type
      */
@@ -4236,6 +4544,56 @@ export type MangaSearchArgs = {
      * Sort
      */
     sort?: Array<string>;
+    /**
+     * Exclude Read Status
+     */
+    exclude_read_status?: Array<ReadStatusEnum>;
+};
+
+/**
+ * MangaTodoArgs
+ */
+export type MangaTodoArgs = {
+    /**
+     * Page
+     */
+    page?: number;
+    /**
+     * Query
+     */
+    query?: string | null;
+    /**
+     * Media Type
+     */
+    media_type?: Array<MangaMediaEnum>;
+    /**
+     * Mal Id
+     */
+    mal_id?: number | null;
+    /**
+     * Fields
+     */
+    fields?: Array<string>;
+    /**
+     * Sort
+     */
+    sort?: Array<string>;
+    /**
+     * Status
+     */
+    status?: Array<ContentStatusEnum>;
+    /**
+     * Years
+     */
+    years?: [number | null, number | null];
+    /**
+     * Genres
+     */
+    genres?: Array<string>;
+    /**
+     * Magazines
+     */
+    magazines?: Array<string>;
 };
 
 /**
@@ -4263,8 +4621,8 @@ export type NotificationPaginationResponse = {
  * NotificationResponse
  */
 export type NotificationResponse = {
-    initiator_user: UserResponse | null;
     notification_type: NotificationTypeEnum;
+    initiator_user: UserResponse | null;
     /**
      * Created
      */
@@ -4359,7 +4717,11 @@ export type NovelInfoResponse = {
      * Title Original
      */
     title_original: string | null;
-    stats: AppSchemasReadStatsResponse;
+    /**
+     * Title Native
+     */
+    title_native: string | null;
+    stats: AppCommonSchemasReadReadStatsResponse;
     /**
      * Synopsis En
      */
@@ -4504,6 +4866,10 @@ export type NovelResponse = {
      */
     title_original: string | null;
     /**
+     * Title Native
+     */
+    title_native: string | null;
+    /**
      * Media Type
      */
     media_type: string | null;
@@ -4609,6 +4975,10 @@ export type NovelResponseWithRead = {
      * Title Original
      */
     title_original: string | null;
+    /**
+     * Title Native
+     */
+    title_native: string | null;
     /**
      * Media Type
      */
@@ -4735,6 +5105,56 @@ export type NovelSearchArgs = {
      * Sort
      */
     sort?: Array<string>;
+    /**
+     * Exclude Read Status
+     */
+    exclude_read_status?: Array<ReadStatusEnum>;
+};
+
+/**
+ * NovelTodoArgs
+ */
+export type NovelTodoArgs = {
+    /**
+     * Page
+     */
+    page?: number;
+    /**
+     * Query
+     */
+    query?: string | null;
+    /**
+     * Media Type
+     */
+    media_type?: Array<NovelMediaEnum>;
+    /**
+     * Mal Id
+     */
+    mal_id?: number | null;
+    /**
+     * Fields
+     */
+    fields?: Array<string>;
+    /**
+     * Sort
+     */
+    sort?: Array<string>;
+    /**
+     * Status
+     */
+    status?: Array<ContentStatusEnum>;
+    /**
+     * Years
+     */
+    years?: [number | null, number | null];
+    /**
+     * Genres
+     */
+    genres?: Array<string>;
+    /**
+     * Magazines
+     */
+    magazines?: Array<string>;
 };
 
 /**
@@ -4980,6 +5400,33 @@ export type PersonSearchPaginationResponse = {
 };
 
 /**
+ * PersonTodoArgs
+ */
+export type PersonTodoArgs = {
+    /**
+     * Page
+     */
+    page?: number;
+    /**
+     * Query
+     */
+    query?: string | null;
+    /**
+     * Fields
+     */
+    fields?: Array<string>;
+    /**
+     * Sort
+     */
+    sort?: Array<string>;
+    content_type?: EditContentToDoEnum | null;
+    /**
+     * Content Slug
+     */
+    content_slug?: string | null;
+};
+
+/**
  * PrivateArgs
  */
 export type PrivateArgs = {
@@ -5046,11 +5493,11 @@ export type ReadArgs = {
     /**
      * Start Date
      */
-    start_date?: string | null;
+    start_date?: number | null;
     /**
      * End Date
      */
-    end_date?: string | null;
+    end_date?: number | null;
     status: ReadStatusEnum;
 };
 
@@ -5200,10 +5647,6 @@ export type ReadSearchArgs = {
      */
     years?: Array<number | null> | null;
     /**
-     * Media Type
-     */
-    media_type?: Array<MangaMediaEnum>;
-    /**
      * Status
      */
     status?: Array<ContentStatusEnum>;
@@ -5227,6 +5670,10 @@ export type ReadSearchArgs = {
      * Native Score
      */
     native_score?: [number | null, number | null];
+    /**
+     * Media Type
+     */
+    media_type?: Array<MangaMediaEnum | NovelMediaEnum>;
     /**
      * Sort
      */
@@ -5273,8 +5720,23 @@ export type ReviewArgs = {
     /**
      * Recommended
      */
-    recommended: 'yes' | 'no' | 'maybe';
+    recommended: ReviewRecommendedEnum;
 };
+
+/**
+ * ReviewRecommendedEnum
+ */
+export const ReviewRecommendedEnum = {
+    YES: 'yes',
+    NO: 'no',
+    MAYBE: 'maybe',
+} as const;
+
+/**
+ * ReviewRecommendedEnum
+ */
+export type ReviewRecommendedEnum =
+    (typeof ReviewRecommendedEnum)[keyof typeof ReviewRecommendedEnum];
 
 /**
  * ReviewResponse
@@ -5283,7 +5745,7 @@ export type ReviewResponse = {
     /**
      * Recommended
      */
-    recommended: 'yes' | 'no' | 'maybe';
+    recommended: ReviewRecommendedEnum;
     /**
      * Score
      */
@@ -5642,76 +6104,33 @@ export type UiBackdrop = {
 };
 
 /**
- * UIColorTokens
- */
-export type UiColorTokens = {
-    background?: HslColor | null;
-    foreground?: HslColor | null;
-    primary?: HslColor | null;
-    primary_foreground?: HslColor | null;
-    primary_border?: HslColor | null;
-    secondary?: HslColor | null;
-    secondary_foreground?: HslColor | null;
-    muted?: HslColor | null;
-    muted_foreground?: HslColor | null;
-    accent_foreground?: HslColor | null;
-    border?: HslColor | null;
-    ring?: HslColor | null;
-    popover?: HslColor | null;
-    popover_foreground?: HslColor | null;
-    sidebar_background?: HslColor | null;
-    sidebar_foreground?: HslColor | null;
-    sidebar_primary?: HslColor | null;
-    sidebar_primary_foreground?: HslColor | null;
-    sidebar_accent?: HslColor | null;
-    sidebar_accent_foreground?: HslColor | null;
-    sidebar_border?: HslColor | null;
-    sidebar_ring?: HslColor | null;
-};
-
-/**
  * UIFeedSettings
  */
 export type UiFeedSettingsInput = {
     /**
      * Collection Content Types
      */
-    collection_content_types?: Array<
-        'character' | 'person' | 'anime' | 'manga' | 'novel'
-    > | null;
+    collection_content_types?: Array<FeedCollectionContentTypeEnum> | null;
     /**
      * Comment Content Types
      */
-    comment_content_types?: Array<
-        | 'edit'
-        | 'collection'
-        | 'character'
-        | 'article'
-        | 'person'
-        | 'anime'
-        | 'manga'
-        | 'novel'
-    > | null;
+    comment_content_types?: Array<FeedCommentContentTypeEnum> | null;
     /**
      * Article Content Types
      */
-    article_content_types?: Array<
-        'anime' | 'manga' | 'novel' | 'no_content'
-    > | null;
+    article_content_types?: Array<FeedArticleContentTypeEnum> | null;
     /**
      * Review Content Types
      */
-    review_content_types?: Array<'anime' | 'manga' | 'novel'> | null;
+    review_content_types?: Array<FeedReviewContentTypeEnum> | null;
     /**
      * Article Categories
      */
-    article_categories?: Array<'original' | 'reviews' | 'news'> | null;
+    article_categories?: Array<FeedArticleCategoryEnum> | null;
     /**
      * Feed Content Types
      */
-    feed_content_types?: Array<
-        'collection' | 'article' | 'comment' | 'review'
-    > | null;
+    feed_content_types?: Array<FeedContentTypeEnum> | null;
     /**
      * Only Followed
      */
@@ -5729,42 +6148,27 @@ export type UiFeedSettingsOutput = {
     /**
      * Collection Content Types
      */
-    collection_content_types?: Array<
-        'character' | 'person' | 'anime' | 'manga' | 'novel'
-    > | null;
+    collection_content_types?: Array<FeedCollectionContentTypeEnum> | null;
     /**
      * Comment Content Types
      */
-    comment_content_types?: Array<
-        | 'edit'
-        | 'collection'
-        | 'character'
-        | 'article'
-        | 'person'
-        | 'anime'
-        | 'manga'
-        | 'novel'
-    > | null;
+    comment_content_types?: Array<FeedCommentContentTypeEnum> | null;
     /**
      * Article Content Types
      */
-    article_content_types?: Array<
-        'anime' | 'manga' | 'novel' | 'no_content'
-    > | null;
+    article_content_types?: Array<FeedArticleContentTypeEnum> | null;
     /**
      * Review Content Types
      */
-    review_content_types?: Array<'anime' | 'manga' | 'novel'> | null;
+    review_content_types?: Array<FeedReviewContentTypeEnum> | null;
     /**
      * Article Categories
      */
-    article_categories?: Array<'original' | 'reviews' | 'news'> | null;
+    article_categories?: Array<FeedArticleCategoryEnum> | null;
     /**
      * Feed Content Types
      */
-    feed_content_types?: Array<
-        'collection' | 'article' | 'comment' | 'review'
-    > | null;
+    feed_content_types?: Array<FeedContentTypeEnum> | null;
     /**
      * Only Followed
      */
@@ -5888,9 +6292,6 @@ export type UiPreferencesOutput = {
  * UIStyles
  */
 export type UiStylesInput = {
-    light?: UiThemeStylesInput | null;
-    dark?: UiThemeStylesInput | null;
-    typography?: UiStylesTypography | null;
     overrides?: UiOverridesInput | null;
     backdrop?: UiBackdrop | null;
     brand?: OklchColor | null;
@@ -5904,9 +6305,6 @@ export type UiStylesInput = {
  * UIStyles
  */
 export type UiStylesOutput = {
-    light?: UiThemeStylesOutput | null;
-    dark?: UiThemeStylesOutput | null;
-    typography?: UiStylesTypography | null;
     overrides?: UiOverridesOutput | null;
     backdrop?: UiBackdrop | null;
     brand?: OklchColor | null;
@@ -5914,36 +6312,6 @@ export type UiStylesOutput = {
      * Radius
      */
     radius?: string | null;
-};
-
-/**
- * UIStylesTypography
- */
-export type UiStylesTypography = {
-    /**
-     * H1
-     */
-    h1?: string | null;
-    /**
-     * H2
-     */
-    h2?: string | null;
-    /**
-     * H3
-     */
-    h3?: string | null;
-    /**
-     * H4
-     */
-    h4?: string | null;
-    /**
-     * H5
-     */
-    h5?: string | null;
-    /**
-     * P
-     */
-    p?: string | null;
 };
 
 /**
@@ -5965,32 +6333,6 @@ export type UiSurfaceOverrides = {
     border?: OklchColor | null;
     input?: OklchColor | null;
     ring?: OklchColor | null;
-};
-
-/**
- * UIThemeStyles
- */
-export type UiThemeStylesInput = {
-    colors?: UiColorTokens | null;
-    body?: UiThemeStylesBody | null;
-};
-
-/**
- * UIThemeStyles
- */
-export type UiThemeStylesOutput = {
-    colors?: UiColorTokens | null;
-    body?: UiThemeStylesBody | null;
-};
-
-/**
- * UIThemeStylesBody
- */
-export type UiThemeStylesBody = {
-    /**
-     * Background Image
-     */
-    background_image?: string | null;
 };
 
 /**
@@ -6100,17 +6442,72 @@ export type UserArticleStatsResponse = {
 };
 
 /**
+ * UserCollectionResponse
+ */
+export type UserCollectionResponse = {
+    content_type: CollectionContentTypeEnum;
+    visibility: CollectionVisibilityEnum;
+    /**
+     * Content Label
+     */
+    content_label: string | null;
+    /**
+     * Labels Order
+     */
+    labels_order: Array<string>;
+    /**
+     * Has Content
+     */
+    has_content: boolean;
+    /**
+     * Image
+     */
+    image: string | null;
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * Spoiler
+     */
+    spoiler: boolean;
+    /**
+     * Entries
+     */
+    entries: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Nsfw
+     */
+    nsfw: boolean;
+};
+
+/**
+ * UserCollectionsListResponse
+ */
+export type UserCollectionsListResponse = {
+    pagination: PaginationResponse;
+    /**
+     * List
+     */
+    list: Array<UserCollectionResponse>;
+};
+
+/**
  * UserCommentsFilterArgs
  */
 export type UserCommentsFilterArgs = {
     /**
      * Recommended
      */
-    recommended?: 'yes' | 'no' | 'maybe' | null;
+    recommended?: ReviewRecommendedEnum | null;
     /**
      * Comment Type
      */
-    comment_type?: 'all' | 'comment' | 'review';
+    comment_type?: CommentTypeEnum;
     /**
      * Sort
      */
@@ -6252,6 +6649,75 @@ export type UserExportWatchResponse = {
 };
 
 /**
+ * UserLink
+ */
+export type UserLink = {
+    /**
+     * Text
+     */
+    text?: string | null;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * UserLinkArgs
+ */
+export type UserLinkArgs = {
+    /**
+     * Links
+     */
+    links: Array<UserLink>;
+};
+
+/**
+ * UserLinkIconEnum
+ */
+export const UserLinkIconEnum = {
+    INSTAGRAM: 'instagram',
+    MANGAINUA: 'mangainua',
+    MANGALIST: 'mangalist',
+    TELEGRAM: 'telegram',
+    THREADS: 'threads',
+    TWITTER: 'twitter',
+    DISCORD: 'discord',
+    BLUESKY: 'bluesky',
+    ANITUBE: 'anitube',
+    DGMANGA: 'dgmanga',
+    YOUTUBE: 'youtube',
+    GITHUB: 'github',
+    CUSTOM: 'custom',
+    REDDIT: 'reddit',
+    STEAM: 'steam',
+    MIKAI: 'mikai',
+    ZENKO: 'zenko',
+    CHESS: 'chess',
+} as const;
+
+/**
+ * UserLinkIconEnum
+ */
+export type UserLinkIconEnum =
+    (typeof UserLinkIconEnum)[keyof typeof UserLinkIconEnum];
+
+/**
+ * UserLinkResponse
+ */
+export type UserLinkResponse = {
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Text
+     */
+    text: string | null;
+    icon: UserLinkIconEnum;
+};
+
+/**
  * UserReadPaginationResponse
  */
 export type UserReadPaginationResponse = {
@@ -6286,6 +6752,10 @@ export type UserResponse = {
      * Username
      */
     username: string | null;
+    /**
+     * Links
+     */
+    links: Array<UserLinkResponse>;
     /**
      * Cover
      */
@@ -6328,6 +6798,10 @@ export type UserResponseFollowed = {
      * Username
      */
     username: string | null;
+    /**
+     * Links
+     */
+    links: Array<UserLinkResponse>;
     /**
      * Cover
      */
@@ -6375,6 +6849,10 @@ export type UserResponseWithRead = {
      */
     username: string | null;
     /**
+     * Links
+     */
+    links: Array<UserLinkResponse>;
+    /**
      * Cover
      */
     cover: string | null;
@@ -6420,6 +6898,10 @@ export type UserResponseWithWatch = {
      * Username
      */
     username: string | null;
+    /**
+     * Links
+     */
+    links: Array<UserLinkResponse>;
     /**
      * Cover
      */
@@ -6496,6 +6978,10 @@ export type UserWithEmailResponse = {
      * Username
      */
     username: string | null;
+    /**
+     * Links
+     */
+    links: Array<UserLinkResponse>;
     /**
      * Cover
      */
@@ -6605,11 +7091,11 @@ export type WatchArgs = {
     /**
      * Start Date
      */
-    start_date?: string | null;
+    start_date?: number | null;
     /**
      * End Date
      */
-    end_date?: string | null;
+    end_date?: number | null;
     status: WatchStatusEnum;
 };
 
@@ -6775,47 +7261,29 @@ export type WatchStatusEnum =
 /**
  * RoleResponse
  */
-export type AppPeopleSchemasRoleResponse = {
+export type AppCommonSchemasPersonRoleResponse = {
+    /**
+     * Name Ua
+     */
+    name_ua: string | null;
     /**
      * Name En
      */
     name_en: string | null;
     /**
-     * Name Ua
+     * Weight
      */
-    name_ua: string | null;
+    weight: number | null;
+    /**
+     * Slug
+     */
+    slug: string;
 };
 
 /**
  * ReadStatsResponse
  */
-export type AppReadSchemasReadStatsResponse = {
-    /**
-     * Completed
-     */
-    completed: number;
-    /**
-     * Reading
-     */
-    reading: number;
-    /**
-     * Planned
-     */
-    planned: number;
-    /**
-     * Dropped
-     */
-    dropped: number;
-    /**
-     * On Hold
-     */
-    on_hold: number;
-};
-
-/**
- * ReadStatsResponse
- */
-export type AppSchemasReadStatsResponse = {
+export type AppCommonSchemasReadReadStatsResponse = {
     /**
      * Completed
      */
@@ -6881,23 +7349,41 @@ export type AppSchemasReadStatsResponse = {
 /**
  * RoleResponse
  */
-export type AppSchemasRoleResponse = {
-    /**
-     * Name Ua
-     */
-    name_ua: string | null;
+export type AppPeopleSchemasRoleResponse = {
     /**
      * Name En
      */
     name_en: string | null;
     /**
-     * Weight
+     * Name Ua
      */
-    weight: number | null;
+    name_ua: string | null;
+};
+
+/**
+ * ReadStatsResponse
+ */
+export type AppReadSchemasReadStatsResponse = {
     /**
-     * Slug
+     * Completed
      */
-    slug: string;
+    completed: number;
+    /**
+     * Reading
+     */
+    reading: number;
+    /**
+     * Planned
+     */
+    planned: number;
+    /**
+     * Dropped
+     */
+    dropped: number;
+    /**
+     * On Hold
+     */
+    on_hold: number;
 };
 
 export type NotificationsData = {
@@ -7149,6 +7635,57 @@ export type GetCollectionsResponses = {
 export type GetCollectionsResponse =
     GetCollectionsResponses[keyof GetCollectionsResponses];
 
+export type GetUserCollectionsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Auth
+         */
+        auth?: string | null;
+    };
+    path?: never;
+    query: {
+        content_type: CollectionContentTypeEnum;
+        /**
+         * Content
+         */
+        content?: string | null;
+        /**
+         * Query
+         */
+        query?: string | null;
+        /**
+         * Page
+         */
+        page?: number;
+        /**
+         * Size
+         */
+        size?: number;
+    };
+    url: '/collections/me';
+};
+
+export type GetUserCollectionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetUserCollectionsError =
+    GetUserCollectionsErrors[keyof GetUserCollectionsErrors];
+
+export type GetUserCollectionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserCollectionsListResponse;
+};
+
+export type GetUserCollectionsResponse =
+    GetUserCollectionsResponses[keyof GetUserCollectionsResponses];
+
 export type CreateCollectionData = {
     body: CollectionArgs;
     headers?: {
@@ -7294,6 +7831,90 @@ export type UpdateCollectionResponses = {
 
 export type UpdateCollectionResponse =
     UpdateCollectionResponses[keyof UpdateCollectionResponses];
+
+export type DeleteCollectionContentData = {
+    body?: never;
+    headers?: {
+        /**
+         * Auth
+         */
+        auth?: string | null;
+    };
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+        /**
+         * Reference
+         */
+        reference: string;
+    };
+    query?: never;
+    url: '/collections/{reference}/content/{slug}';
+};
+
+export type DeleteCollectionContentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteCollectionContentError =
+    DeleteCollectionContentErrors[keyof DeleteCollectionContentErrors];
+
+export type DeleteCollectionContentResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserCollectionResponse;
+};
+
+export type DeleteCollectionContentResponse =
+    DeleteCollectionContentResponses[keyof DeleteCollectionContentResponses];
+
+export type AddCollectionContentData = {
+    body: CollectionContentAddArgs;
+    headers?: {
+        /**
+         * Auth
+         */
+        auth?: string | null;
+    };
+    path: {
+        /**
+         * Slug
+         */
+        slug: string;
+        /**
+         * Reference
+         */
+        reference: string;
+    };
+    query?: never;
+    url: '/collections/{reference}/content/{slug}';
+};
+
+export type AddCollectionContentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddCollectionContentError =
+    AddCollectionContentErrors[keyof AddCollectionContentErrors];
+
+export type AddCollectionContentResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserCollectionResponse;
+};
+
+export type AddCollectionContentResponse =
+    AddCollectionContentResponses[keyof AddCollectionContentResponses];
 
 export type CharacterInfoData = {
     body?: never;
@@ -7975,6 +8596,38 @@ export type GetDigestResponses = {
 
 export type GetDigestResponse = GetDigestResponses[keyof GetDigestResponses];
 
+export type ChangeLinksData = {
+    body: UserLinkArgs;
+    headers?: {
+        /**
+         * Auth
+         */
+        auth?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/settings/links';
+};
+
+export type ChangeLinksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChangeLinksError = ChangeLinksErrors[keyof ChangeLinksErrors];
+
+export type ChangeLinksResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserResponse;
+};
+
+export type ChangeLinksResponse =
+    ChangeLinksResponses[keyof ChangeLinksResponses];
+
 export type ChangeDescriptionData = {
     body: DescriptionArgs;
     headers?: {
@@ -8422,11 +9075,11 @@ export type GetCommentsListLegacyData = {
         /**
          * Recommended
          */
-        recommended?: 'yes' | 'no' | 'maybe' | null;
+        recommended?: ReviewRecommendedEnum | null;
         /**
          * Comment Type
          */
-        comment_type?: 'all' | 'comment' | 'review';
+        comment_type?: CommentTypeEnum;
         /**
          * Page
          */
@@ -12055,41 +12708,13 @@ export type GetContentEditTodoResponse =
     GetContentEditTodoResponses[keyof GetContentEditTodoResponses];
 
 export type GetTodoAnimeListData = {
-    body?: never;
+    body: AnimeTodoArgs;
     path?: never;
     query?: {
         /**
          * Page
          */
         page?: number;
-        /**
-         * Title Ua
-         */
-        title_ua?: boolean | null;
-        /**
-         * Title En
-         */
-        title_en?: boolean | null;
-        /**
-         * Title Original
-         */
-        title_original?: boolean | null;
-        /**
-         * Synopsis Ua
-         */
-        synopsis_ua?: boolean | null;
-        /**
-         * Synopsis En
-         */
-        synopsis_en?: boolean | null;
-        /**
-         * Media Type
-         */
-        media_type?: AnimeMediaEnum | null;
-        /**
-         * Mal Id
-         */
-        mal_id?: number | null;
         /**
          * Size
          */
@@ -12119,41 +12744,13 @@ export type GetTodoAnimeListResponse =
     GetTodoAnimeListResponses[keyof GetTodoAnimeListResponses];
 
 export type GetTodoMangaListData = {
-    body?: never;
+    body: MangaTodoArgs;
     path?: never;
     query?: {
         /**
          * Page
          */
         page?: number;
-        /**
-         * Title Ua
-         */
-        title_ua?: boolean | null;
-        /**
-         * Title En
-         */
-        title_en?: boolean | null;
-        /**
-         * Title Original
-         */
-        title_original?: boolean | null;
-        /**
-         * Synopsis Ua
-         */
-        synopsis_ua?: boolean | null;
-        /**
-         * Synopsis En
-         */
-        synopsis_en?: boolean | null;
-        /**
-         * Media Type
-         */
-        media_type?: MangaMediaEnum | null;
-        /**
-         * Mal Id
-         */
-        mal_id?: number | null;
         /**
          * Size
          */
@@ -12183,41 +12780,13 @@ export type GetTodoMangaListResponse =
     GetTodoMangaListResponses[keyof GetTodoMangaListResponses];
 
 export type GetTodoNovelListData = {
-    body?: never;
+    body: NovelTodoArgs;
     path?: never;
     query?: {
         /**
          * Page
          */
         page?: number;
-        /**
-         * Title Ua
-         */
-        title_ua?: boolean | null;
-        /**
-         * Title En
-         */
-        title_en?: boolean | null;
-        /**
-         * Title Original
-         */
-        title_original?: boolean | null;
-        /**
-         * Synopsis Ua
-         */
-        synopsis_ua?: boolean | null;
-        /**
-         * Synopsis En
-         */
-        synopsis_en?: boolean | null;
-        /**
-         * Media Type
-         */
-        media_type?: NovelMediaEnum | null;
-        /**
-         * Mal Id
-         */
-        mal_id?: number | null;
         /**
          * Size
          */
@@ -12247,37 +12816,13 @@ export type GetTodoNovelListResponse =
     GetTodoNovelListResponses[keyof GetTodoNovelListResponses];
 
 export type GetTodoCharacterListData = {
-    body?: never;
+    body: CharacterTodoArgs;
     path?: never;
     query?: {
         /**
          * Page
          */
         page?: number;
-        /**
-         * Name Ua
-         */
-        name_ua?: boolean | null;
-        /**
-         * Name En
-         */
-        name_en?: boolean | null;
-        /**
-         * Name Original
-         */
-        name_original?: boolean | null;
-        /**
-         * Description Ua
-         */
-        description_ua?: boolean | null;
-        /**
-         * Content Type
-         */
-        content_type?: EditContentToDoEnum | null;
-        /**
-         * Content Slug
-         */
-        content_slug?: string | null;
         /**
          * Size
          */
@@ -12307,33 +12852,13 @@ export type GetTodoCharacterListResponse =
     GetTodoCharacterListResponses[keyof GetTodoCharacterListResponses];
 
 export type GetTodoPersonListData = {
-    body?: never;
+    body: PersonTodoArgs;
     path?: never;
     query?: {
         /**
          * Page
          */
         page?: number;
-        /**
-         * Name Ua
-         */
-        name_ua?: boolean | null;
-        /**
-         * Name En
-         */
-        name_en?: boolean | null;
-        /**
-         * Name Original
-         */
-        name_original?: boolean | null;
-        /**
-         * Content Type
-         */
-        content_type?: EditContentToDoEnum | null;
-        /**
-         * Content Slug
-         */
-        content_slug?: string | null;
         /**
          * Size
          */

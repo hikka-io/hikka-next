@@ -1,13 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import {
-    getVoteQueryKey,
-    setVoteMutation,
-    type VoteContentTypeEnum,
-} from '@hikka/api';
+import { setVoteMutation, type VoteContentTypeEnum } from '@hikka/api';
+import { nextVoteScore, optimisticVote } from '@hikka/core';
 
-import { useSession } from '@/features/auth/hooks/use-session';
-import { invalidateVote } from '@/utils/api/invalidate-content-state';
+import { useSession } from '@/services/session';
+import { applyVoteMutation } from '@/utils/api/invalidate-content-state';
 import { useRouter } from '@/utils/navigation';
 
 interface UseVoteParams {
@@ -30,21 +27,12 @@ export function useVote({
     const mutation = useMutation({
         ...setVoteMutation(),
         onSuccess: (data, { path }) => {
-            queryClient.setQueryData(
-                getVoteQueryKey({
-                    path: { content_type: path.content_type, slug: path.slug },
-                }),
-                data,
-            );
-            invalidateVote(queryClient);
+            applyVoteMutation(queryClient, path, data);
         },
     });
 
-    const pendingScore = mutation.variables?.body?.score;
-
-    const currentMyScore = pendingScore !== undefined ? pendingScore : myScore;
-
-    const optimisticVoteScore = voteScore + (currentMyScore - myScore);
+    const { myScore: currentMyScore, voteScore: optimisticVoteScore } =
+        optimisticVote(myScore, voteScore, mutation.variables?.body?.score);
 
     const handleVote = (score: -1 | 1) => {
         if (!loggedUser) {
@@ -52,11 +40,9 @@ export function useVote({
             return;
         }
 
-        const updated = currentMyScore === score ? 0 : score;
-
         mutation.mutate({
             path: { content_type: contentType, slug },
-            body: { score: updated },
+            body: { score: nextVoteScore(currentMyScore, score) },
         });
     };
 

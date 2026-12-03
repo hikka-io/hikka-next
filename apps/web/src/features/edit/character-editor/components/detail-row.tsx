@@ -1,13 +1,13 @@
 import type { FC } from 'react';
 
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useSortable } from '@dnd-kit/react/sortable';
 import { uniqueId } from 'lodash-es';
 import { Plus } from 'lucide-react';
 
 import IconPicker from '@/components/icon-picker';
 import MaterialSymbolsDragIndicator from '@/components/icons/material-symbols/MaterialSymbolsDragIndicator';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/utils/cn';
 import {
     CHARACTER_DETAILS,
     getDetailIcon,
@@ -23,7 +23,7 @@ import {
 import type {
     DetailEntry,
     DetailValue,
-} from '../../edit-forms/utils/edit-param-utils';
+} from '../../edit-forms/params/edit-param-utils';
 import { focusBlock } from '../utils';
 import DetailValueRow from './detail-value-row';
 import { INLINE_FIELD } from './inline-field';
@@ -32,6 +32,7 @@ import SuggestInput from './suggest-input';
 
 type Props = {
     detail: DetailValue;
+    index: number;
     usedKeys: string[];
     showErrors: boolean;
     onPickTitle: (valueId: string) => void;
@@ -41,14 +42,18 @@ type Props = {
 
 const DetailRow: FC<Props> = ({
     detail,
+    index,
     usedKeys,
     showErrors,
     onPickTitle,
     onChange,
     onRemove,
 }) => {
-    const { attributes, listeners, setNodeRef, transform, transition } =
-        useSortable({ id: detail.id });
+    const { ref, handleRef, isDragging } = useSortable({
+        id: detail.id,
+        index,
+        group: 'character-details',
+    });
 
     const Icon = getDetailIcon(detail);
     const suggestion = getDetailSuggestion(detail.key);
@@ -89,18 +94,19 @@ const DetailRow: FC<Props> = ({
 
     return (
         <div
-            ref={setNodeRef}
+            ref={ref}
             data-editor-block={`detail-${detail.id}`}
-            style={{ transform: CSS.Translate.toString(transform), transition }}
-            className="flex items-start gap-1 sm:gap-2"
+            className={cn(
+                'flex items-start gap-1 sm:gap-2',
+                isDragging && 'opacity-50',
+            )}
         >
             <Button
                 size="icon-xs"
                 variant="ghost"
                 aria-label={`Перемістити: ${label}`}
                 className="mt-1.5 shrink-0 touch-none text-muted-foreground"
-                {...attributes}
-                {...listeners}
+                ref={handleRef}
             >
                 <MaterialSymbolsDragIndicator className="size-4" />
             </Button>

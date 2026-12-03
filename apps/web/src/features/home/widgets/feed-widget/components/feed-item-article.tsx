@@ -5,7 +5,6 @@ import type { Value } from 'platejs';
 import type { ArticlePreviewResponse } from '@hikka/api';
 
 import { Badge } from '@/components/ui/badge';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
 import { Link } from '@/utils/navigation';
 
 const StaticViewer = lazy(() =>
@@ -21,11 +20,12 @@ type Props = {
 const FeedItemArticle: FC<Props> = ({ data }) => {
     return (
         <div className="flex flex-col gap-4">
-            <Header href={`/articles/${data.slug}`}>
-                <HeaderContainer>
-                    <HeaderTitle variant="h4">{data.title}</HeaderTitle>
-                </HeaderContainer>
-            </Header>
+            <Link
+                to={`/articles/${data.slug}`}
+                className="w-fit hover:underline"
+            >
+                <h3 className="font-semibold text-base">{data.title}</h3>
+            </Link>
 
             {data.tags.length > 0 && (
                 <div className="flex gap-2">
@@ -51,7 +51,7 @@ const FeedItemArticle: FC<Props> = ({ data }) => {
                             <div className="h-20 animate-pulse rounded bg-muted" />
                         }
                     >
-                        <StaticViewer value={data.preview as Value} />
+                        <StaticViewer value={data.preview as Value} preview />
                     </Suspense>
                 )}
             </div>

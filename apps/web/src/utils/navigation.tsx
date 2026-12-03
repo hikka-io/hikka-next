@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactElement } from 'react';
 
 import type {
     AnyRouter,
@@ -12,6 +12,8 @@ import {
     useParams as useTanstackParams,
 } from '@tanstack/react-router';
 
+import type { UserRoleEnum } from '@hikka/api';
+
 /**
  * TanStack Router LinkComponentProps with all route-path generics set to
  * `string`, so any URL string is accepted while keeping the full link props.
@@ -23,13 +25,46 @@ export type LinkProps = Omit<
     to: string;
 };
 
+export type NavRoute = {
+    slug: string;
+    title_ua: string;
+    url: string;
+    search?: Record<string, unknown>;
+    icon?: (props: any) => ReactElement;
+    role?: UserRoleEnum[];
+    visible?: boolean;
+    items?: NavRoute[];
+    linkProps?: Record<string, any>;
+};
+
+/** The deepest route whose url is the pathname or one of its ancestors. */
+export function findCurrentNavRoute(
+    routes: NavRoute[],
+    pathname: string,
+    urlPrefix = '',
+): NavRoute | undefined {
+    let current: NavRoute | undefined;
+
+    for (const route of routes) {
+        const url = `${urlPrefix}${route.url}`;
+        const matches = pathname === url || pathname.startsWith(`${url}/`);
+
+        if (matches && route.url.length >= (current?.url.length ?? 0)) {
+            current = route;
+        }
+    }
+
+    return current;
+}
+
 const isExternalUrl = (url: string) =>
     url.startsWith('http://') || url.startsWith('https://');
 
 /**
  * App-wide Link component.
  * - Accepts any string URL (not restricted to registered route paths)
- * - External URLs (http/https) render as native <a> tags
+ * - External URLs (http/https) render as native <a> tags, sent without a
+ *   referrer unless `referrerPolicy` is given
  * - Internal URLs use TanStack Router navigation
  */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
@@ -37,14 +72,25 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     ref,
 ) {
     if (isExternalUrl(to)) {
-        const { target, rel, className, style, onClick, id, ...htmlProps } =
-            rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
+        const {
+            target,
+            rel,
+            referrerPolicy,
+            className,
+            style,
+            onClick,
+            id,
+            ...htmlProps
+        } = rest as React.AnchorHTMLAttributes<HTMLAnchorElement>;
         return (
             <a
                 ref={ref}
                 href={to}
                 target={target ?? '_blank'}
-                rel={['noopener', 'noreferrer', rel].filter(Boolean).join(' ')}
+                rel={['noopener', !referrerPolicy && 'noreferrer', rel]
+                    .filter(Boolean)
+                    .join(' ')}
+                referrerPolicy={referrerPolicy}
                 className={className}
                 style={style}
                 onClick={onClick}
@@ -102,4 +148,12 @@ export function useCurrentUrl() {
             return loc.pathname + loc.searchStr;
         },
     });
+}
+
+export function useRouteSearch<
+    T extends Record<string, unknown> = Record<string, unknown>,
+>(): T {
+    return useRouterState({
+        select: (s) => (s.resolvedLocation ?? s.location).search,
+    }) as unknown as T;
 }

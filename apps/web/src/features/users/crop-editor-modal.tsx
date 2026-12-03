@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { type FC, useRef, useState } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import AvatarEditor from 'react-avatar-editor';
@@ -8,25 +8,42 @@ import {
     UploadTypeEnum,
     uploadImageMutation as uploadImageMutation_,
 } from '@hikka/api';
+import { apiErrorMessage, MUTATION_META_SKIP_ERROR_TOAST } from '@hikka/core';
 
 import MaterialSymbolsZoomInRounded from '@/components/icons/material-symbols/MaterialSymbolsZoomInRounded';
 import MaterialSymbolsZoomOutRounded from '@/components/icons/material-symbols/MaterialSymbolsZoomOutRounded';
 import { Button } from '@/components/ui/button';
-import { ResponsiveModalFooter } from '@/components/ui/responsive-modal';
+import {
+    ResponsiveModal,
+    ResponsiveModalContent,
+    ResponsiveModalFooter,
+} from '@/components/ui/responsive-modal';
 import { Slider } from '@/components/ui/slider';
 import Spinner from '@/components/ui/spinner';
-import { invalidateSession } from '@/utils/api/invalidate-content-state';
-import { MUTATION_META_SKIP_ERROR_TOAST } from '@/utils/api/mutation-meta';
+import { useSession } from '@/services/session';
+import {
+    invalidateSession,
+    invalidateUserProfile,
+} from '@/utils/api/invalidate-content-state';
 import { cn } from '@/utils/cn';
 import { getImage } from '@/utils/image';
-import { useRouter } from '@/utils/navigation';
 
-type Props = {
-    file?: File;
+type BodyProps = {
+    file: File;
     type: UploadTypeEnum;
-    onClose?: () => void;
+    onClose: () => void;
     /** Image is used by the caller, user profile is not changed. */
     onUploaded?: (url: string) => void;
+};
+
+type Props = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    file: File | null;
+    type: UploadTypeEnum;
+    /** Image is used by the caller, user profile is not changed. */
+    onUploaded?: (url: string) => void;
+    title?: string;
 };
 
 const CROP_PARAMS = {
@@ -48,9 +65,14 @@ const CROP_PARAMS = {
     },
 };
 
-const CropEditorModal = ({ file, type, onClose, onUploaded }: Props) => {
-    const router = useRouter();
+const CropEditorModalBody: FC<BodyProps> = ({
+    file,
+    type,
+    onClose,
+    onUploaded,
+}) => {
     const queryClient = useQueryClient();
+    const { user: loggedUser } = useSession();
 
     const editor = useRef<AvatarEditor>(null);
     const [scale, setScale] = useState<number>(100);
@@ -73,17 +95,22 @@ const CropEditorModal = ({ file, type, onClose, onUploaded }: Props) => {
         },
         onError: (error) => {
             toast.error(
-                (error as unknown as Error)?.message ??
+                apiErrorMessage(
+                    error,
                     'Не вдалося завантажити зображення. Спробуйте ще раз.',
+                ),
             );
         },
         onSettled: () => {
             if (!onUploaded) {
                 invalidateSession(queryClient);
-                router.refresh();
+
+                if (loggedUser) {
+                    invalidateUserProfile(queryClient, loggedUser.username);
+                }
             }
 
-            onClose?.();
+            onClose();
         },
     });
 
@@ -111,7 +138,7 @@ const CropEditorModal = ({ file, type, onClose, onUploaded }: Props) => {
                                 uploadImageMutation.isPending &&
                                     'pointer-events-none',
                             )}
-                            image={file!}
+                            image={file}
                             {...CROP_PARAMS[type as keyof typeof CROP_PARAMS]}
                             color={[0, 0, 0, 0.7]}
                             scale={scale / 100}
@@ -148,5 +175,27 @@ const CropEditorModal = ({ file, type, onClose, onUploaded }: Props) => {
         </>
     );
 };
+
+const CropEditorModal: FC<Props> = ({
+    open,
+    onOpenChange,
+    file,
+    type,
+    onUploaded,
+    title = 'Редагувати медіафайл',
+}) => (
+    <ResponsiveModal open={open} onOpenChange={onOpenChange} mobile="page">
+        <ResponsiveModalContent className="md:max-w-lg!" title={title}>
+            {file && (
+                <CropEditorModalBody
+                    file={file}
+                    type={type}
+                    onUploaded={onUploaded}
+                    onClose={() => onOpenChange(false)}
+                />
+            )}
+        </ResponsiveModalContent>
+    </ResponsiveModal>
+);
 
 export default CropEditorModal;

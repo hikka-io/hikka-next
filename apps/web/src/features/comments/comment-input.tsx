@@ -2,13 +2,11 @@ import { type FC, useEffect, useState } from 'react';
 
 import { Plate } from 'platejs/react';
 
-import type {
-    CommentResponse,
-    CommentContentTypeEnum as CommentsContentType,
-} from '@hikka/api';
+import type { CommentContentTypeEnum, CommentResponse } from '@hikka/api';
+import { canToggleReview, type Verdict } from '@hikka/core';
 
-import { usePlateMarkdownSetup } from '@/components/plate/editor/markdown-editor-kit';
-import { EditorPreview } from '@/components/plate/editor/plate-editor';
+import { EditorPreview } from '@/components/plate/editor/markdown-editor';
+import { usePlateMarkdownSetup } from '@/components/plate/editor/use-plate-markdown-setup';
 import { Editor, EditorContainer } from '@/components/plate/ui/editor';
 import {
     PageSheet,
@@ -17,17 +15,16 @@ import {
     PageSheetTrigger,
 } from '@/components/ui/page-sheet';
 import { useVisualViewportOffset } from '@/services/hooks/use-visual-viewport';
-import { useCommentsContext } from '@/services/providers/comments-provider';
 import { cn } from '@/utils/cn';
 
 import CommentInputBottomBar from './comment-input-bottom-bar';
-import CommentVerdictPicker from './comment-verdict-picker';
-import type { Verdict } from './utils/review';
-import { canToggleReview, getPlainTextLength } from './utils/review';
+import { useCommentsContext } from './comments-provider';
+import { getPlainTextLength } from './review/review';
+import VerdictPicker from './review/verdict-picker';
 
 type Props = {
     slug: string;
-    content_type: CommentsContentType;
+    content_type: CommentContentTypeEnum;
     comment?: CommentResponse;
     className?: string;
     isEdit?: boolean;
@@ -126,7 +123,7 @@ const CommentInput: FC<Props> = ({
     };
 
     const verdictCard = showVerdictPicker && (
-        <CommentVerdictPicker value={verdict} onChange={setVerdict} />
+        <VerdictPicker value={verdict} onChange={setVerdict} />
     );
 
     return (
@@ -137,27 +134,29 @@ const CommentInput: FC<Props> = ({
                     defaultOpen={comment !== undefined}
                     onOpenChange={handleSheetOpenChange}
                 >
-                    <PageSheetTrigger asChild>
-                        <EditorPreview
-                            buttonTitle={
-                                isReview
-                                    ? 'Написати відгук'
-                                    : 'Написати коментар'
-                            }
-                            editButtonTitle={
-                                isReview
-                                    ? 'Редагувати відгук'
-                                    : 'Редагувати коментар'
-                            }
-                            editor={editor}
-                            isOpen={isModalOpen}
-                        />
-                    </PageSheetTrigger>
+                    <PageSheetTrigger
+                        render={
+                            <EditorPreview
+                                buttonTitle={
+                                    isReview
+                                        ? 'Написати відгук'
+                                        : 'Написати коментар'
+                                }
+                                editButtonTitle={
+                                    isReview
+                                        ? 'Редагувати відгук'
+                                        : 'Редагувати коментар'
+                                }
+                                editor={editor}
+                                isOpen={isModalOpen}
+                            />
+                        }
+                    />
                     <PageSheetContent
                         className="top-(--visual-viewport-offset-top,0px)! bottom-auto! h-(--visual-viewport-height,100dvh)!"
-                        onOpenAutoFocus={(e) => {
-                            e.preventDefault();
+                        initialFocus={() => {
                             editor.tf.focus();
+                            return false;
                         }}
                     >
                         <PageSheetHeader

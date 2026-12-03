@@ -3,25 +3,25 @@ import { toast } from 'sonner';
 
 import { passwordResetMutation } from '@hikka/api';
 
-import { useAppForm } from '@/components/form/use-app-form';
-import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
-import Spinner from '@/components/ui/spinner';
-import { z } from '@/utils/i18n/zod';
+import { SubmitButton, useAppForm } from '@/components/form';
+import { matchFields, passwordSchema } from '@/utils/form-schemas';
+import { z } from '@/utils/i18n-zod';
 import { useParams, useRouter } from '@/utils/navigation';
 
 import { handleAuthSuccess } from './handle-auth-success';
-import PasswordInput from './password-input';
 
 const formSchema = z
     .object({
-        password: z.string().min(6),
-        passwordConfirmation: z.string().min(6),
+        password: passwordSchema,
+        passwordConfirmation: z.string(),
     })
-    .refine((data) => data.password === data.passwordConfirmation, {
-        message: 'Паролі не збігаються',
-        path: ['passwordConfirmation'],
-    });
+    .refine(
+        ...matchFields(
+            'password',
+            'passwordConfirmation',
+            'Паролі не збігаються',
+        ),
+    );
 
 const PasswordConfirmForm = () => {
     const queryClient = useQueryClient();
@@ -45,7 +45,7 @@ const PasswordConfirmForm = () => {
             password: '',
             passwordConfirmation: '',
         },
-        validators: { onSubmit: formSchema },
+        validators: { onChange: formSchema },
         onSubmit: async ({ value }) => {
             mutationConfirmPasswordReset.mutate({
                 body: {
@@ -57,64 +57,39 @@ const PasswordConfirmForm = () => {
     });
 
     return (
-        <form
-            onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                form.handleSubmit();
-            }}
-            className="space-y-4"
-        >
-            <form.Field
-                name="password"
-                children={(field) => (
-                    <Field>
-                        <FieldLabel htmlFor={field.name}>Пароль</FieldLabel>
-                        <PasswordInput
-                            id={field.name}
+        <form.AppForm>
+            <form.Form className="space-y-4">
+                <form.AppField
+                    name="password"
+                    children={(field) => (
+                        <field.PasswordField
+                            label="Пароль"
                             placeholder="Введіть пароль"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={field.handleChange}
+                            autoComplete="new-password"
                         />
-                        <FieldError errors={field.state.meta.errors} />
-                    </Field>
-                )}
-            />
+                    )}
+                />
 
-            <form.Field
-                name="passwordConfirmation"
-                children={(field) => (
-                    <Field>
-                        <FieldLabel htmlFor={field.name}>
-                            Підтвердження паролю
-                        </FieldLabel>
-                        <PasswordInput
-                            id={field.name}
+                <form.AppField
+                    name="passwordConfirmation"
+                    children={(field) => (
+                        <field.PasswordField
+                            label="Підтвердження паролю"
                             placeholder="Повторіть пароль"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={field.handleChange}
+                            autoComplete="new-password"
                         />
-                        <FieldError errors={field.state.meta.errors} />
-                    </Field>
-                )}
-            />
+                    )}
+                />
 
-            <Button
-                type="submit"
-                className="w-full"
-                disabled={
-                    mutationConfirmPasswordReset.isPending ||
-                    mutationConfirmPasswordReset.isSuccess
-                }
-            >
-                {mutationConfirmPasswordReset.isPending && (
-                    <Spinner className="mr-2" />
-                )}
-                Відновити
-            </Button>
-        </form>
+                <SubmitButton
+                    className="w-full"
+                    loading={mutationConfirmPasswordReset.isPending}
+                    disabled={mutationConfirmPasswordReset.isSuccess}
+                >
+                    Відновити
+                </SubmitButton>
+            </form.Form>
+        </form.AppForm>
     );
 };
 

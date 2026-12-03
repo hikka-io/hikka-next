@@ -1,7 +1,7 @@
 import * as React from 'react';
 
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Slot as SlotPrimitive } from 'radix-ui';
 
 import { cn } from '@/utils/cn';
 
@@ -18,24 +18,21 @@ const statItemVariants = cva('inline-flex items-center text-muted-foreground', {
     },
 });
 
-export type StatItemProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
-    VariantProps<typeof statItemVariants> & {
-        asChild?: boolean;
-    };
+export type StatItemProps = ButtonPrimitive.Props &
+    VariantProps<typeof statItemVariants>;
 
-const StatItem = React.forwardRef<HTMLButtonElement, StatItemProps>(
-    ({ className, size, asChild = false, ...props }, ref) => {
-        const Comp = asChild ? SlotPrimitive.Slot : 'button';
-        return (
-            <Comp
-                className={cn(statItemVariants({ size, className }))}
-                ref={ref}
-                {...props}
-            />
-        );
-    },
-);
-StatItem.displayName = 'StatItem';
+function StatItem({ className, size, type, render, ...props }: StatItemProps) {
+    return (
+        <ButtonPrimitive
+            data-slot="stat-item"
+            type={render ? undefined : (type ?? 'button')}
+            nativeButton={!render}
+            render={render}
+            className={cn(statItemVariants({ size, className }))}
+            {...props}
+        />
+    );
+}
 
 const statItemGroupVariants = cva('flex items-center', {
     variants: {

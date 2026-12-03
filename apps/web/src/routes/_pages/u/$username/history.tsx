@@ -1,18 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { zodValidator } from '@tanstack/zod-adapter';
 
-import { UserHistory as History } from '@/features/users';
+import { historySearchSchema } from '@hikka/core';
+
+import { UserHistoryPage } from '@/features/users';
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/u/$username/history')({
+    validateSearch: zodValidator(historySearchSchema),
     head: ({ params }) =>
-        generateHeadMeta({ title: `Активність / ${params.username}` }),
+        generateHeadMeta({ title: `Історія / ${params.username}` }),
     component: HistoryPage,
 });
 
 function HistoryPage() {
     return (
         <div className="flex flex-col gap-12">
-            <History />
+            <UserHistoryPage />
         </div>
     );
 }

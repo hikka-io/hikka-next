@@ -1,7 +1,5 @@
-import * as React from 'react';
-
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Slot as SlotPrimitive } from 'radix-ui';
 
 import { cn } from '@/utils/cn';
 
@@ -46,34 +44,29 @@ const buttonVariants = cva(
     },
 );
 
-export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
-    VariantProps<typeof buttonVariants> & {
-        asChild?: boolean;
-    };
+export type ButtonProps = ButtonPrimitive.Props &
+    VariantProps<typeof buttonVariants>;
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-    (
-        {
-            className,
-            variant,
-            size,
-            asChild = false,
-            type = 'button',
-            ...props
-        },
-        ref,
-    ) => {
-        const Comp = asChild ? SlotPrimitive.Slot : 'button';
-        return (
-            <Comp
-                type={asChild ? undefined : type}
-                className={cn(buttonVariants({ variant, size, className }))}
-                ref={ref}
-                {...props}
-            />
-        );
-    },
-);
-Button.displayName = 'Button';
+function Button({
+    className,
+    variant,
+    size,
+    type,
+    render,
+    ...props
+}: ButtonProps) {
+    return (
+        <ButtonPrimitive
+            data-slot="button"
+            // `render` swaps in a non-button element (usually a link), which carries neither
+            // `type` nor native button semantics.
+            type={render ? undefined : (type ?? 'button')}
+            nativeButton={!render}
+            render={render}
+            className={cn(buttonVariants({ variant, size, className }))}
+            {...props}
+        />
+    );
+}
 
 export { Button, buttonVariants };

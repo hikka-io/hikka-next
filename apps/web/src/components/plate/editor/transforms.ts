@@ -1,21 +1,44 @@
+import { createLinkNode } from '@platejs/link';
 import { toggleList } from '@platejs/list-classic';
+import { BlockSelectionPlugin } from '@platejs/selection/react';
 import {
+    type Descendant,
+    ElementApi,
     KEYS,
-    type NodeEntry,
+    NodeApi,
     type Path,
     PathApi,
     type TElement,
 } from 'platejs';
 import type { PlateEditor } from 'platejs/react';
 
-// Containers need a paragraph child, not bare text
-const CONTAINER_TYPES: Set<string> = new Set(['spoiler', KEYS.blockquote]);
+import type { ContentTypeEnum, UserResponse } from '@hikka/api';
+import { contentPath } from '@hikka/core';
+
+import { userMentionUrl } from '@/utils/mentions';
+import { getSiteUrl } from '@/utils/url';
+
+import { CONTAINER_BLOCK_TYPES } from './plate-types';
 
 // These use toggleList instead of insertNodes
 const LIST_TYPES: Set<string> = new Set([KEYS.ulClassic, KEYS.olClassic]);
 
+const HEADING_TYPES: ReadonlySet<string> = new Set([KEYS.h3, KEYS.h4, KEYS.h5]);
+
+const TEXT_BLOCK_TYPES: ReadonlySet<string> = new Set([
+    KEYS.p,
+    ...HEADING_TYPES,
+]);
+
+const TURN_INTO_TYPES: ReadonlySet<string> = new Set([
+    ...TEXT_BLOCK_TYPES,
+    ...LIST_TYPES,
+    ...CONTAINER_BLOCK_TYPES,
+]);
+
 const createBlockNode = (editor: PlateEditor, type: string): TElement => {
-    if (CONTAINER_TYPES.has(type)) {
+    // Containers need a paragraph child, not bare text
+    if (CONTAINER_BLOCK_TYPES.has(type)) {
         return {
             type,
             children: [{ type: KEYS.p, children: [{ text: '' }] } as TElement],
@@ -67,6 +90,37 @@ const wrapBlock = (editor: PlateEditor, type: string) => {
 };
 
 /**
+ * Put a block where the caret is: in place of an empty paragraph, otherwise
+ * after the current block (never splitting it); with no selection, at the end.
+ * `highest` places it at the top level, for blocks the document only allows
+ * there. Returns its path.
+ */
+export const insertBlockAtSelection = (
+    editor: PlateEditor,
+    node: TElement,
+    { highest = false }: { highest?: boolean } = {},
+): Path => {
+    restoreSelection(editor);
+
+    const lowest = editor.api.block();
+    // A void inside a container (an image in its group) only accepts its own kind as a sibling.
+    const nestedVoid =
+        !!lowest && lowest[1].length > 1 && editor.api.isVoid(lowest[0]);
+    const block = editor.api.block({ highest: highest || nestedVoid });
+    const replace =
+        !!block && block[0].type === KEYS.p && editor.api.isEmpty(block[0]);
+    let at: Path = [editor.children.length];
+    if (block) at = replace ? block[1] : PathApi.next(block[1]);
+
+    editor.tf.withoutNormalizing(() => {
+        if (replace) editor.tf.removeNodes({ at });
+        editor.tf.insertNodes(node, { at, select: true });
+    });
+
+    return at;
+};
+
+/**
  * Insert a new block.
  * - Containers with a text selection: wraps the selected blocks
  * - On an empty paragraph: replaces it
@@ -78,7 +132,7 @@ export const insertBlock = (editor: PlateEditor, type: string) => {
     restoreSelection(editor);
     if (!editor.selection) return;
 
-    const isContainer = CONTAINER_TYPES.has(type);
+    const isContainer = CONTAINER_BLOCK_TYPES.has(type);
 
     // Prevent nesting containers of the same type (e.g. spoiler inside spoiler)
     if (isContainer && isInsideBlock(editor, type)) {
@@ -96,21 +150,10 @@ export const insertBlock = (editor: PlateEditor, type: string) => {
             return;
         }
 
-        const block = editor.api.block();
-        if (!block) return;
-
-        const [node, path] = block;
-        const newNode = createBlockNode(editor, type);
-
-        let insertPath: Path;
-        if (node.type === KEYS.p && editor.api.isEmpty(node)) {
-            editor.tf.removeNodes({ at: path });
-            insertPath = path;
-        } else {
-            insertPath = PathApi.next(path);
-        }
-
-        editor.tf.insertNodes(newNode, { at: insertPath, select: true });
+        const insertPath = insertBlockAtSelection(
+            editor,
+            createBlockNode(editor, type),
+        );
 
         // Trailing paragraph so the user can keep typing after the container
         if (isContainer) {
@@ -189,51 +232,126 @@ export const toggleSpoiler = (
     toggleContainerBlock(editor, block);
 };
 
-const setBlockMap: Record<string, (editor: PlateEditor, type: string) => void> =
-    {
-        [KEYS.olClassic]: (editor) =>
-            toggleList(editor, { type: editor.getType(KEYS.olClassic) }),
-        [KEYS.taskList]: (editor) =>
-            toggleList(editor, { type: editor.getType(KEYS.taskList) }),
-        [KEYS.ulClassic]: (editor) =>
-            toggleList(editor, { type: editor.getType(KEYS.ulClassic) }),
-    };
-
-export const setBlockType = (
+export const insertContentLink = (
     editor: PlateEditor,
-    type: string,
-    { at }: { at?: Path } = {},
+    { type, slug, text }: { type: ContentTypeEnum; slug: string; text: string },
 ) => {
+    editor.tf.insertNodes(
+        createLinkNode(editor, {
+            url: `${getSiteUrl()}${contentPath(type, slug)}`,
+            text,
+        }),
+    );
+};
+
+export const insertMentionLink = (
+    editor: PlateEditor,
+    { reference, username }: Pick<UserResponse, 'reference' | 'username'>,
+) => {
+    editor.tf.insertNodes(
+        createLinkNode(editor, {
+            url: userMentionUrl(reference),
+            text: `@${username}`,
+        }),
+    );
+};
+
+const containsType = (element: TElement, type: string) =>
+    [...NodeApi.descendants(element)].some(
+        ([node]) => ElementApi.isElement(node) && node.type === type,
+    );
+
+/** Whether the block menu can turn a top-level block into `type`; containers only swap or unwrap. */
+export const canTurnInto = (element: TElement, type: string) => {
+    if (!TURN_INTO_TYPES.has(type)) return false;
+
+    if (CONTAINER_BLOCK_TYPES.has(element.type)) {
+        return (
+            type === KEYS.p ||
+            (CONTAINER_BLOCK_TYPES.has(type) && !containsType(element, type))
+        );
+    }
+
+    return TEXT_BLOCK_TYPES.has(element.type) || LIST_TYPES.has(element.type);
+};
+
+const listLines = (list: TElement) =>
+    [...NodeApi.descendants(list)]
+        .map(([node]) => node)
+        .filter(
+            (node): node is TElement =>
+                ElementApi.isElement(node) && node.type === KEYS.lic,
+        )
+        .map((lic) => lic.children);
+
+// The backend allows a heading one plain text node, so a heading keeps only the text.
+const createLineBlock = (type: string, children: Descendant[]): TElement =>
+    HEADING_TYPES.has(type)
+        ? { type, children: [{ text: NodeApi.string({ type, children }) }] }
+        : { type: KEYS.p, children };
+
+const createTurnedBlocks = (type: string, lines: Descendant[][]) => {
+    if (LIST_TYPES.has(type)) {
+        return [
+            {
+                type,
+                children: lines.map((children) => ({
+                    type: KEYS.li,
+                    children: [{ type: KEYS.lic, children }],
+                })),
+            },
+        ];
+    }
+
+    if (CONTAINER_BLOCK_TYPES.has(type)) {
+        return [
+            {
+                type,
+                children: lines.map((line) => createLineBlock(KEYS.p, line)),
+            },
+        ];
+    }
+
+    return lines.map((line) => createLineBlock(type, line));
+};
+
+/** Turns the top-level block at `path` into `type`, keeping its text; a list turns item by item. */
+export const turnBlockInto = (
+    editor: PlateEditor,
+    path: Path,
+    type: string,
+) => {
+    const element = editor.api.node<TElement>(path)?.[0];
+    if (!element || element.type === type || !canTurnInto(element, type)) {
+        return;
+    }
+
     editor.tf.withoutNormalizing(() => {
-        const setEntry = (entry: NodeEntry<TElement>) => {
-            const [node, path] = entry;
-
-            if (type in setBlockMap) {
-                return setBlockMap[type](editor, type);
-            }
-            if (node.type !== type) {
-                editor.tf.setNodes({ type }, { at: path });
-            }
-        };
-
-        if (at) {
-            const entry = editor.api.node<TElement>(at);
-
-            if (entry) {
-                setEntry(entry);
-
-                return;
-            }
+        if (CONTAINER_BLOCK_TYPES.has(element.type)) {
+            if (type === KEYS.p) editor.tf.unwrapNodes({ at: path });
+            else editor.tf.setNodes({ type }, { at: path });
+            return;
         }
 
-        const entries = editor.api.blocks({ mode: 'lowest' });
+        if (LIST_TYPES.has(element.type) && LIST_TYPES.has(type)) {
+            editor.tf.setNodes({ type }, { at: path });
+            return;
+        }
 
-        entries.forEach((entry) => {
-            setEntry(entry);
+        const lines = LIST_TYPES.has(element.type)
+            ? listLines(element)
+            : [element.children];
+
+        editor.tf.removeNodes({ at: path });
+        editor.tf.insertNodes(createTurnedBlocks(type, lines) as TElement[], {
+            at: path,
         });
     });
 };
 
-export const getBlockType = (block: TElement) => {
-    return block.type;
+/** Lets go of selected blocks, so focus can move into the text again. */
+export const deselectBlocks = (editor: PlateEditor) => {
+    if (editor.plugins[KEYS.blockSelection]) {
+        editor.getApi(BlockSelectionPlugin).blockSelection.deselect();
+    }
 };

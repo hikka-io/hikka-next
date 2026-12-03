@@ -8,19 +8,19 @@ import {
     ContentTypeEnum,
     createEditMutation,
     type EditContentTypeEnum,
+    EditStatusEnum,
 } from '@hikka/api';
 
-import { useAppForm } from '@/components/form/use-app-form';
-import { Button } from '@/components/ui/button';
-import Spinner from '@/components/ui/spinner';
+import { SubmitButton, useAppForm } from '@/components/form';
 import { invalidateEdits } from '@/utils/api/invalidate-content-state';
 import { useRouter } from '@/utils/navigation';
 
 import CharacterEditor from '../character-editor/character-editor';
 import type { EditMainContent } from '../types';
+import { useRefreshEditedContent } from '../use-refresh-edited-content';
 import AutoButton from './components/auto-button';
 import EditDescription from './components/edit-description';
-import EditFormFields from './components/edit-form-fields';
+import EditFormFields from './edit-form-fields';
 import {
     getCreateEditBody,
     getEditFormDefaults,
@@ -30,7 +30,7 @@ import {
     hasUploadsInProgress,
     isNativeTitleMissing,
     NO_CHANGES_MESSAGE,
-} from './utils/edit-param-utils';
+} from './params/edit-param-utils';
 
 type Props = {
     slug: string;
@@ -39,7 +39,7 @@ type Props = {
     content: EditMainContent;
 };
 
-const EditForm: FC<Props> = ({
+const EditCreateForm: FC<Props> = ({
     slug,
     content_type,
     content,
@@ -47,6 +47,7 @@ const EditForm: FC<Props> = ({
 }) => {
     const router = useRouter();
     const queryClient = useQueryClient();
+    const refreshEditedContent = useRefreshEditedContent();
 
     const params = getEditParams(content_type)!;
     const groups = getEditGroups(content_type)!;
@@ -64,6 +65,9 @@ const EditForm: FC<Props> = ({
         ...createEditMutation(),
         onSuccess: (data) => {
             invalidateEdits(queryClient);
+            if (data.status === EditStatusEnum.ACCEPTED) {
+                refreshEditedContent(slug);
+            }
             onDismiss(data.edit_id);
         },
     });
@@ -100,28 +104,16 @@ const EditForm: FC<Props> = ({
 
     const actions = mode === 'edit' && (
         <div className="flex items-center gap-2">
-            <Button
-                disabled={mutationAddEdit.isPending}
-                type="submit"
-                className="w-fit"
-            >
-                {mutationAddEdit.isPending && <Spinner />}
+            <SubmitButton loading={mutationAddEdit.isPending} className="w-fit">
                 Створити
-            </Button>
+            </SubmitButton>
             <AutoButton />
         </div>
     );
 
     return (
         <form.AppForm>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    form.handleSubmit();
-                }}
-                className="flex flex-col gap-6"
-            >
+            <form.Form className="flex flex-col gap-6">
                 {content_type === ContentTypeEnum.CHARACTER ? (
                     <CharacterEditor
                         character={content as CharacterInfoResponse}
@@ -145,9 +137,9 @@ const EditForm: FC<Props> = ({
                         {actions}
                     </Fragment>
                 )}
-            </form>
+            </form.Form>
         </form.AppForm>
     );
 };
 
-export default EditForm;
+export default EditCreateForm;

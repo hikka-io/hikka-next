@@ -2,17 +2,15 @@ import type { ForwardedRef, ReactNode } from 'react';
 
 import LoadMoreButton from '@/components/load-more-button';
 import Block from '@/components/ui/block';
-import {
-    Header,
-    HeaderContainer,
-    HeaderNavButton,
-    HeaderTitle,
-} from '@/components/ui/header';
+import EmptyState from '@/components/ui/empty-state';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import Stack from '@/components/ui/stack';
 
 type Props<T> = {
     title: string;
-    /** Link target for the section header in collapsed mode. */
+    emptyTitle: string;
+    emptyIcon: ReactNode;
+    /** Link target for the section header; extended pages have none. */
     href?: string;
     extended?: boolean;
     list: T[] | undefined;
@@ -28,6 +26,8 @@ type Props<T> = {
 /** Shared "appearances" section for character and person pages. */
 function AppearanceGrid<T>({
     title,
+    emptyTitle,
+    emptyIcon,
     href,
     extended,
     list,
@@ -39,17 +39,23 @@ function AppearanceGrid<T>({
     stackClassName,
 }: Props<T>) {
     if (!list || list.length === 0) {
-        return null;
+        return extended && list ? (
+            <EmptyState
+                bordered
+                icon={emptyIcon}
+                title={emptyTitle}
+                description="Інформацію ще не додано"
+            />
+        ) : null;
     }
 
     return (
         <Block>
-            <Header href={!extended ? href : undefined}>
-                <HeaderContainer>
-                    <HeaderTitle>{title}</HeaderTitle>
-                </HeaderContainer>
-                <HeaderNavButton />
-            </Header>
+            {!extended && (
+                <Header>
+                    <HeaderTitle to={href}>{title}</HeaderTitle>
+                </Header>
+            )}
             <Stack
                 size={4}
                 extendedSize={5}

@@ -5,21 +5,16 @@ import { useQuery } from '@tanstack/react-query';
 import { characterInfoOptions, type PersonResponse } from '@hikka/api';
 
 import PersonCard from '@/components/content-card/person-card';
-import Block from '@/components/ui/block';
-import {
-    Header,
-    HeaderContainer,
-    HeaderNavButton,
-    HeaderTitle,
-} from '@/components/ui/header';
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardImage,
     HorizontalCardTitle,
-} from '@/components/ui/horizontal-card';
+} from '@/components/horizontal-card';
+import Block from '@/components/ui/block';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import Stack from '@/components/ui/stack';
-import { useTitle } from '@/features/auth/hooks/use-title';
+import { useTitle } from '@/services/session';
 import { cn } from '@/utils/cn';
 import { useParams } from '@/utils/navigation';
 
@@ -61,11 +56,10 @@ const VoiceActors: FC<{ className?: string }> = ({ className }) => {
 
     return (
         <Block className={className}>
-            <Header href={`/characters/${params.slug}/voices`}>
-                <HeaderContainer>
-                    <HeaderTitle>Сейю</HeaderTitle>
-                </HeaderContainer>
-                <HeaderNavButton />
+            <Header>
+                <HeaderTitle href={`/characters/${params.slug}/voices`}>
+                    Сейю
+                </HeaderTitle>
             </Header>
             {/* Mobile: poster cards in a row, like the anime cards */}
             <Stack size={4} className={cn(MOBILE_CARD_WIDTH, 'lg:hidden')}>

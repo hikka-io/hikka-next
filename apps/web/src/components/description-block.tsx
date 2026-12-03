@@ -1,9 +1,11 @@
 import { useState } from 'react';
 
-import MDViewer from '@/components/markdown/viewer/md-viewer';
+import { isBlankDescription } from '@hikka/core';
+
+import { MDViewer } from '@/components/markdown';
 import TextExpand from '@/components/text-expand';
 import Block from '@/components/ui/block';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export interface DescriptionOption {
@@ -26,18 +28,6 @@ type Props = {
 };
 
 /**
- * Treats a description as empty when it has no meaningful content — only
- * whitespace, newlines (real or literal `\n`/`\r` escapes), non-breaking
- * spaces, or zero-width spaces.
- */
-const isBlank = (text?: string | null) =>
-    !text ||
-    text
-        .replace(/\\[rn]/g, '')
-        .replace(/[\s​﻿]/g, '')
-        .trim() === '';
-
-/**
  * Shared "Опис" block used by content and character pages: renders a markdown
  * description with an optional UA/EN toggle. Blank options are dropped, the
  * toggle only appears when more than one language is available, and the whole
@@ -50,7 +40,7 @@ const DescriptionBlock = ({
     id,
 }: Props) => {
     const valid = options
-        .filter((o) => !isBlank(o.text))
+        .filter((o) => !isBlankDescription(o.text))
         .map((o, i) => ({ ...o, key: o.value ?? String(i) }));
     const [active, setActive] = useState<string | undefined>(undefined);
 
@@ -66,24 +56,22 @@ const DescriptionBlock = ({
     return (
         <Block className={className} id={id}>
             <Header>
-                <HeaderContainer>
-                    <HeaderTitle>{title}</HeaderTitle>
-                    {valid.length > 1 && (
-                        <Tabs value={activeValue} onValueChange={setActive}>
-                            <TabsList size="sm">
-                                {valid.map((option) => (
-                                    <TabsTrigger
-                                        key={option.key}
-                                        value={option.key}
-                                        aria-label={option.ariaLabel}
-                                    >
-                                        {option.label}
-                                    </TabsTrigger>
-                                ))}
-                            </TabsList>
-                        </Tabs>
-                    )}
-                </HeaderContainer>
+                <HeaderTitle>{title}</HeaderTitle>
+                {valid.length > 1 && (
+                    <Tabs value={activeValue} onValueChange={setActive}>
+                        <TabsList size="sm">
+                            {valid.map((option) => (
+                                <TabsTrigger
+                                    key={option.key}
+                                    value={option.key}
+                                    aria-label={option.ariaLabel}
+                                >
+                                    {option.label}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </Tabs>
+                )}
             </Header>
             <TextExpand>
                 <MDViewer>{description}</MDViewer>

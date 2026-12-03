@@ -13,7 +13,7 @@ import {
 import PosterCard from '@/components/content-card/poster-card';
 import VideoBadge from '@/components/content-card/video-badge';
 import Block from '@/components/ui/block';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import { cn } from '@/utils/cn';
 import { getImageUrl } from '@/utils/imgproxy';
 import { useParams } from '@/utils/navigation';
@@ -125,9 +125,7 @@ const Gallery = () => {
     return (
         <Block id="character-gallery">
             <Header>
-                <HeaderContainer>
-                    <HeaderTitle>Повʼязані медіа</HeaderTitle>
-                </HeaderContainer>
+                <HeaderTitle>Повʼязані медіа</HeaderTitle>
             </Header>
             <PhotoProvider>
                 <div className="grid grid-cols-3 items-start gap-4 sm:grid-cols-4">

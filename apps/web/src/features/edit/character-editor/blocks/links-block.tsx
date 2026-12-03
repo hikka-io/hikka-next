@@ -6,7 +6,7 @@ import {
     isLinkUrl,
     type LinkValue,
     normalizeUrl,
-} from '../../edit-forms/utils/edit-param-utils';
+} from '../../edit-forms/params/edit-param-utils';
 import BlockSection from '../components/block-section';
 import LinkRow from '../components/link-row';
 

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getEditOptions } from '@hikka/api';
 
 import { Button } from '@/components/ui/button';
-import { useSession } from '@/features/auth/hooks/use-session';
+import { useSession } from '@/services/session';
 import { Link, useParams } from '@/utils/navigation';
 
 import AcceptAction from './accept-action';
@@ -41,10 +41,12 @@ const EditActions: FC<Props> = ({ editId }) => {
             {showCloseAndEdit && (
                 <div className="flex items-center gap-2">
                     {isAuthor && <CloseAction />}
-                    <Button variant="secondary" size="md" asChild>
-                        <Link to={`/edit/${params.editId}/update`}>
-                            Редагувати
-                        </Link>
+                    <Button
+                        variant="secondary"
+                        size="md"
+                        render={<Link to={`/edit/${params.editId}/update`} />}
+                    >
+                        Редагувати
                     </Button>
                 </div>
             )}

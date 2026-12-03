@@ -1,10 +1,8 @@
 import { lazy, Suspense } from 'react';
 
-import type { UiPreferencesOutput } from '@hikka/api';
+import type { UIEffect } from '@hikka/core';
 
-import { useSessionUI } from '@/features/auth/hooks/use-session-ui';
-
-type UIEffect = NonNullable<UiPreferencesOutput['effect']>;
+import { useSessionUI } from '@/services/session';
 
 const SnowfallEffect = lazy(() => import('./snowfall-effect'));
 const SakuraEffect = lazy(() => import('./sakura'));

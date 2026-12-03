@@ -1,13 +1,13 @@
 import type { FC } from 'react';
 
-import { useTextForm } from '@/components/form/use-text-form';
+import { useAppForm } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import {
     ResponsiveModal,
     ResponsiveModalContent,
     ResponsiveModalFooter,
 } from '@/components/ui/responsive-modal';
-import { z } from '@/utils/i18n/zod';
+import { z } from '@/utils/i18n-zod';
 import { getYouTubeUrl } from '@/utils/youtube';
 
 type FormProps = {
@@ -22,7 +22,7 @@ type Props = FormProps & {
 };
 
 const VideoForm: FC<FormProps> = ({ usedUrls, onAdd, onClose }) => {
-    const form = useTextForm({
+    const form = useAppForm({
         defaultValues: { url: '' },
         validators: {
             onSubmit: z.object({

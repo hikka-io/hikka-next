@@ -10,7 +10,7 @@ import { cn } from '@/utils/cn';
 import { getImageUrl } from '@/utils/imgproxy';
 
 import { useShowDeletedImages } from '../editor/deleted-images-context';
-import type { TImageElement } from '../editor/plugins/image-kit';
+import type { TImageElement } from '../editor/plate-types';
 
 export type ImageElementStaticProps = SlateElementProps<TImageElement> & {
     className?: string;

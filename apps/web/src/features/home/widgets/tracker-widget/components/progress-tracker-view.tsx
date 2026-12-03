@@ -7,10 +7,6 @@ import MaterialSymbolsSettingsOutlineRounded from '@/components/icons/material-s
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import {
-    ResponsiveModal,
-    ResponsiveModalContent,
-} from '@/components/ui/responsive-modal';
 import Spinner from '@/components/ui/spinner';
 import Stack from '@/components/ui/stack';
 import {
@@ -47,26 +43,19 @@ type SelectedEntry = {
     onOpenEdit: () => void;
 };
 
-type EditModalState = {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    title: string;
-    children: ReactNode;
-};
-
 type Props = {
     items: TrackerItem[];
     listRef: Ref<HTMLDivElement>;
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
     selected?: SelectedEntry;
-    editModal?: EditModalState;
+    editModal?: ReactNode;
 };
 
 /**
  * Shared presentation for the home watch/read progress trackers: the content
- * grid, the selected-entry header/progress/controls, and the edit modal
- * wrapper. All data, debounce, and mutation logic lives in the caller.
+ * grid, the selected-entry header/progress/controls, and the edit dialog
+ * slot. All data, debounce, and mutation logic lives in the caller.
  */
 const ProgressTrackerView = ({
     items,
@@ -86,25 +75,25 @@ const ProgressTrackerView = ({
                 >
                     {items.map((item) => (
                         <Tooltip key={item.slug}>
-                            <TooltipTrigger asChild>
-                                <PosterCard
-                                    onClick={item.onSelect}
-                                    image={item.image}
-                                    containerClassName="rounded-(--base-radius)"
-                                    className={cn(
-                                        'transition-opacity',
-                                        !item.isSelected &&
-                                            'opacity-30 hover:opacity-60',
-                                    )}
-                                />
-                            </TooltipTrigger>
-                            <TooltipPortal>
-                                <TooltipContent className="max-w-48">
-                                    <span className="block truncate">
-                                        {item.title}
-                                    </span>
-                                </TooltipContent>
-                            </TooltipPortal>
+                            <TooltipTrigger
+                                render={
+                                    <PosterCard
+                                        onClick={item.onSelect}
+                                        image={item.image}
+                                        containerClassName="rounded-(--base-radius)"
+                                        className={cn(
+                                            'transition-opacity',
+                                            !item.isSelected &&
+                                                'opacity-30 hover:opacity-60',
+                                        )}
+                                    />
+                                }
+                            />
+                            <TooltipContent className="max-w-48">
+                                <span className="block truncate">
+                                    {item.title}
+                                </span>
+                            </TooltipContent>
                         </Tooltip>
                     ))}
                     {hasNextPage && (
@@ -120,7 +109,9 @@ const ProgressTrackerView = ({
                 {selected && (
                     <>
                         <Link className="w-fit flex-1" to={selected.href}>
-                            <h5>{selected.title}</h5>
+                            <h3 className="font-bold text-base">
+                                {selected.title}
+                            </h3>
                             <div className="mt-1 flex cursor-pointer items-center gap-2">
                                 {selected.year && (
                                     <Label className="cursor-pointer text-muted-foreground text-xs">
@@ -200,20 +191,7 @@ const ProgressTrackerView = ({
                     </>
                 )}
             </div>
-            {selected && editModal && (
-                <ResponsiveModal
-                    open={editModal.open}
-                    onOpenChange={editModal.onOpenChange}
-                    mobile="page"
-                >
-                    <ResponsiveModalContent
-                        className="md:max-w-xl"
-                        title={editModal.title}
-                    >
-                        {editModal.children}
-                    </ResponsiveModalContent>
-                </ResponsiveModal>
-            )}
+            {selected && editModal}
         </>
     );
 };

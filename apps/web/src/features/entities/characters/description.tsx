@@ -7,10 +7,10 @@ import DescriptionBlock from '@/components/description-block';
 import { StaticViewer } from '@/components/plate/editor/static-viewer';
 import TextExpand from '@/components/text-expand';
 import Block from '@/components/ui/block';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import { useParams } from '@/utils/navigation';
 
-const Description = () => {
+const CharacterDescription = () => {
     const params = useParams();
     const { data: character } = useQuery(
         characterInfoOptions({ path: { slug: String(params.slug) } }),
@@ -24,9 +24,7 @@ const Description = () => {
         return (
             <Block>
                 <Header>
-                    <HeaderContainer>
-                        <HeaderTitle>Опис</HeaderTitle>
-                    </HeaderContainer>
+                    <HeaderTitle>Опис</HeaderTitle>
                 </Header>
                 <TextExpand>
                     <StaticViewer value={character.article as Value} />
@@ -38,4 +36,4 @@ const Description = () => {
     return <DescriptionBlock options={[{ text: character.description_ua }]} />;
 };
 
-export default Description;
+export default CharacterDescription;

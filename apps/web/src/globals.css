@@ -1,3 +1,6 @@
+/* Declared first so it stays the lowest layer, like @dnd-kit/dom's own injection. */
+@layer dnd-kit;
+
 @import "@fontsource-variable/geist";
 
 @import "tailwindcss";
@@ -11,12 +14,12 @@
 @source inline("bg-announced bg-announced-foreground text-announced-foreground border-announced-border");
 @source inline("bg-discontinued bg-discontinued-foreground text-discontinued-foreground border-discontinued-border");
 @source inline("bg-paused bg-paused-foreground text-paused-foreground border-paused-border");
-@source inline("bg-planned bg-planned-foreground text-planned-foreground text-planned border-planned-border");
+@source inline("bg-planned bg-planned-foreground text-planned-foreground border-planned-border");
 @source inline("bg-completed bg-completed-foreground text-completed-foreground border-completed-border");
-@source inline("bg-on_hold bg-on_hold-foreground text-on_hold-foreground text-on_hold border-on_hold-border");
-@source inline("bg-dropped bg-dropped-foreground text-dropped-foreground text-dropped border-dropped-border");
-@source inline("bg-reading bg-reading-foreground text-reading-foreground text-reading border-reading-border");
-@source inline("bg-watching bg-watching-foreground text-watching-foreground text-watching border-watching-border");
+@source inline("bg-on_hold bg-on_hold-foreground text-on_hold-foreground border-on_hold-border");
+@source inline("bg-dropped bg-dropped-foreground text-dropped-foreground border-dropped-border");
+@source inline("bg-reading bg-reading-foreground text-reading-foreground border-reading-border");
+@source inline("bg-watching bg-watching-foreground text-watching-foreground border-watching-border");
 @source inline("gradient-mask-t-90 gradient-mask-t-90-d");
 @source inline("gradient-mask-b-90 gradient-mask-b-90-d");
 @source inline("gradient-mask-l-90 gradient-mask-l-90-d");
@@ -99,11 +102,18 @@
     --color-role-moderator: var(--role-moderator);
 
     /* feed entry types */
-    --color-feed-history: var(--feed-history);
     --color-feed-article: var(--feed-article);
     --color-feed-collection: var(--feed-collection);
     --color-feed-comment: var(--feed-comment);
     --color-feed-review: var(--feed-review);
+
+    /* franchise relation groups */
+    --color-relation-sequel: var(--relation-sequel);
+    --color-relation-side: var(--relation-side);
+    --color-relation-alternative: var(--relation-alternative);
+    --color-relation-summary: var(--relation-summary);
+    --color-relation-spin-off: var(--relation-spin-off);
+    --color-relation-source: var(--relation-source);
 
     /* radius */
     --base-radius: 0.625rem;
@@ -129,8 +139,8 @@
     /* animations */
     --animate-accordion-down: accordion-down 0.2s ease-out;
     --animate-accordion-up: accordion-up 0.2s ease-out;
-    --animate-collapsible-down: collapsible-down 0.2s ease-out;
-    --animate-collapsible-up: collapsible-up 0.2s ease-out;
+    --animate-collapsible-down: collapsible-panel-down 0.2s ease-out;
+    --animate-collapsible-up: collapsible-panel-up 0.2s ease-out;
 }
 
 /* Grid min utilities */
@@ -328,6 +338,17 @@
     --tab-bar-height: calc(4.25rem + var(--safe-area-bottom));
 }
 
+:root:has(main[data-immersive]) {
+    --tab-bar-height: 0px;
+}
+
+/* On phones the article editor's docked toolbar takes the tab bar's place at the bottom edge. */
+@media (width < 48rem) {
+    :root:has(main[data-immersive] [data-docked-toolbar]) {
+        --tab-bar-height: calc(2.75rem + var(--safe-area-bottom));
+    }
+}
+
 @supports (-moz-appearance: none) {
     :root {
         --safe-area-bottom: 0px;
@@ -351,11 +372,17 @@
     --role-admin: #d0bfff;
     --role-moderator: #ffc9c9;
 
-    --feed-history: #e891c0;
     --feed-article: #78c98d;
     --feed-collection: #6fa8dc;
     --feed-comment: #e8a87c;
     --feed-review: #b892e8;
+
+    --relation-sequel: var(--primary-foreground);
+    --relation-side: var(--feed-collection);
+    --relation-alternative: var(--feed-review);
+    --relation-summary: var(--feed-comment);
+    --relation-spin-off: var(--feed-article);
+    --relation-source: var(--muted-foreground);
 }
 
 :root {
@@ -633,39 +660,19 @@
     }
 }
 
-@keyframes accordion-down {
+@keyframes collapsible-panel-down {
     from {
         height: 0;
     }
 
     to {
-        height: var(--radix-accordion-content-height);
+        height: var(--collapsible-panel-height);
     }
 }
 
-@keyframes accordion-up {
+@keyframes collapsible-panel-up {
     from {
-        height: var(--radix-accordion-content-height);
-    }
-
-    to {
-        height: 0;
-    }
-}
-
-@keyframes collapsible-down {
-    from {
-        height: 0;
-    }
-
-    to {
-        height: var(--radix-collapsible-content-height);
-    }
-}
-
-@keyframes collapsible-up {
-    from {
-        height: var(--radix-collapsible-content-height);
+        height: var(--collapsible-panel-height);
     }
 
     to {
@@ -701,21 +708,8 @@
         background-image: none !important;
     }
 
-    h1 {
-        @apply font-display scroll-m-20 text-4xl font-bold tracking-normal lg:text-5xl;
-    }
-
-    h2 {
-        @apply font-display scroll-m-20 text-2xl font-bold tracking-normal first:mt-0;
-    }
-
-    h3 {
-        @apply font-display scroll-m-20 text-lg font-bold tracking-normal;
-    }
-
-    h4,
-    h5 {
-        @apply font-display scroll-m-20 text-base font-bold tracking-normal;
+    :is(h1, h2, h3, h4, h5) {
+        @apply font-display scroll-m-20 tracking-normal;
     }
 
     p {
@@ -783,19 +777,84 @@ main {
 }
 
 /* Modal scroll must not chain to the page (Android pull-to-refresh).
-   Descendant-wide because only the actually-scrolling element counts;
-   inert everywhere else. */
-[data-slot="drawer-content"],
-[data-slot="sheet-content"],
-[data-slot="drawer-content"] *,
-[data-slot="sheet-content"] * {
+   Scrollers only: an overflow-hidden box (truncate, line-clamp, a cover) is a scroll
+   container too, and `contain` on it stops a wheel over it from reaching the list. */
+:is([data-slot="drawer-content"], [data-slot="sheet-content"])
+:is(
+    .overflow-auto,
+    .overflow-scroll,
+    .overflow-y-auto,
+    .overflow-y-scroll,
+    [data-slot="scroll-area-viewport"],
+    textarea
+) {
     overscroll-behavior-y: contain;
 }
 
-[data-select] [data-radix-popper-content-wrapper] {
-    position: absolute !important;
-    width: 100%;
+/* Copy of the @dnd-kit/dom 0.5 Feedback styles (keep in sync on upgrade): injecting
+   them per drag restyles the whole page, so utils/drag-drop-manager.ts disables that. */
+/* biome-ignore-start lint/complexity/noImportantStyles: verbatim library styles */
+:is(:root, :host) [data-dnd-dragging] {
+    position: fixed !important;
+    pointer-events: none !important;
+    touch-action: none;
+    z-index: calc(infinity);
+    will-change: translate;
+    top: var(--dnd-top, 0px) !important;
+    left: var(--dnd-left, 0px) !important;
+    right: unset !important;
+    bottom: unset !important;
+    width: var(--dnd-width, auto);
+    max-width: var(--dnd-width, auto);
+    height: var(--dnd-height, auto);
+    max-height: var(--dnd-height, auto);
+    transform: var(--dnd-transform, none) !important;
+    transition: var(--dnd-transition) !important;
 }
+
+:is(:root, :host) [data-dnd-placeholder] {
+    transition: none;
+}
+
+:is(:root, :host) [data-dnd-placeholder="hidden"] {
+    visibility: hidden;
+}
+
+[data-dnd-dragging] * {
+    pointer-events: none !important;
+}
+
+[data-dnd-dragging]:not([data-dnd-dropping]) {
+    translate: var(--dnd-translate) !important;
+}
+
+[data-dnd-dragging][style*="--dnd-scale"] {
+    scale: var(--dnd-scale) !important;
+    transform-origin: var(--dnd-transform-origin) !important;
+}
+
+@layer dnd-kit {
+    :where([data-dnd-dragging][popover]) {
+        overflow: visible;
+        background: unset;
+        border: unset;
+        margin: unset;
+        padding: unset;
+        color: inherit;
+
+        &:is(input, button) {
+            border: revert;
+            background: revert;
+        }
+    }
+}
+
+[data-dnd-dragging]::backdrop,
+[data-dnd-overlay]:not([data-dnd-dragging]) {
+    display: none;
+    visibility: hidden;
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: verbatim library styles */
 
 table th:first-child,
 td:first-child {
@@ -872,6 +931,12 @@ td:last-child {
 
 .prose :is(h5, .slate-h5) {
     @apply text-sm font-semibold;
+}
+
+/* A list preview sits under its document's title, so its headings read as body text. */
+.prose-preview :is(h3, h4, h5, .slate-h3, .slate-h4, .slate-h5) {
+    font-size: inherit;
+    line-height: inherit;
 }
 
 /* Lists — visual styles for semantic HTML (MDViewer + PlateStatic) */

@@ -1,5 +1,9 @@
 import type { Operations } from '@unpic/core/base';
 
+import { buildImgproxyUrl, type ResizeMode } from '@hikka/core';
+
+export type { ResizeMode };
+
 const IMGPROXY_URL = import.meta.env.VITE_IMGPROXY_URL;
 
 // Set only in the local development, where uploads aren't sent to the CDN
@@ -46,20 +50,13 @@ export function imgproxyTransformer(
     src: string | URL,
     operations: Operations,
     skip?: boolean,
+    resize: ResizeMode = 'fit',
 ): string {
     const sourceUrl = getImageUrl(
         typeof src === 'string' ? src : src.toString(),
     );
 
-    if (skip || !IMGPROXY_URL || !isAllowedSource(sourceUrl)) {
-        return sourceUrl;
-    }
-
-    const processingOptions = buildProcessingOptions(operations);
-
-    if (!processingOptions) {
-        return `${IMGPROXY_URL}/insecure/plain/${sourceUrl}`;
-    }
-
-    return `${IMGPROXY_URL}/insecure/${processingOptions}/plain/${sourceUrl}`;
+    return skip
+        ? sourceUrl
+        : buildImgproxyUrl(IMGPROXY_URL, sourceUrl, operations, resize);
 }

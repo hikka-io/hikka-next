@@ -14,7 +14,6 @@ import {
     type UseEmojiPickerType,
     useEmojiDropdownMenuState,
 } from '@platejs/emoji/react';
-import * as Popover from '@radix-ui/react-popover';
 import {
     AppleIcon,
     ClockIcon,
@@ -29,9 +28,12 @@ import {
     XIcon,
 } from 'lucide-react';
 
-import { ToolbarButton } from '@/components/plate/ui/toolbar';
 import { Button } from '@/components/ui/button';
-import { usePortalContainer } from '@/components/ui/portal-container-context';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
 import {
     Tooltip,
     TooltipContent,
@@ -39,6 +41,8 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/utils/cn';
+
+import { ToolbarButton } from './toolbar';
 
 const i18n = {
     search: 'Пошук',
@@ -116,16 +120,13 @@ export function EmojiPopover({
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
 }) {
-    const portalContainer = usePortalContainer();
-
     return (
-        <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-            <Popover.Trigger asChild>{control}</Popover.Trigger>
-
-            <Popover.Portal container={portalContainer ?? undefined}>
-                <Popover.Content className="z-100">{children}</Popover.Content>
-            </Popover.Portal>
-        </Popover.Root>
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
+            <PopoverTrigger render={control as React.ReactElement} />
+            <PopoverContent className="w-auto gap-0 overflow-hidden p-0">
+                {children}
+            </PopoverContent>
+        </Popover>
     );
 }
 
@@ -154,12 +155,7 @@ export function EmojiPicker({
     icons?: EmojiIconList<React.ReactElement>;
 }) {
     return (
-        <div
-            className={cn(
-                'flex flex-col rounded-xl bg-popover text-popover-foreground',
-                'h-92 w-80 border shadow-md',
-            )}
-        >
+        <div className={cn('flex h-92 w-80 flex-col')}>
             <EmojiPickerNavigation
                 onClick={handleCategoryClick}
                 emojiLibrary={emojiLibrary}
@@ -514,7 +510,7 @@ function EmojiPickerNavigation({
     'emojiLibrary' | 'focusedCategory' | 'i18n' | 'icons'
 >) {
     return (
-        <TooltipProvider delayDuration={500}>
+        <TooltipProvider delay={500}>
             <nav
                 id="emoji-nav"
                 className="mb-2.5 border-0 border-b border-b-border border-solid p-1.5"
@@ -525,25 +521,27 @@ function EmojiPickerNavigation({
                         .sections()
                         .map(({ id }) => (
                             <Tooltip key={id}>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        className={cn(
-                                            'h-fit rounded-full fill-current p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground',
-                                            id === focusedCategory &&
-                                                'pointer-events-none bg-muted fill-current text-accent-foreground',
-                                        )}
-                                        onClick={() => {
-                                            onClick(id);
-                                        }}
-                                        aria-label={i18n.categories[id]}
-                                        type="button"
-                                    >
-                                        <span className="inline-flex size-5 items-center justify-center">
-                                            {icons.categories[id].outline}
-                                        </span>
-                                    </Button>
+                                <TooltipTrigger
+                                    render={
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className={cn(
+                                                'h-fit rounded-full fill-current p-1.5 text-muted-foreground hover:bg-muted hover:text-muted-foreground',
+                                                id === focusedCategory &&
+                                                    'pointer-events-none bg-muted fill-current text-accent-foreground',
+                                            )}
+                                            onClick={() => {
+                                                onClick(id);
+                                            }}
+                                            aria-label={i18n.categories[id]}
+                                            type="button"
+                                        />
+                                    }
+                                >
+                                    <span className="inline-flex size-5 items-center justify-center">
+                                        {icons.categories[id].outline}
+                                    </span>
                                 </TooltipTrigger>
                                 <TooltipContent side="bottom">
                                     {i18n.categories[id]}

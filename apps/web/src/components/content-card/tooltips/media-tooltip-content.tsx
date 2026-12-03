@@ -1,12 +1,9 @@
 import type { FC, ReactNode } from 'react';
 
-import { InlineScores } from '@/components/inline-scores';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/utils/cn';
-import { RELEASE_STATUS } from '@/utils/constants/common';
+import { ReleaseStatusBadge } from '@/components/badges';
+import InlineScores from '@/components/inline-scores';
+import { MDViewer } from '@/components/markdown';
 import { Link } from '@/utils/navigation';
-
-import MDViewer from '../../markdown/viewer/md-viewer';
 
 interface GenreItem {
     slug: string;
@@ -20,6 +17,7 @@ export type MediaTooltipRow = {
 
 type Props = {
     title?: string;
+    titleHref?: string;
     score: number;
     native_score?: number;
     scored_by?: number;
@@ -52,6 +50,7 @@ const TooltipRow: FC<{ label: string; children: ReactNode }> = ({
 
 const MediaTooltipContent: FC<Props> = ({
     title,
+    titleHref,
     score,
     native_score,
     scored_by,
@@ -70,7 +69,15 @@ const MediaTooltipContent: FC<Props> = ({
     return (
         <>
             <div className="flex flex-col gap-2">
-                <h5>{title}</h5>
+                <h3 className="font-bold text-base">
+                    {titleHref ? (
+                        <Link to={titleHref} className="hover:underline">
+                            {title}
+                        </Link>
+                    ) : (
+                        title
+                    )}
+                </h3>
                 <InlineScores
                     malScore={score}
                     malScoreCount={scored_by}
@@ -88,20 +95,7 @@ const MediaTooltipContent: FC<Props> = ({
                             {media_type_label}
                         </span>
                     )}
-                    {status && (
-                        <Badge
-                            variant="status"
-                            className={cn(
-                                `bg-${status} text-${status}-foreground border-${status}-border`,
-                            )}
-                        >
-                            {
-                                RELEASE_STATUS[
-                                    status as keyof typeof RELEASE_STATUS
-                                ]?.title_ua
-                            }
-                        </Badge>
-                    )}
+                    {status && <ReleaseStatusBadge status={status} />}
                 </TooltipRow>
                 {progressRows?.map((row) => (
                     <TooltipRow key={row.label} label={row.label}>

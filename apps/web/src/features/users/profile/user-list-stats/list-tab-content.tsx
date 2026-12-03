@@ -1,20 +1,26 @@
 import { type FC, useState } from 'react';
 
+import { range } from '@antfu/utils';
 import { useQuery } from '@tanstack/react-query';
 
 import {
     ContentTypeEnum,
     type MainContentTypeEnum,
-    type ReadContentTypeEnum,
-    ReadStatusEnum,
-    userReadStatsOptions,
-    userWatchStatsOptions,
-    WatchStatusEnum,
+    type UserWatchStatsResponse,
 } from '@hikka/api';
+import {
+    getDeclensionWord,
+    getWatchTime,
+    HOUR_FORMS,
+    LIST_STATUS,
+    READ_STATUS_ORDER,
+    WATCH_STATUS_ORDER,
+} from '@hikka/core';
 
 import { MaterialSymbolsClockLoader10 } from '@/components/icons/material-symbols/MaterialSymbolsClockLoader10';
+import BlockFooter from '@/components/ui/block-footer';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
     Tooltip,
     TooltipContent,
@@ -22,62 +28,50 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/utils/cn';
-import { READ_STATUS, WATCH_STATUS } from '@/utils/constants/common';
-import { getDeclensionWord } from '@/utils/i18n/declension';
 import { Link } from '@/utils/navigation';
 
-import StatusProgressBar from './components/status-progress-bar';
+import { userListStatsOptions } from '../../queries';
+import StatusProgressBar from './status-progress-bar';
 
 type Props = {
     type: MainContentTypeEnum;
     username: string;
-    className?: string;
 };
 
-const WATCH_ORDER: WatchStatusEnum[] = [
-    WatchStatusEnum.COMPLETED,
-    WatchStatusEnum.WATCHING,
-    WatchStatusEnum.PLANNED,
-    WatchStatusEnum.DROPPED,
-    WatchStatusEnum.ON_HOLD,
-];
-
-const READ_ORDER: ReadStatusEnum[] = [
-    ReadStatusEnum.COMPLETED,
-    ReadStatusEnum.READING,
-    ReadStatusEnum.PLANNED,
-    ReadStatusEnum.DROPPED,
-    ReadStatusEnum.ON_HOLD,
-];
-
-const ListTabContent: FC<Props> = ({ type, username, className }) => {
+const ListTabContent: FC<Props> = ({ type, username }) => {
     const [hoveredStatus, setHoveredStatus] = useState<string | null>(null);
     const isAnime = type === ContentTypeEnum.ANIME;
     const sortParam = isAnime ? 'watch_score' : 'read_score';
+    const statusCount = (isAnime ? WATCH_STATUS_ORDER : READ_STATUS_ORDER)
+        .length;
 
-    const { data: watchData } = useQuery({
-        ...userWatchStatsOptions({ path: { username } }),
-        enabled: isAnime,
-    });
+    const { data, isPending } = useQuery(userListStatsOptions(username, type));
 
-    const { data: readData } = useQuery({
-        ...userReadStatsOptions({
-            path: {
-                username,
-                content_type: (type === ContentTypeEnum.MANGA
-                    ? ContentTypeEnum.MANGA
-                    : ContentTypeEnum.NOVEL) as ReadContentTypeEnum,
-            },
-        }),
-        enabled: !isAnime,
-    });
+    if (!data) {
+        return isPending ? (
+            <>
+                <div className="flex flex-col gap-2">
+                    <Skeleton className="h-2 w-full rounded-xs" />
+                    <div className="-mx-2 grid grid-cols-2 gap-1">
+                        {range(0, statusCount + 1).map((index) => (
+                            <div key={index} className="p-2">
+                                <Skeleton className="h-4.5 w-full rounded-sm" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {isAnime && (
+                    <BlockFooter className="mt-auto justify-between">
+                        <Skeleton className="h-4.5 w-32 rounded-sm" />
+                        <Skeleton className="h-4.5 w-24 rounded-sm" />
+                    </BlockFooter>
+                )}
+            </>
+        ) : null;
+    }
 
-    if (isAnime && !watchData) return null;
-    if (!isAnime && !readData) return null;
-
-    const statuses = isAnime ? WATCH_ORDER : READ_ORDER;
-    const statusMap = isAnime ? WATCH_STATUS : READ_STATUS;
-    const data = isAnime ? watchData! : readData!;
+    const statuses = isAnime ? WATCH_STATUS_ORDER : READ_STATUS_ORDER;
+    const statusMap = LIST_STATUS[isAnime ? 'watch' : 'read'];
 
     const total = statuses.reduce(
         (acc, s) => acc + (data[s as keyof typeof data] as number),
@@ -96,78 +90,72 @@ const ListTabContent: FC<Props> = ({ type, username, className }) => {
         };
     });
 
-    const watchHours = isAnime
-        ? Math.round((watchData!.duration || 0) / 60)
+    const watchTime = isAnime
+        ? getWatchTime((data as UserWatchStatsResponse).duration)
         : null;
-
-    const watchTotalDays =
-        watchHours !== null ? Math.floor(watchHours / 24) : 0;
-    const watchMonths = Math.floor(watchTotalDays / 30);
-    const watchDays = watchTotalDays % 30;
-
-    const watchDisplayLabel = [
-        watchMonths > 0 &&
-            `${watchMonths} ${getDeclensionWord(watchMonths, ['місяць', 'місяці', 'місяців'])}`,
-        (watchDays > 0 || watchMonths === 0) &&
-            `${watchDays} ${getDeclensionWord(watchDays, ['день', 'дні', 'днів'])}`,
-    ]
-        .filter(Boolean)
-        .join(' ');
+    const watchHours = watchTime?.hours ?? null;
+    const watchDisplayLabel = watchTime?.label ?? '';
 
     return (
-        <div className={cn('flex grow flex-col gap-2', className)}>
-            <div className="flex flex-col gap-2 px-2">
+        <>
+            <div className="flex flex-col gap-2">
                 <StatusProgressBar
                     segments={segments}
                     hoveredStatus={hoveredStatus}
                 />
-            </div>
-            <div className="grid grid-cols-2 gap-1 px-2">
-                <Link
-                    to={`/u/${username}/list/${type}`}
-                    search={{ status: 'all' }}
-                    className={cn(
-                        'flex items-center justify-between gap-2 rounded-sm p-2 hover:bg-accent',
-                        total === 0 && 'opacity-50',
-                    )}
-                >
-                    <div className="flex min-w-0 items-center gap-2">
-                        <div
-                            className={cn(
-                                'size-2 rounded-full',
-                                `bg-foreground`,
-                            )}
-                        />
-                        <Label className="cursor-pointer truncate text-muted-foreground">
-                            Всього
-                        </Label>
-                    </div>
-                    <Label>{total}</Label>
-                </Link>
-                {statuses.map((status) => {
-                    const count = data[status as keyof typeof data] as number;
-                    const info = statusMap[
-                        status as keyof typeof statusMap
-                    ] as {
-                        title_ua?: string;
-                        title_en: string;
-                    };
+                <div className="-mx-2 grid grid-cols-2 gap-1">
+                    <Link
+                        to={`/u/${username}/list/${type}`}
+                        search={{ status: 'all' }}
+                        className={cn(
+                            'flex items-center justify-between gap-2 rounded-sm p-2 hover:bg-accent',
+                            total === 0 && 'opacity-50',
+                        )}
+                    >
+                        <div className="flex min-w-0 items-center gap-2">
+                            <div
+                                className={cn(
+                                    'size-2 rounded-full',
+                                    `bg-foreground`,
+                                )}
+                            />
+                            <Label className="cursor-pointer truncate text-muted-foreground">
+                                Всього
+                            </Label>
+                        </div>
+                        <Label>{total}</Label>
+                    </Link>
+                    {statuses.map((status) => {
+                        const count = data[
+                            status as keyof typeof data
+                        ] as number;
+                        const info = statusMap[
+                            status as keyof typeof statusMap
+                        ] as {
+                            title_ua?: string;
+                            title_en: string;
+                        };
 
-                    return (
-                        <Tooltip key={status}>
-                            <TooltipTrigger asChild>
-                                <Link
-                                    to={`/u/${username}/list/${type}`}
-                                    search={{ status, sort: sortParam }}
-                                    preload={false}
-                                    onMouseEnter={() =>
-                                        setHoveredStatus(status)
+                        return (
+                            <Tooltip key={status}>
+                                <TooltipTrigger
+                                    render={
+                                        <Link
+                                            to={`/u/${username}/list/${type}`}
+                                            search={{ status, sort: sortParam }}
+                                            preload={false}
+                                            onMouseEnter={() =>
+                                                setHoveredStatus(status)
+                                            }
+                                            onMouseLeave={() =>
+                                                setHoveredStatus(null)
+                                            }
+                                            className={cn(
+                                                'flex items-center justify-between gap-2 rounded-sm p-2 hover:bg-accent',
+                                                count === 0 && 'opacity-50',
+                                            )}
+                                        />
                                     }
-                                    onMouseLeave={() => setHoveredStatus(null)}
-                                    className={cn(
-                                        'flex items-center justify-between gap-2 rounded-sm p-2 hover:bg-accent',
-                                        count === 0 && 'opacity-50',
-                                    )}
                                 >
                                     <div className="flex min-w-0 items-center gap-2">
                                         <div
@@ -183,46 +171,35 @@ const ListTabContent: FC<Props> = ({ type, username, className }) => {
                                     <Label className="cursor-pointer">
                                         {count}
                                     </Label>
-                                </Link>
-                            </TooltipTrigger>
-                            <TooltipPortal>
+                                </TooltipTrigger>
                                 <TooltipContent side="bottom">
                                     {Math.round((count / total) * 100)}%
                                 </TooltipContent>
-                            </TooltipPortal>
-                        </Tooltip>
-                    );
-                })}
+                            </Tooltip>
+                        );
+                    })}
+                </div>
             </div>
             {watchHours !== null && (
-                <div className="mt-auto flex flex-col gap-4">
-                    <Separator />
-                    <div className="flex items-center justify-between gap-2 px-4">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                            <MaterialSymbolsClockLoader10 className="size-4" />
-                            <Label>Час перегляду</Label>
-                        </div>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Label className="cursor-pointer">
-                                    {watchDisplayLabel}
-                                </Label>
-                            </TooltipTrigger>
-                            <TooltipPortal>
-                                <TooltipContent>
-                                    {watchHours}{' '}
-                                    {getDeclensionWord(watchHours, [
-                                        'година',
-                                        'години',
-                                        'годин',
-                                    ])}
-                                </TooltipContent>
-                            </TooltipPortal>
-                        </Tooltip>
+                <BlockFooter className="mt-auto justify-between">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                        <MaterialSymbolsClockLoader10 className="size-4" />
+                        <Label>Час перегляду</Label>
                     </div>
-                </div>
+                    <Tooltip>
+                        <TooltipTrigger
+                            render={<Label className="cursor-pointer" />}
+                        >
+                            {watchDisplayLabel}
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            {watchHours}{' '}
+                            {getDeclensionWord(watchHours, HOUR_FORMS)}
+                        </TooltipContent>
+                    </Tooltip>
+                </BlockFooter>
             )}
-        </div>
+        </>
     );
 };
 

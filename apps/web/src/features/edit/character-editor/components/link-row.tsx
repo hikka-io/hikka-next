@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import {
     isLinkUrl,
     type LinkValue,
-} from '../../edit-forms/utils/edit-param-utils';
+} from '../../edit-forms/params/edit-param-utils';
 
 type Props = {
     link: LinkValue;

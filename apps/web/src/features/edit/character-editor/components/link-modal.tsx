@@ -1,18 +1,18 @@
 import type { FC } from 'react';
 
-import { useTextForm } from '@/components/form/use-text-form';
+import { useAppForm } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import {
     ResponsiveModal,
     ResponsiveModalContent,
     ResponsiveModalFooter,
 } from '@/components/ui/responsive-modal';
-import { z } from '@/utils/i18n/zod';
+import { z } from '@/utils/i18n-zod';
 
 import {
     isLinkUrl,
     normalizeUrl,
-} from '../../edit-forms/utils/edit-param-utils';
+} from '../../edit-forms/params/edit-param-utils';
 
 type FormProps = {
     url: string;
@@ -31,7 +31,7 @@ const schema = z.object({
 });
 
 const LinkForm: FC<FormProps> = ({ url, onSave, onClose }) => {
-    const form = useTextForm({
+    const form = useAppForm({
         defaultValues: { url },
         validators: { onSubmit: schema },
         onSubmit: ({ value }) => {

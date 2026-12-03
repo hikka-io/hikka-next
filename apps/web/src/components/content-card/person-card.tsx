@@ -1,18 +1,17 @@
 import type { FC } from 'react';
 
 import {
-    type AppSchemasRoleResponse,
+    type AppCommonSchemasPersonRoleResponse,
     ContentTypeEnum,
     type PersonResponse,
 } from '@hikka/api';
-
-import { getTitle } from '@/utils/title/get-title';
+import { getTitle } from '@hikka/core';
 
 import EntityCard, { type EntityCardProps } from './entity-card';
 
 type Props = Omit<EntityCardProps, 'entity'> & {
     person: PersonResponse;
-    roles: AppSchemasRoleResponse[];
+    roles: AppCommonSchemasPersonRoleResponse[];
 };
 
 const PersonCard: FC<Props> = ({ person, roles, ...props }) => (

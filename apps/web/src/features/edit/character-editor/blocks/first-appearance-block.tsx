@@ -2,6 +2,8 @@ import type { FC } from 'react';
 
 import { Trash2 } from 'lucide-react';
 
+import { CONTENT_TYPES } from '@hikka/core';
+
 import { useFormContext } from '@/components/form/form-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,9 +13,8 @@ import {
     FIRST_TITLE_TYPES,
     type FirstTitleField,
 } from '@/utils/constants/character';
-import { CONTENT_TYPES } from '@/utils/constants/common';
 
-import type { FirstTitleValue } from '../../edit-forms/utils/edit-param-utils';
+import type { FirstTitleValue } from '../../edit-forms/params/edit-param-utils';
 import BlockSection from '../components/block-section';
 import ContentLabel from '../components/content-label';
 import { INLINE_FIELD } from '../components/inline-field';

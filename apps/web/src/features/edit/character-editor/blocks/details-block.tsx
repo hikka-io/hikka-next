@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { arrayMove, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { arrayMove } from '@dnd-kit/helpers';
 
 import { useFormContext } from '@/components/form/form-context';
 
@@ -8,7 +8,7 @@ import {
     type DetailEntry,
     type DetailValue,
     getFilledEntries,
-} from '../../edit-forms/utils/edit-param-utils';
+} from '../../edit-forms/params/edit-param-utils';
 import BlockSection from '../components/block-section';
 import DetailRow from '../components/detail-row';
 import SortableList from '../components/sortable-list';
@@ -78,18 +78,17 @@ const DetailsBlock: FC<Props> = ({ onPickTitle }) => {
                         error={field.state.meta.errors[0]}
                     >
                         <SortableList
-                            id="character-details"
                             items={details.map(({ id }) => id)}
-                            strategy={verticalListSortingStrategy}
                             onMove={(from, to) =>
                                 field.handleChange(arrayMove(details, from, to))
                             }
                         >
                             <div className="flex flex-col gap-1">
-                                {details.map((detail) => (
+                                {details.map((detail, index) => (
                                     <DetailRow
                                         key={detail.id}
                                         detail={detail}
+                                        index={index}
                                         showErrors={Boolean(
                                             field.state.meta.errors[0],
                                         )}

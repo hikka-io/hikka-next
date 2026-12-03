@@ -6,6 +6,7 @@ import {
     type ReadResponse,
     type WatchResponse,
 } from '@hikka/api';
+import { CHAPTER_FORMS, EPISODE_FORMS } from '@hikka/core';
 
 import { MaterialSymbolsAddRounded } from '@/components/icons/material-symbols/MaterialSymbolsAddRounded';
 import MaterialSymbolsRemoveRounded from '@/components/icons/material-symbols/MaterialSymbolsRemoveRounded';
@@ -13,7 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import Rating from '@/components/ui/rating';
 
-import { useUserlistManager } from '../../hooks/use-list-manager';
+import { useListEntryEditor } from '../use-list-entry-editor';
+import UserNote from './user-note';
 
 const UserContentStats = ({
     content_type,
@@ -22,17 +24,29 @@ const UserContentStats = ({
     content_type: MainContentTypeEnum;
     listItem?: WatchResponse | ReadResponse;
 }) => {
-    const { addProgress, removeProgress, setScore, score, progress, total } =
-        useUserlistManager({
-            listItem,
-            content_type,
-        });
+    const {
+        addProgress,
+        removeProgress,
+        setScore,
+        setNote,
+        isSaving,
+        isSavingNote,
+        score,
+        progress,
+        total,
+    } = useListEntryEditor({
+        listItem,
+        content_type,
+    });
 
     if (!listItem) {
         return null;
     }
 
-    const unit = content_type === ContentTypeEnum.ANIME ? 'епізод' : 'розділ';
+    const unit =
+        content_type === ContentTypeEnum.ANIME
+            ? EPISODE_FORMS[0]
+            : CHAPTER_FORMS[0];
 
     return (
         <div className="surface flex flex-col divide-y divide-border overflow-hidden rounded-md border">
@@ -51,6 +65,7 @@ const UserContentStats = ({
                     totalStars={5}
                     precision={0.5}
                     value={score ? score / 2 : 0}
+                    disabled={isSavingNote}
                 />
             </div>
             <div className="flex items-center justify-between gap-4 p-4">
@@ -63,8 +78,8 @@ const UserContentStats = ({
                             </span>
                             /{total ?? '?'}{' '}
                             {content_type === ContentTypeEnum.ANIME
-                                ? 'епізодів'
-                                : 'розділів'}
+                                ? EPISODE_FORMS[2]
+                                : CHAPTER_FORMS[2]}
                         </span>
                     </p>
                     <Progress
@@ -78,6 +93,7 @@ const UserContentStats = ({
                         variant="secondary"
                         size="icon-md"
                         onClick={removeProgress}
+                        disabled={isSavingNote}
                         aria-label={`Прибрати ${unit}`}
                         className="rounded-r-none"
                     >
@@ -87,6 +103,7 @@ const UserContentStats = ({
                         variant="secondary"
                         size="icon-md"
                         onClick={addProgress}
+                        disabled={isSavingNote}
                         aria-label={`Додати ${unit}`}
                         className="rounded-l-none"
                     >
@@ -94,6 +111,12 @@ const UserContentStats = ({
                     </Button>
                 </div>
             </div>
+            <UserNote
+                key={listItem.reference}
+                note={listItem.note}
+                isSaving={isSaving}
+                onSave={setNote}
+            />
         </div>
     );
 };

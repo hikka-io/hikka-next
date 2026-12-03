@@ -7,10 +7,6 @@ import { UploadTypeEnum } from '@hikka/api';
 import PosterCard from '@/components/content-card/poster-card';
 import { useFormContext } from '@/components/form/form-context';
 import { Button } from '@/components/ui/button';
-import {
-    ResponsiveModal,
-    ResponsiveModalContent,
-} from '@/components/ui/responsive-modal';
 import CropEditorModal from '@/features/users/crop-editor-modal';
 
 type Props = {
@@ -77,29 +73,16 @@ const MainImageBlock: FC<Props> = ({ originalImage }) => {
                             }}
                         />
 
-                        <ResponsiveModal
+                        <CropEditorModal
                             open={file !== null}
-                            mobile="page"
                             onOpenChange={(open) => {
                                 if (!open) setFile(null);
                             }}
-                        >
-                            <ResponsiveModalContent
-                                className="md:max-w-lg!"
-                                title="Основне зображення"
-                            >
-                                {file && (
-                                    <CropEditorModal
-                                        file={file}
-                                        type={UploadTypeEnum.CHARACTER_IMAGE}
-                                        onUploaded={(url) =>
-                                            field.handleChange(url)
-                                        }
-                                        onClose={() => setFile(null)}
-                                    />
-                                )}
-                            </ResponsiveModalContent>
-                        </ResponsiveModal>
+                            file={file}
+                            type={UploadTypeEnum.CHARACTER_IMAGE}
+                            title="Основне зображення"
+                            onUploaded={(url) => field.handleChange(url)}
+                        />
                     </div>
                 );
             }}

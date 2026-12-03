@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import { ArticleKit } from '../article-kit';
 import { MarkdownEditorKit } from '../markdown-editor-kit';
+import { ELEMENT_SPOILER, ELEMENT_SPOILER_INLINE } from '../plate-types';
 import { BaseSpoilerKit } from './spoiler-base-kit';
-import { ELEMENT_SPOILER, ELEMENT_SPOILER_INLINE } from './spoiler-kit';
 
 const makeEditor = (value: Value = []) =>
     createPlateEditor({ plugins: MarkdownEditorKit, value }) as any;
@@ -123,6 +123,45 @@ describe('inline spoiler deserialization', () => {
         expect(find(back, ELEMENT_SPOILER_INLINE)).toHaveLength(1);
         expect(find(back, ELEMENT_SPOILER)).toHaveLength(1);
     });
+});
+
+describe('directive-like text', () => {
+    it('keeps an inline spoiler that directly follows a colon', () => {
+        const value = [
+            p(
+                { text: 'a:' },
+                {
+                    type: ELEMENT_SPOILER_INLINE,
+                    children: [{ text: 'hidden' }],
+                },
+                { text: '' },
+            ),
+        ];
+
+        expect(
+            find(deserialize(serialize(value)), ELEMENT_SPOILER_INLINE),
+        ).toHaveLength(1);
+    });
+
+    it('keeps the marks around a bare :spoiler', () => {
+        expect(deserialize('**:spoiler**')).toEqual([
+            p({ bold: true, text: ':spoiler' }),
+        ]);
+    });
+
+    it('keeps the content of an unknown block directive', () => {
+        const value = deserialize(':::note\nkept\n:::');
+
+        expect(value).not.toContain(null);
+        expect(flatText(value)).toBe('kept');
+    });
+
+    it.each(['Re:Zero is great', 'see :foo[x] ok', '::foo[leaf]'])(
+        'keeps %j as literal text',
+        (markdown) => {
+            expect(flatText(deserialize(markdown))).toBe(markdown);
+        },
+    );
 });
 
 describe('article editor', () => {

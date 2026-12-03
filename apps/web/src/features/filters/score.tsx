@@ -2,19 +2,22 @@ import { type FC, useEffect, useState } from 'react';
 
 import { Star } from 'lucide-react';
 
+import type { ContentFilterSearch } from '@hikka/core';
+import { SCORE_RANGE } from '@hikka/core';
+
 import {
     SliderField,
     type SliderFieldProps,
-} from '@/components/form/form-slider';
-import { useTypedAppFormContext } from '@/components/form/use-app-form';
+    useTypedAppFormContext,
+} from '@/components/form';
 import MaterialSymbolsStarRounded from '@/components/icons/material-symbols/MaterialSymbolsStarRounded';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { useRouteSearch } from '@/utils/navigation';
 
-import useChangeParam from './hooks/use-change-param';
-import { useFilterSearch } from './hooks/use-filter-search';
+import { filterPresetFormOptions } from './presets/filter-preset-form';
+import { useChangeParam } from './use-change-param';
 
-const SCORE_RANGE: [number, number] = [1, 10];
 const DEFAULT_SCORE_MIN = SCORE_RANGE[0];
 const DEFAULT_SCORE_MAX = SCORE_RANGE[1];
 
@@ -24,8 +27,11 @@ type Props = {
 };
 
 const Score: FC<Props> = ({ score_type }) => {
-    const search = useFilterSearch<Record<string, unknown>>();
-    const scores = (search[score_type] as number[] | undefined) ?? [];
+    const search =
+        useRouteSearch<
+            Record<Props['score_type'], ContentFilterSearch['score']>
+        >();
+    const scores = search[score_type] ?? [];
 
     const [selectingScores, setSelectingScores] = useState<number[]>(
         scores.length > 0 ? scores : [DEFAULT_SCORE_MIN, DEFAULT_SCORE_MAX],
@@ -49,7 +55,7 @@ const Score: FC<Props> = ({ score_type }) => {
             </div>
             <Slider
                 className="flex-1"
-                onValueCommit={(value) =>
+                onValueCommitted={(value) =>
                     handleChangeParam(
                         score_type,
                         (value as number[]).map(String),
@@ -66,18 +72,17 @@ const Score: FC<Props> = ({ score_type }) => {
                 min={DEFAULT_SCORE_MIN}
                 max={DEFAULT_SCORE_MAX}
                 step={1}
-                minStepsBetweenThumbs={0}
+                minStepsBetweenValues={0}
                 value={selectingScores}
             />
         </div>
     );
 };
 
-export const FormScore: FC<Props & Partial<SliderFieldProps>> = ({
-    score_type,
-    ...props
-}) => {
-    const form = useTypedAppFormContext({ defaultValues: {} as never });
+export const FormScore: FC<
+    Partial<SliderFieldProps> & { score_type: 'score' }
+> = ({ score_type, ...props }) => {
+    const form = useTypedAppFormContext(filterPresetFormOptions);
     return (
         <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
@@ -86,7 +91,7 @@ export const FormScore: FC<Props & Partial<SliderFieldProps>> = ({
 
             <div className="flex items-center gap-2">
                 <form.AppField
-                    name={score_type as never}
+                    name={score_type}
                     children={() => (
                         <SliderField
                             {...props}
@@ -100,7 +105,7 @@ export const FormScore: FC<Props & Partial<SliderFieldProps>> = ({
                                     <MaterialSymbolsStarRounded className="size-3" />
                                 </div>
                             )}
-                            minStepsBetweenThumbs={0}
+                            minStepsBetweenValues={0}
                             className="flex-1"
                         />
                     )}

@@ -3,16 +3,14 @@ import { toast } from 'sonner';
 
 import { resetPasswordMutation } from '@hikka/api';
 
-import { useAppForm } from '@/components/form/use-app-form';
+import { SubmitButton, useAppForm } from '@/components/form';
 import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import Spinner from '@/components/ui/spinner';
-import { z } from '@/utils/i18n/zod';
+import { emailSchema } from '@/utils/form-schemas';
+import { z } from '@/utils/i18n-zod';
 import { Link } from '@/utils/navigation';
 
 const formSchema = z.object({
-    email: z.string().email(),
+    email: emailSchema,
 });
 
 const ForgotPasswordForm = () => {
@@ -35,59 +33,44 @@ const ForgotPasswordForm = () => {
         defaultValues: {
             email: '',
         },
-        validators: { onSubmit: formSchema },
+        validators: { onChange: formSchema },
         onSubmit: async ({ value }) => {
             mutationRequestPasswordReset.mutate({ body: value });
         },
     });
 
     return (
-        <form
-            onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                form.handleSubmit();
-            }}
-            className="space-y-4"
-        >
-            <form.Field
-                name="email"
-                children={(field) => (
-                    <Field>
-                        <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                        <Input
-                            id={field.name}
+        <form.AppForm>
+            <form.Form className="space-y-4">
+                <form.AppField
+                    name="email"
+                    children={(field) => (
+                        <field.TextField
                             type="email"
+                            label="Email"
                             placeholder="Введіть ваш email"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={(e) => field.handleChange(e.target.value)}
+                            autoComplete="email"
                         />
-                        <FieldError errors={field.state.meta.errors} />
-                    </Field>
-                )}
-            />
+                    )}
+                />
 
-            <Button
-                type="submit"
-                className="w-full"
-                disabled={mutationRequestPasswordReset.isPending}
-            >
-                {mutationRequestPasswordReset.isPending && (
-                    <Spinner className="mr-2" />
-                )}
-                Відновити
-            </Button>
+                <SubmitButton
+                    className="w-full"
+                    loading={mutationRequestPasswordReset.isPending}
+                >
+                    Відновити
+                </SubmitButton>
 
-            <Button
-                variant="secondary"
-                disabled={mutationRequestPasswordReset.isPending}
-                className="w-full"
-                asChild
-            >
-                <Link to="/login">Повернутись до входу</Link>
-            </Button>
-        </form>
+                <Button
+                    variant="secondary"
+                    disabled={mutationRequestPasswordReset.isPending}
+                    className="w-full"
+                    render={<Link to="/login" />}
+                >
+                    Повернутись до входу
+                </Button>
+            </form.Form>
+        </form.AppForm>
     );
 };
 

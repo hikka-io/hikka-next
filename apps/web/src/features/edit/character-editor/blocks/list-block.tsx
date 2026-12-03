@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import ListParam from '../../edit-forms/components/params/list-param';
+import ListParam from '../../edit-forms/params/list-param';
 import BlockSection from '../components/block-section';
 
 type Props = {

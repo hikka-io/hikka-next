@@ -1,5 +1,7 @@
 import type { FC } from 'react';
 
+import { USER_ROLE } from '@hikka/core';
+
 import MaterialSymbolsSecurity from '@/components/icons/material-symbols/MaterialSymbolsSecurity';
 import MaterialSymbolsShieldPerson from '@/components/icons/material-symbols/MaterialSymbolsShieldPerson';
 import {
@@ -13,12 +15,12 @@ const ROLE = {
     admin: {
         icon: MaterialSymbolsSecurity,
         className: 'text-role-admin',
-        label: 'Адміністратор',
+        label: USER_ROLE.admin.label,
     },
     moderator: {
         icon: MaterialSymbolsShieldPerson,
         className: 'text-role-moderator',
-        label: 'Модератор',
+        label: USER_ROLE.moderator.label,
     },
 } as const;
 
@@ -29,7 +31,7 @@ type Props = {
     variant?: 'boxed' | 'inline';
 };
 
-export const RoleBadge: FC<Props> = ({ role, variant = 'boxed' }) => {
+const RoleBadge: FC<Props> = ({ role, variant = 'boxed' }) => {
     const config =
         role === 'admin' || role === 'moderator' ? ROLE[role] : undefined;
     if (!config) return null;
@@ -37,7 +39,7 @@ export const RoleBadge: FC<Props> = ({ role, variant = 'boxed' }) => {
     const Icon = config.icon;
 
     return (
-        <Tooltip delayDuration={0}>
+        <Tooltip delay={0}>
             <TooltipTrigger
                 className={variant === 'inline' ? 'flex shrink-0' : 'shrink-0'}
             >
@@ -57,3 +59,5 @@ export const RoleBadge: FC<Props> = ({ role, variant = 'boxed' }) => {
         </Tooltip>
     );
 };
+
+export default RoleBadge;

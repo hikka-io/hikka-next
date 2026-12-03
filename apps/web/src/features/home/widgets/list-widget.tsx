@@ -2,13 +2,13 @@ import { type FC, useState } from 'react';
 
 import { ContentTypeEnum } from '@hikka/api';
 
-import Card from '@/components/ui/card';
+import Block from '@/components/ui/block';
 import { Header, HeaderTitle } from '@/components/ui/header';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useSession } from '@/features/auth/hooks/use-session';
-import { ListTabContent } from '@/features/users/profile/user-list-stats';
+import { ListTabContent } from '@/features/users';
+import { useSession } from '@/services/session';
 
-import type { WidgetProps } from '../constants';
+import type { WidgetProps } from '../types';
 
 // @hikka/api has no CommonContentType enum; this local union covers the content types this widget handles.
 type CommonContentType =
@@ -25,16 +25,15 @@ const ListWidget: FC<WidgetProps> = () => {
     if (!user) return null;
 
     return (
-        <Card className="px-2" id="sidebar-list-stats">
-            <Header className="px-2">
-                <HeaderTitle variant="h4">Список</HeaderTitle>
+        <Block variant="card" id="sidebar-list-stats">
+            <Header>
+                <HeaderTitle>Список</HeaderTitle>
             </Header>
             <Tabs
                 value={activeTab}
                 onValueChange={(value) =>
                     setActiveTab(value as CommonContentType)
                 }
-                className="mx-2"
             >
                 <TabsList size="sm" className="w-full">
                     <TabsTrigger
@@ -57,12 +56,8 @@ const ListWidget: FC<WidgetProps> = () => {
                     </TabsTrigger>
                 </TabsList>
             </Tabs>
-            <ListTabContent
-                type={activeTab}
-                username={user.username}
-                className="-mx-2"
-            />
-        </Card>
+            <ListTabContent type={activeTab} username={user.username} />
+        </Block>
     );
 };
 

@@ -10,13 +10,13 @@ import DeletedImagePlaceholder from '@/components/deleted-image-placeholder';
 import { DeletedImagesContext } from '@/components/plate/editor/deleted-images-context';
 import Card from '@/components/ui/card';
 import Spinner from '@/components/ui/spinner';
-import { useTitle } from '@/features/auth/hooks/use-title';
+import { useTitle } from '@/services/session';
 import { isDetailSpoiler } from '@/utils/constants/character';
-import { CHARACTER_EDIT_GROUPS, EDIT_PARAMS } from '@/utils/constants/edit';
 import { getMediaImage, getYouTubeUrl } from '@/utils/youtube';
 
 import ContentLabel from '../character-editor/components/content-label';
 import { useContentLabel } from '../character-editor/hooks/use-content-label';
+import { CHARACTER_EDIT_GROUPS, EDIT_PARAMS } from '../edit-params';
 import type {
     CharacterExternalArgs,
     CharacterMediaArgs,

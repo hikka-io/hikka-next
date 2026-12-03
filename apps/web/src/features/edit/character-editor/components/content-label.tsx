@@ -5,7 +5,7 @@ import {
     HorizontalCardContainer,
     HorizontalCardImage,
     HorizontalCardTitle,
-} from '@/components/ui/horizontal-card';
+} from '@/components/horizontal-card';
 
 import {
     type LabelContentType,

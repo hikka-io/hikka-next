@@ -5,10 +5,15 @@ import { Copy, MessageSquare, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
+    type CommentContentTypeEnum,
     type CommentResponse,
-    type CommentContentTypeEnum as CommentsContentType,
     hideCommentMutation,
 } from '@hikka/api';
+import {
+    canConvertReview,
+    canDemoteReview,
+    MUTATION_META_SKIP_ERROR_TOAST,
+} from '@hikka/core';
 
 import MaterialSymbolsDeleteForeverRounded from '@/components/icons/material-symbols/MaterialSymbolsDeleteForeverRounded';
 import MaterialSymbolsEditRounded from '@/components/icons/material-symbols/MaterialSymbolsEditRounded';
@@ -22,7 +27,6 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,19 +35,17 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useSession } from '@/features/auth/hooks/use-session';
-import { useCommentsContext } from '@/services/providers/comments-provider';
+import { useSession } from '@/services/session';
 import { invalidateComments } from '@/utils/api/invalidate-content-state';
-import { MUTATION_META_SKIP_ERROR_TOAST } from '@/utils/api/mutation-meta';
 
-import ConvertReviewDialog from './convert-review-dialog';
-import DemoteReviewDialog from './demote-review-dialog';
-import { canConvertReview, canDemoteReview } from './utils/review';
+import { useCommentsContext } from './comments-provider';
+import ConvertReviewDialog from './review/convert-review-dialog';
+import DemoteReviewDialog from './review/demote-review-dialog';
 
 type Props = {
     comment: CommentResponse;
     slug: string;
-    content_type: CommentsContentType;
+    content_type: CommentContentTypeEnum;
     /** Off where no inline editor is mounted to answer `setEdit`. */
     editable?: boolean;
 };
@@ -94,6 +96,7 @@ const CommentMenu: FC<Props> = ({
 
     const [convertOpen, setConvertOpen] = useState(false);
     const [demoteOpen, setDemoteOpen] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
 
     const isReview = !!comment.review;
 
@@ -118,15 +121,17 @@ const CommentMenu: FC<Props> = ({
     return (
         <>
             <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="shrink-0 text-muted-foreground"
-                        aria-label="Більше"
-                    >
-                        <MaterialSymbolsMoreHoriz />
-                    </Button>
+                <DropdownMenuTrigger
+                    render={
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="shrink-0 text-muted-foreground"
+                            aria-label="Більше"
+                        />
+                    }
+                >
+                    <MaterialSymbolsMoreHoriz />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
                     <DropdownMenuItem onClick={handleCopy}>
@@ -142,54 +147,47 @@ const CommentMenu: FC<Props> = ({
                         </DropdownMenuItem>
                     )}
                     {canConvert && !isReview && (
-                        <DropdownMenuItem onSelect={() => setConvertOpen(true)}>
+                        <DropdownMenuItem onClick={() => setConvertOpen(true)}>
                             <Star />
                             Зробити відгуком
                         </DropdownMenuItem>
                     )}
                     {canDemote && (
-                        <DropdownMenuItem onSelect={() => setDemoteOpen(true)}>
+                        <DropdownMenuItem onClick={() => setDemoteOpen(true)}>
                             <MessageSquare />
                             Зробити коментарем
                         </DropdownMenuItem>
                     )}
                     {canModerate && (
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <DropdownMenuItem
-                                    onSelect={(e) => e.preventDefault()}
-                                    className="text-destructive-foreground"
-                                >
-                                    <MaterialSymbolsDeleteForeverRounded />
-                                    Видалити
-                                </DropdownMenuItem>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                        Ви впевнені, що хочете видалити
-                                        коментар?
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        Після цієї операції, Ви вже не зможете
-                                        його відновити.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>
-                                        Відмінити
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction
-                                        onClick={handleDeleteComment}
-                                    >
-                                        Підтвердити
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                        <DropdownMenuItem
+                            onClick={() => setDeleteOpen(true)}
+                            className="text-destructive-foreground"
+                        >
+                            <MaterialSymbolsDeleteForeverRounded />
+                            Видалити
+                        </DropdownMenuItem>
                     )}
                 </DropdownMenuContent>
             </DropdownMenu>
+            <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>
+                            Ви впевнені, що хочете видалити коментар?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Після цієї операції, Ви вже не зможете його
+                            відновити.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Відмінити</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteComment}>
+                            Підтвердити
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
             {convertOpen && (
                 <ConvertReviewDialog
                     comment={comment}

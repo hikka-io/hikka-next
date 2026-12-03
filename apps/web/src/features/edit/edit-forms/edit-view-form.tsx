@@ -5,13 +5,12 @@ import { toast } from 'sonner';
 
 import {
     ContentTypeEnum,
+    EditStatusEnum,
     getEditOptions,
     updateEditMutation,
 } from '@hikka/api';
 
-import { useAppForm } from '@/components/form/use-app-form';
-import { Button } from '@/components/ui/button';
-import Spinner from '@/components/ui/spinner';
+import { SubmitButton, useAppForm } from '@/components/form';
 import {
     invalidateEditDetail,
     invalidateEdits,
@@ -19,9 +18,10 @@ import {
 import { useRouter } from '@/utils/navigation';
 
 import EditDiff from '../edit-diff/edit-diff';
+import { useRefreshEditedContent } from '../use-refresh-edited-content';
 import CharacterUpdateForm from './character-update-form';
 import AutoButton from './components/auto-button';
-import EditFormFields from './components/edit-form-fields';
+import EditFormFields from './edit-form-fields';
 import {
     getEditGroups,
     getEditParams,
@@ -29,20 +29,21 @@ import {
     getUpdateEditBody,
     hasUploadsInProgress,
     isNativeTitleMissing,
-} from './utils/edit-param-utils';
+} from './params/edit-param-utils';
 
 type Props = {
     mode?: 'view' | 'edit' | 'update';
     editId: string;
 };
 
-const EditForm: FC<Props> = ({ editId, mode = 'view' }) => {
+const EditViewForm: FC<Props> = ({ editId, mode = 'view' }) => {
     const { data: edit } = useQuery(
         getEditOptions({ path: { edit_id: Number(editId) } }),
     );
 
     const router = useRouter();
     const queryClient = useQueryClient();
+    const refreshEditedContent = useRefreshEditedContent();
 
     const params = getEditParams(edit!.content_type, Object.keys(edit!.after))!;
 
@@ -73,9 +74,12 @@ const EditForm: FC<Props> = ({ editId, mode = 'view' }) => {
 
     const mutationUpdateEdit = useMutation({
         ...updateEditMutation(),
-        onSuccess: () => {
+        onSuccess: (data) => {
             invalidateEditDetail(queryClient, Number(editId));
             invalidateEdits(queryClient);
+            if (edit && data.status === EditStatusEnum.ACCEPTED) {
+                refreshEditedContent(edit.content.slug as string);
+            }
             onDismiss();
         },
     });
@@ -102,14 +106,7 @@ const EditForm: FC<Props> = ({ editId, mode = 'view' }) => {
 
     return (
         <form.AppForm>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    form.handleSubmit();
-                }}
-                className="flex flex-col gap-6"
-            >
+            <form.Form className="flex flex-col gap-6">
                 {showDiff && <EditDiff edit={edit!} />}
                 <EditFormFields
                     params={showDiff ? {} : params}
@@ -121,19 +118,17 @@ const EditForm: FC<Props> = ({ editId, mode = 'view' }) => {
                 {(mode === 'edit' || mode === 'update') && (
                     <div className="flex w-full flex-col gap-4">
                         <div className="flex items-center gap-2">
-                            <Button
-                                disabled={mutationUpdateEdit.isPending}
-                                type="submit"
+                            <SubmitButton
+                                loading={mutationUpdateEdit.isPending}
                                 className="w-fit"
                             >
-                                {mutationUpdateEdit.isPending && <Spinner />}
                                 Оновити
-                            </Button>
+                            </SubmitButton>
                             <AutoButton />
                         </div>
                     </div>
                 )}
-            </form>
+            </form.Form>
         </form.AppForm>
     );
 };
@@ -147,7 +142,7 @@ const EditView: FC<Props> = ({ editId, mode = 'view' }) => {
         return <CharacterUpdateForm edit={edit} />;
     }
 
-    return <EditForm editId={editId} mode={mode} />;
+    return <EditViewForm editId={editId} mode={mode} />;
 };
 
 export default EditView;

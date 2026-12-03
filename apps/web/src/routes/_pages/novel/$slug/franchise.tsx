@@ -1,29 +1,38 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum } from '@hikka/api';
+import { franchiseSearchSchema } from '@hikka/core';
 
-import ContentHeader from '@/features/comments/content-header';
-import { Franchise } from '@/features/content';
+import { FranchisePage } from '@/features/content';
+import { loadContentTab } from '@/features/content/detail-route';
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/novel/$slug/franchise')({
+    validateSearch: zodValidator(franchiseSearchSchema),
+    loader: ({ params, context }) =>
+        loadContentTab(
+            ContentTypeEnum.NOVEL,
+            'franchise',
+            params.slug,
+            context,
+        ),
     head: () =>
-        generateHeadMeta({ title: "Пов'язане", robots: { index: false } }),
-    component: NovelFranchisePage,
+        generateHeadMeta({ title: 'Франшиза', robots: { index: false } }),
+    component: NovelFranchiseRoute,
 });
 
-function NovelFranchisePage() {
+function NovelFranchiseRoute() {
     const { slug } = Route.useParams();
+    const { view, order, types } = Route.useSearch();
 
     return (
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 p-0">
-            <div className="flex flex-col gap-12">
-                <ContentHeader
-                    slug={slug}
-                    content_type={ContentTypeEnum.NOVEL}
-                />
-                <Franchise content_type={ContentTypeEnum.NOVEL} extended />
-            </div>
-        </div>
+        <FranchisePage
+            content_type={ContentTypeEnum.NOVEL}
+            slug={slug}
+            view={view}
+            order={order}
+            types={types}
+        />
     );
 }

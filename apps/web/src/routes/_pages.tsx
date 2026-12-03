@@ -1,11 +1,11 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
-
 import {
-    HikkaApiError,
-    notificationsInfiniteOptions,
-    profileOptions,
-    unseenNotificationsCountOptions,
-} from '@hikka/api';
+    createFileRoute,
+    Outlet,
+    redirect,
+    useMatches,
+} from '@tanstack/react-router';
+
+import { profileOptions, unseenNotificationsCountOptions } from '@hikka/api';
 
 import { Toaster } from '@/components/ui/sonner';
 import {
@@ -16,11 +16,13 @@ import {
     PageHeaderProvider,
 } from '@/features/app-shell';
 import { retryOnCancel } from '@/utils/api/retry-on-cancel';
-import { getAuthTokenFn } from '@/utils/cookies';
+import { isDeadSessionError } from '@/utils/auth';
+import { cn } from '@/utils/cn';
+import { readAuthToken } from '@/utils/cookies';
 
 export const Route = createFileRoute('/_pages')({
     beforeLoad: async ({ context: { queryClient, apiClient } }) => {
-        if (!(await getAuthTokenFn())) return;
+        if (!(await readAuthToken())) return;
 
         try {
             const session = await retryOnCancel(() =>
@@ -30,40 +32,45 @@ export const Route = createFileRoute('/_pages')({
             );
             if (!session) throw redirect({ to: '/auth/logout' });
         } catch (error) {
-            if (
-                error instanceof HikkaApiError &&
-                error.code === 'auth:invalid_token'
-            ) {
+            if (isDeadSessionError(error)) {
                 throw redirect({ to: '/auth/logout' });
             }
             throw error;
         }
     },
     loader: async ({ context: { queryClient, apiClient } }) => {
-        if (!(await getAuthTokenFn())) return;
+        if (!(await readAuthToken())) return;
 
-        await Promise.allSettled([
-            queryClient.ensureInfiniteQueryData(
-                notificationsInfiniteOptions({ client: apiClient }),
-            ),
-            queryClient.ensureQueryData(
-                unseenNotificationsCountOptions({ client: apiClient }),
-            ),
-        ]);
+        await queryClient.prefetchQuery(
+            unseenNotificationsCountOptions({ client: apiClient }),
+        );
     },
     component: PagesLayout,
 });
 
 function PagesLayout() {
+    const immersive = useMatches({
+        select: (matches) =>
+            matches.some((match) => match.staticData.immersive),
+    });
+
     return (
         <PageHeaderProvider>
             <Navbar />
             <MobileHeader />
-            <main className="mx-auto mt-8 mb-8 w-full max-w-350 px-4 pt-[env(safe-area-inset-top)] lg:mt-16">
+            <main
+                data-immersive={immersive || undefined}
+                className="mx-auto mt-8 mb-8 w-full max-w-350 px-4 pt-[env(safe-area-inset-top)] lg:mt-16"
+            >
                 <Outlet />
             </main>
-            <Footer className="pb-[var(--tab-bar-height)]" />
-            <MobileTabBar />
+            <Footer
+                className={cn(
+                    'pb-[var(--tab-bar-height)]',
+                    immersive && 'max-md:hidden',
+                )}
+            />
+            {!immersive && <MobileTabBar />}
             <Toaster
                 richColors
                 position="bottom-right"

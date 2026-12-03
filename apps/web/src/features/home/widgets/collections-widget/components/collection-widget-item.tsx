@@ -5,18 +5,17 @@ import { ArrowBigUp, Layers, MessageCircle } from 'lucide-react';
 import type { CollectionResponse } from '@hikka/api';
 
 import PosterCard from '@/components/content-card/poster-card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import {
     HorizontalCard,
     HorizontalCardContainer,
-} from '@/components/ui/horizontal-card';
+} from '@/components/horizontal-card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { StatItem, StatItemGroup } from '@/components/ui/stat-item';
 import { Link } from '@/utils/navigation';
 
 type Props = {
     collection: CollectionResponse;
-    hideAuthor?: boolean;
 };
 
 const CollectionWidgetItem: FC<Props> = ({ collection }) => {
@@ -24,7 +23,7 @@ const CollectionWidgetItem: FC<Props> = ({ collection }) => {
     const cover = collection.collection[0]?.content.image;
 
     return (
-        <HorizontalCard className="rounded-sm px-2 py-2 transition-colors duration-100 hover:bg-accent">
+        <HorizontalCard className="px-4 py-2 transition-colors duration-100 hover:bg-accent">
             <PosterCard
                 className="w-14"
                 containerClassName="rounded-(--base-radius)"

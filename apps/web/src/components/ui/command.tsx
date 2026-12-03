@@ -1,8 +1,10 @@
 import type * as React from 'react';
+import { useRef, useState } from 'react';
 
 import { Command as CommandPrimitive } from 'cmdk';
 import { SearchIcon } from 'lucide-react';
 
+import ClearInputButton from '@/components/ui/clear-input-button';
 import {
     Dialog,
     DialogContent,
@@ -36,7 +38,8 @@ function CommandDialog({
     showCloseButton = false,
     shouldFilter,
     ...props
-}: React.ComponentProps<typeof Dialog> & {
+}: Omit<React.ComponentProps<typeof Dialog>, 'children'> & {
+    children?: React.ReactNode;
     title?: string;
     description?: string;
     className?: string;
@@ -45,10 +48,6 @@ function CommandDialog({
 }) {
     return (
         <Dialog {...props}>
-            <DialogHeader className="sr-only">
-                <DialogTitle>{title}</DialogTitle>
-                <DialogDescription>{description}</DialogDescription>
-            </DialogHeader>
             <DialogContent
                 className={cn(
                     'flex max-h-[calc(var(--visual-viewport-height,100dvh)*0.8)] flex-col overflow-hidden p-0 md:max-w-lg md:rounded-xl!',
@@ -56,6 +55,10 @@ function CommandDialog({
                 )}
                 showCloseButton={showCloseButton}
             >
+                <DialogHeader className="sr-only">
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{description}</DialogDescription>
+                </DialogHeader>
                 <Command
                     shouldFilter={shouldFilter}
                     className="h-auto max-h-full rounded-none! md:rounded-xl! [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:size-5 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground **:[[cmdk-group]]:px-2 **:[[cmdk-input]]:h-12 **:[[cmdk-item]]:px-2 **:[[cmdk-item]]:py-3"
@@ -72,15 +75,34 @@ function CommandInput({
     children,
     leftSideNode,
     containerClassName,
+    clearable,
+    value,
+    onValueChange,
     ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input> & {
     leftSideNode?: React.ReactNode;
 } & {
     children?: React.ReactNode;
     containerClassName?: string;
+    clearable?: boolean;
 }) {
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const [uncontrolledValue, setUncontrolledValue] = useState('');
+    const search = value ?? uncontrolledValue;
+
+    const handleValueChange = (next: string) => {
+        setUncontrolledValue(next);
+        onValueChange?.(next);
+    };
+
+    const handleClear = () => {
+        handleValueChange('');
+        wrapperRef.current?.querySelector('input')?.focus();
+    };
+
     return (
         <div
+            ref={wrapperRef}
             data-slot="command-input-wrapper"
             className={cn(
                 'flex items-center gap-3 border-b px-3',
@@ -97,8 +119,17 @@ function CommandInput({
                     'flex h-11 w-full bg-transparent px-0 py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
                     className,
                 )}
+                value={clearable ? search : value}
+                onValueChange={clearable ? handleValueChange : onValueChange}
                 {...props}
             />
+            {clearable && (
+                <ClearInputButton
+                    disabled={!search}
+                    className="-mr-2"
+                    onClick={handleClear}
+                />
+            )}
             {children}
         </div>
     );

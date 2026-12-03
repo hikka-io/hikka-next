@@ -1,61 +1,108 @@
 import { type FC, useState } from 'react';
 
-import { ExternalTypeEnum, type MainContentTypeEnum } from '@hikka/api';
+import { useQuery } from '@tanstack/react-query';
+
+import {
+    ContentTypeEnum,
+    type ExternalResponse,
+    ExternalTypeEnum,
+    type MainContentTypeEnum,
+} from '@hikka/api';
+import {
+    detectLinkIcon,
+    getPlatformIcon,
+    groupExternalLinks,
+} from '@hikka/core';
 
 import MaterialSymbolsInfoIRounded from '@/components/icons/material-symbols/MaterialSymbolsInfoIRounded';
+import MaterialSymbolsOpenInNewRounded from '@/components/icons/material-symbols/MaterialSymbolsOpenInNewRounded';
 import MaterialSymbolsPlayArrowRounded from '@/components/icons/material-symbols/MaterialSymbolsPlayArrowRounded';
-import TextExpand from '@/components/text-expand';
+import { USER_LINK_ICONS } from '@/components/icons/user-link-icons';
+import LinkSummary from '@/components/link-summary';
+import ShowMoreTrigger from '@/components/show-more-trigger';
 import Block from '@/components/ui/block';
-import Card from '@/components/ui/card';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
+import { buttonVariants } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useSession } from '@/features/auth/hooks/use-session';
-import { CONTENT_CONFIG } from '@/utils/constants/common';
+import { useSession } from '@/services/session';
+import { contentInfoOptions } from '@/utils/api/content-queries';
+import { cn } from '@/utils/cn';
 import { useParams } from '@/utils/navigation';
 
-import ExternalLinkCard from './external-link-card';
+const PREVIEW_ROWS = 3;
+
+type LinkRowProps = {
+    link: ExternalResponse;
+};
+
+const linkIcon = (url: string) => {
+    const platformIcon = getPlatformIcon(url);
+    if (platformIcon) return <img src={platformIcon} alt="" />;
+
+    const Icon = USER_LINK_ICONS[detectLinkIcon(url)];
+    return <Icon />;
+};
+
+const LinkRow: FC<LinkRowProps> = ({ link }) => {
+    return (
+        <a
+            href={link.url}
+            target="_blank"
+            referrerPolicy="origin"
+            className={cn(
+                buttonVariants({ variant: 'ghost' }),
+                'group -mx-2 h-auto justify-start gap-3 p-2 text-left',
+            )}
+            rel="noopener"
+        >
+            <LinkSummary
+                icon={linkIcon(link.url)}
+                label={link.text}
+                url={link.url}
+            />
+            <MaterialSymbolsOpenInNewRounded className="text-muted-foreground opacity-0 group-hover:opacity-100" />
+        </a>
+    );
+};
 
 type Props = {
     content_type: MainContentTypeEnum;
 };
 
-const Links: FC<Props> = ({ content_type }) => {
+const ContentLinks: FC<Props> = ({ content_type }) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [active, setActive] = useState<ExternalTypeEnum>(
         ExternalTypeEnum.GENERAL,
     );
     const { user } = useSession();
     const params = useParams();
-    const { data: content } = CONTENT_CONFIG[content_type].useInfo(
-        String(params.slug),
+    const { data: content } = useQuery(
+        contentInfoOptions(content_type, String(params.slug)),
     );
 
     if (!content) {
         return null;
     }
 
-    if (content.external.length === 0) {
+    const { general: generalLinksData, watch: watchLinksData } =
+        groupExternalLinks(content.external, { withWatch: !!user });
+
+    if (generalLinksData.length === 0 && watchLinksData.length === 0) {
         return null;
     }
 
-    const dedupeByUrl = (links: typeof content.external) =>
-        Array.from(new Map(links.map((l) => [l.url, l])).values());
+    const hasTabs = generalLinksData.length > 0 && watchLinksData.length > 0;
+    const showWatch =
+        watchLinksData.length > 0 &&
+        (active === ExternalTypeEnum.WATCH || generalLinksData.length === 0);
+    const linksData = showWatch ? watchLinksData : generalLinksData;
 
-    const watchLinksData = user
-        ? dedupeByUrl(
-              content.external.filter(
-                  (l) =>
-                      l.type === ExternalTypeEnum.WATCH ||
-                      l.type === ExternalTypeEnum.READ,
-              ),
-          )
-        : [];
-    const generalLinksData = dedupeByUrl(
-        content.external.filter((l) => l.type === ExternalTypeEnum.GENERAL),
-    );
+    const preview = linksData.slice(0, PREVIEW_ROWS);
+    const rest = linksData.slice(PREVIEW_ROWS);
 
-    const linksData =
-        active === ExternalTypeEnum.GENERAL ? generalLinksData : watchLinksData;
+    const watchLabel =
+        content_type === ContentTypeEnum.ANIME ? 'Перегляд' : 'Читання';
 
     const handleChangeActive = (value: string) => {
         setActive(value as ExternalTypeEnum);
@@ -63,49 +110,52 @@ const Links: FC<Props> = ({ content_type }) => {
     };
 
     return (
-        <Card id="content-links">
-            <Block>
-                <Header>
-                    <HeaderContainer>
-                        <HeaderTitle variant="h4">Посилання</HeaderTitle>
-                        <Tabs value={active} onValueChange={handleChangeActive}>
-                            <TabsList size="sm">
-                                <TabsTrigger
-                                    value={ExternalTypeEnum.GENERAL}
-                                    aria-label="Загальні посилання"
-                                >
-                                    <MaterialSymbolsInfoIRounded />
-                                </TabsTrigger>
-                                {watchLinksData.length > 0 && (
-                                    <TabsTrigger
-                                        value={ExternalTypeEnum.WATCH}
-                                        aria-label="Посилання для перегляду"
-                                    >
-                                        <MaterialSymbolsPlayArrowRounded />
-                                    </TabsTrigger>
-                                )}
-                            </TabsList>
-                        </Tabs>
-                    </HeaderContainer>
-                </Header>
-                <TextExpand
-                    expanded={isExpanded}
-                    setExpanded={setIsExpanded}
-                    className="max-h-40"
-                >
-                    <div className="flex flex-col gap-4">
-                        {linksData.map((link) => (
-                            <ExternalLinkCard
-                                key={link.url}
-                                text={link.text}
-                                url={link.url}
-                            />
-                        ))}
-                    </div>
-                </TextExpand>
-            </Block>
-        </Card>
+        <Block variant="card" id="content-links">
+            <Header>
+                <HeaderTitle>Посилання</HeaderTitle>
+                {hasTabs && (
+                    <Tabs value={active} onValueChange={handleChangeActive}>
+                        <TabsList size="sm">
+                            <TabsTrigger
+                                value={ExternalTypeEnum.GENERAL}
+                                aria-label="Загальні посилання"
+                            >
+                                <MaterialSymbolsInfoIRounded />
+                            </TabsTrigger>
+                            <TabsTrigger
+                                value={ExternalTypeEnum.WATCH}
+                                aria-label={watchLabel}
+                            >
+                                <MaterialSymbolsPlayArrowRounded />
+                                <span className="lg:max-xl:hidden">
+                                    {watchLabel}
+                                </span>
+                            </TabsTrigger>
+                        </TabsList>
+                    </Tabs>
+                )}
+            </Header>
+            <Collapsible
+                open={isExpanded}
+                onOpenChange={setIsExpanded}
+                className="flex flex-col gap-1"
+            >
+                {preview.map((link) => (
+                    <LinkRow key={link.url} link={link} />
+                ))}
+                {rest.length > 0 && (
+                    <>
+                        <CollapsibleContent className="flex flex-col gap-1">
+                            {rest.map((link) => (
+                                <LinkRow key={link.url} link={link} />
+                            ))}
+                        </CollapsibleContent>
+                        <ShowMoreTrigger count={rest.length} />
+                    </>
+                )}
+            </Collapsible>
+        </Block>
     );
 };
 
-export default Links;
+export default ContentLinks;

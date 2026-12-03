@@ -1,4 +1,6 @@
-import { createElement, type FC } from 'react';
+import { type ComponentType, createElement, type FC } from 'react';
+
+import type { FilterProperty } from '@hikka/core';
 
 import MaterialSymbolsInfoRounded from '@/components/icons/material-symbols/MaterialSymbolsInfoRounded';
 import { Button } from '@/components/ui/button';
@@ -8,23 +10,30 @@ import {
     TooltipPortal,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { cn } from '@/utils/cn';
 
 export type BadgeFilterProps = {
     property: string;
     title?: string;
-    properties: Hikka.FilterProperty<string> | string[];
+    properties: FilterProperty<string> | string[];
+    icons?: Record<string, ComponentType | null>;
+    counts?: Record<string, number>;
     selected: string[];
     disabled?: boolean;
     onParamChange: (key: string, value: string | string[]) => void;
+    className?: string;
 };
 
 export const BadgeFilter: FC<BadgeFilterProps> = ({
     title,
     properties,
+    icons,
+    counts,
     selected,
     disabled,
     onParamChange,
     property,
+    className,
 }) => {
     const isPropertiesArray = Array.isArray(properties);
 
@@ -41,7 +50,7 @@ export const BadgeFilter: FC<BadgeFilterProps> = ({
     };
 
     return (
-        <div className="flex flex-wrap gap-2">
+        <div className={cn('flex flex-wrap gap-2', className)}>
             {(isPropertiesArray ? properties : Object.keys(properties)).map(
                 (slug) => (
                     <Button
@@ -58,23 +67,22 @@ export const BadgeFilter: FC<BadgeFilterProps> = ({
                             selected.includes(slug) ? 'default' : 'outline'
                         }
                     >
-                        {!isPropertiesArray &&
-                            properties[slug].icon &&
-                            createElement(properties[slug].icon)}
+                        {icons?.[slug] && createElement(icons[slug])}
                         {isPropertiesArray ? slug : properties[slug].title_ua}
+                        {counts?.[slug] !== undefined && (
+                            <span className="tabular-nums opacity-60">
+                                {counts[slug]}
+                            </span>
+                        )}
 
                         {!isPropertiesArray && properties[slug].description && (
-                            <Tooltip delayDuration={0}>
-                                <TooltipTrigger asChild>
-                                    <div>
-                                        <MaterialSymbolsInfoRounded className="text-xs opacity-30 transition duration-100 hover:opacity-100" />
-                                    </div>
+                            <Tooltip delay={0}>
+                                <TooltipTrigger render={<div />}>
+                                    <MaterialSymbolsInfoRounded className="text-xs opacity-30 transition duration-100 hover:opacity-100" />
                                 </TooltipTrigger>
-                                <TooltipPortal>
-                                    <TooltipContent>
-                                        <p>{properties[slug].description}</p>
-                                    </TooltipContent>
-                                </TooltipPortal>
+                                <TooltipContent>
+                                    <p>{properties[slug].description}</p>
+                                </TooltipContent>
                             </Tooltip>
                         )}
                     </Button>

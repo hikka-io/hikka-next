@@ -1,18 +1,31 @@
-import { type FC, type KeyboardEvent, useMemo, useRef, useState } from 'react';
+import {
+    type FC,
+    type KeyboardEvent,
+    lazy,
+    Suspense,
+    useCallback,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 
 import { Settings2 } from 'lucide-react';
 
 import type { UiFeedWidget } from '@hikka/api';
 
+import { BlockFlushOnMobileContext } from '@/components/ui/block';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
-import { SELECTED_TINT } from '@/components/ui/selected-tint';
-import { useSession } from '@/features/auth/hooks/use-session';
+import { CHIP_IDLE, SELECTED_TINT } from '@/components/ui/selected-tint';
+import { FIRST_BLOCK_BLUR_CLASS_NAME } from '@/components/ui/surface';
+import { useSession } from '@/services/session';
 import { cn } from '@/utils/cn';
 
-import { type SupportedWidgetSlug, WIDGET_REGISTRY } from './constants';
-import { useFeedLayout } from './hooks/use-feed-layout';
-import { useOpenLayoutSettings } from './hooks/use-open-layout-settings';
+import type { SupportedWidgetSlug } from './types';
+import { useFeedLayout } from './use-feed-layout';
+import { WIDGET_REGISTRY } from './widgets/registry';
+
+const LayoutSettings = lazy(() => import('./layout-settings/layout-settings'));
 
 const WidgetRenderer: FC<{ widget: UiFeedWidget; isLast?: boolean }> = ({
     widget,
@@ -30,7 +43,8 @@ const WidgetColumn: FC<{ widgets: UiFeedWidget[]; className?: string }> = ({
 }) => (
     <div
         className={cn(
-            'flex flex-col gap-8 [&>*:first-child]:backdrop-blur',
+            'flex flex-col gap-8',
+            FIRST_BLOCK_BLUR_CLASS_NAME,
             className,
         )}
     >
@@ -43,15 +57,6 @@ const WidgetColumn: FC<{ widgets: UiFeedWidget[]; className?: string }> = ({
         ))}
     </div>
 );
-
-const CENTER_FULL_BLEED = cn(
-    '-mx-4 sm:mx-0',
-    '[&>*]:rounded-none! [&>*]:border-x-0!',
-    'sm:[&>*]:rounded-lg! sm:[&>*]:border-x!',
-);
-
-const CHIP_IDLE =
-    'bg-secondary/40 text-muted-foreground hover:bg-accent backdrop-blur';
 
 const SidebarWidgetChips: FC<{
     widgets: UiFeedWidget[];
@@ -105,7 +110,7 @@ const SidebarWidgetChips: FC<{
                         onClick={onOpenSettings}
                         aria-label="Налаштувати макет"
                         className={cn(
-                            'w-8 justify-center border border-transparent px-0',
+                            'w-8 justify-center border border-transparent px-0 backdrop-blur',
                             CHIP_IDLE,
                         )}
                     >
@@ -157,7 +162,7 @@ const SidebarWidgetChips: FC<{
                     role="tabpanel"
                     id={`widget-panel-${currentWidget.slug}`}
                     aria-labelledby={`widget-tab-${currentWidget.slug}`}
-                    className="[&>*:first-child]:backdrop-blur"
+                    className={FIRST_BLOCK_BLUR_CLASS_NAME}
                 >
                     <WidgetRenderer widget={currentWidget} isLast />
                 </div>
@@ -169,7 +174,13 @@ const SidebarWidgetChips: FC<{
 const FeedLayout: FC<{ className?: string }> = ({ className }) => {
     const { user } = useSession();
     const { left, center, right } = useFeedLayout();
-    const { openSettings, settingsModal } = useOpenLayoutSettings();
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const [settingsMounted, setSettingsMounted] = useState(false);
+
+    const openSettings = useCallback(() => {
+        setSettingsMounted(true);
+        setSettingsOpen(true);
+    }, []);
 
     const hasLeft = left.length > 0;
     const hasCenter = center.length > 0;
@@ -212,7 +223,14 @@ const FeedLayout: FC<{ className?: string }> = ({ className }) => {
 
     return (
         <div className={cn(gridClasses, className)}>
-            {settingsModal}
+            {settingsMounted && (
+                <Suspense fallback={null}>
+                    <LayoutSettings
+                        open={settingsOpen}
+                        onOpenChange={setSettingsOpen}
+                    />
+                </Suspense>
+            )}
 
             {layout >= 2 && !isLeftRightOnly && sidebarWidgets.length > 0 && (
                 <aside
@@ -312,20 +330,22 @@ const FeedLayout: FC<{ className?: string }> = ({ className }) => {
             {hasCenter && (
                 <main
                     className={cn(
-                        'flex min-w-0 flex-col gap-8 [&>*:first-child]:backdrop-blur',
-                        CENTER_FULL_BLEED,
+                        'flex min-w-0 flex-col gap-8',
+                        FIRST_BLOCK_BLUR_CLASS_NAME,
                         layout === 3 && 'order-2 lg:order-1',
                         isCenterRight && 'lg:order-1',
                     )}
                     id="feed"
                 >
-                    {center.map((w, i) => (
-                        <WidgetRenderer
-                            key={w.slug}
-                            widget={w}
-                            isLast={i === center.length - 1}
-                        />
-                    ))}
+                    <BlockFlushOnMobileContext value>
+                        {center.map((w, i) => (
+                            <WidgetRenderer
+                                key={w.slug}
+                                widget={w}
+                                isLast={i === center.length - 1}
+                            />
+                        ))}
+                    </BlockFlushOnMobileContext>
                 </main>
             )}
         </div>

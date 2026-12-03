@@ -4,43 +4,38 @@ import { useQuery } from '@tanstack/react-query';
 
 import { getArticleOptions } from '@hikka/api';
 
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import { usePageTitleAnchor } from '@/features/app-shell';
-import { useTitle } from '@/features/auth/hooks/use-title';
-import { CONTENT_TYPE_LINKS } from '@/utils/constants/navigation';
-import { Link, useParams } from '@/utils/navigation';
+import { useParams } from '@/utils/navigation';
+
+import ArticleContentChip from '../article-content-chip';
 
 type Props = {};
 
-const ArticleTitle: FC<Props> = () => {
+const ArticleViewTitle: FC<Props> = () => {
     const params = useParams();
 
     const { data: article } = useQuery(
         getArticleOptions({ path: { slug: String(params.slug) } }),
     );
 
-    const contentTitle = useTitle(article?.content);
     const titleAnchor = usePageTitleAnchor();
 
     return (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-3">
             {article?.content && (
-                <Link
-                    to={`${CONTENT_TYPE_LINKS[article.content.data_type as keyof typeof CONTENT_TYPE_LINKS]}/${article.content.slug}`}
-                    className="w-fit text-muted-foreground text-sm hover:underline"
-                >
-                    {contentTitle}
-                </Link>
+                <ArticleContentChip
+                    content={article.content}
+                    className="self-start"
+                />
             )}
             <Header>
-                <HeaderContainer>
-                    <HeaderTitle ref={titleAnchor} variant="h2">
-                        {article!.title}
-                    </HeaderTitle>
-                </HeaderContainer>
+                <HeaderTitle ref={titleAnchor} as="h1" size="page">
+                    {article!.title}
+                </HeaderTitle>
             </Header>
         </div>
     );
 };
 
-export default ArticleTitle;
+export default ArticleViewTitle;

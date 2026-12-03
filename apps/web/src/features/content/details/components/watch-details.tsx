@@ -1,6 +1,5 @@
 import { Fragment } from 'react';
 
-import { format, formatDuration, intervalToDuration } from 'date-fns';
 import {
     Building2,
     Calendar,
@@ -12,9 +11,19 @@ import {
     ShieldEllipsis,
 } from 'lucide-react';
 
-import { type AnimeInfoResponse, AnimeStatusEnum } from '@hikka/api';
+import type { AnimeInfoResponse } from '@hikka/api';
+import {
+    AGE_RATING,
+    findNextEpisode,
+    formatEpisodeCount,
+    formatEpisodeDuration,
+    formatNextEpisodeDate,
+    getMediaTypeLabel,
+    getScheduleDuration,
+    SEASON,
+} from '@hikka/core';
 
-import { Badge } from '@/components/ui/badge';
+import { ReleaseStatusBadge } from '@/components/badges';
 import Card from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -22,41 +31,12 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useTitle } from '@/features/auth/hooks/use-title';
+import { useTitle } from '@/services/session';
 import { cn } from '@/utils/cn';
-import {
-    AGE_RATING,
-    ANIME_MEDIA_TYPE,
-    RELEASE_STATUS,
-    SEASON,
-} from '@/utils/constants/common';
-import { getScheduleDuration } from '@/utils/i18n';
 import { Link } from '@/utils/navigation';
 
 import DetailItem from './detail-item';
 import SynonymsTrigger from './synonyms-trigger';
-
-const formatEpisodeDuration = (duration: number) =>
-    formatDuration(
-        intervalToDuration({
-            start: 0,
-            end: duration * 60 * 1000,
-        }),
-    );
-
-const formatEpisodeCount = (
-    status: string,
-    episodesReleased: number | null,
-    episodesTotal: number | null,
-) => {
-    if (status === AnimeStatusEnum.FINISHED) {
-        return episodesTotal?.toString() ?? '?';
-    }
-    return `${episodesReleased ?? '?'} / ${episodesTotal ?? '?'}`;
-};
-
-const formatNextEpisodeDate = (airingAt: number) =>
-    format(new Date(airingAt * 1000), 'd MMMM HH:mm');
 
 const NextEpisodeDetail = ({
     schedule,
@@ -68,10 +48,12 @@ const NextEpisodeDetail = ({
         title="Наступний епізод"
     >
         <Tooltip>
-            <TooltipTrigger asChild>
-                <span className="line-clamp-2 cursor-text select-auto font-medium text-sm leading-tight">
-                    {formatNextEpisodeDate(schedule.airing_at)}
-                </span>
+            <TooltipTrigger
+                render={
+                    <span className="line-clamp-2 cursor-text select-auto font-medium text-sm leading-tight" />
+                }
+            >
+                {formatNextEpisodeDate(schedule.airing_at)}
             </TooltipTrigger>
             <TooltipContent>
                 <p>{getScheduleDuration(schedule.airing_at)}</p>
@@ -112,17 +94,6 @@ const StudioDetail = ({
     </DetailItem>
 );
 
-const StatusBadge = ({ status }: { status: string }) => (
-    <Badge
-        variant="status"
-        className={cn(
-            `bg-${status} text-${status}-foreground border-${status}-border`,
-        )}
-    >
-        {RELEASE_STATUS[status as keyof typeof RELEASE_STATUS]?.title_ua}
-    </Badge>
-);
-
 const WatchDetails = ({
     className,
     data,
@@ -132,15 +103,7 @@ const WatchDetails = ({
 }) => {
     const title = useTitle(data);
 
-    // @hikka/api types AnimeInfoResponse.schedule as an open
-    // `{ [key: string]: unknown }` record; the items carry a numeric
-    // `airing_at`. Guard the field so a shape change degrades to "no next
-    // episode" instead of producing NaN comparisons.
-    const schedule = data.schedule as Array<{ airing_at?: unknown }>;
-    const nextEpisodeSchedule = schedule.find(
-        (s): s is { airing_at: number } =>
-            typeof s.airing_at === 'number' && s.airing_at * 1000 > Date.now(),
-    );
+    const nextEpisodeSchedule = findNextEpisode(data.schedule);
     const studio = data.companies.find((c) => c.type === 'studio');
 
     const seasonLabel = data.season
@@ -153,20 +116,14 @@ const WatchDetails = ({
                 <DetailItem
                     icon={<Play className="size-4" />}
                     title="Тип"
-                    value={
-                        data.media_type
-                            ? ANIME_MEDIA_TYPE[
-                                  data.media_type as keyof typeof ANIME_MEDIA_TYPE
-                              ].title_ua
-                            : undefined
-                    }
+                    value={getMediaTypeLabel(data.media_type)}
                 />
 
                 <DetailItem
                     title="Статус"
                     icon={<CircleDashed className="size-4" />}
                 >
-                    {data.status && <StatusBadge status={data.status} />}
+                    {data.status && <ReleaseStatusBadge status={data.status} />}
                 </DetailItem>
 
                 {seasonLabel && (

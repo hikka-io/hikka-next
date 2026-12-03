@@ -11,14 +11,19 @@ import type {
     TodoContentIssuesInfo,
     TodoPersonIssuesInfo,
 } from '@hikka/api';
+import { contentPath, getMediaTypeLabel, RELEASE_STATUS } from '@hikka/core';
 
+import CompanyTitleLink from '@/components/company-title-link';
 import { contentEntity, EntityCard } from '@/components/content-card';
-import { CompanyTitleLink } from '@/components/content-list/company-title-link';
-import { MagazineTitleLink } from '@/components/content-list/magazine-title-link';
+import {
+    HorizontalCardDescription,
+    HorizontalCardTitle,
+} from '@/components/horizontal-card';
 import MaterialSymbolsEditRounded from '@/components/icons/material-symbols/MaterialSymbolsEditRounded';
 import MaterialSymbolsFace3 from '@/components/icons/material-symbols/MaterialSymbolsFace3';
 import MaterialSymbolsMoreHoriz from '@/components/icons/material-symbols/MaterialSymbolsMoreHoriz';
 import MaterialSymbolsPerson from '@/components/icons/material-symbols/MaterialSymbolsPerson';
+import MagazineTitleLink from '@/components/magazine-title-link';
 import { badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,17 +32,12 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-    HorizontalCardDescription,
-    HorizontalCardTitle,
-} from '@/components/ui/horizontal-card';
-import { useSession, useTitle } from '@/features/auth';
+import { FLUSH_SURFACE_CLASS_NAME } from '@/components/ui/surface';
+import { useSession, useTitle } from '@/services/session';
 import { cn } from '@/utils/cn';
-import { MEDIA_TYPE, RELEASE_STATUS } from '@/utils/constants/common';
-import { CONTENT_TYPE_LINKS } from '@/utils/constants/navigation';
 import { Link } from '@/utils/navigation';
 
-import { QuickEditButton } from '../quick-edit';
+import QuickEditButton from '../quick-edit/quick-edit-button';
 
 type TodoContentItem =
     | AnimeResponse
@@ -66,42 +66,48 @@ const CardActions = ({
     slug: string;
 }) => (
     <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-            <Button
-                variant="ghost"
-                size="icon-sm"
-                className="shrink-0 text-muted-foreground"
-                aria-label="Більше"
-            >
-                <MaterialSymbolsMoreHoriz />
-            </Button>
+        <DropdownMenuTrigger
+            render={
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="shrink-0 text-muted-foreground"
+                    aria-label="Більше"
+                />
+            }
+        >
+            <MaterialSymbolsMoreHoriz />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuItem asChild>
-                <Link
-                    to="/edit/content"
-                    search={{
-                        tab: 'character',
-                        content_type: contentType,
-                        content_slug: slug,
-                    }}
-                >
-                    <MaterialSymbolsFace3 />
-                    Персонажі
-                </Link>
+            <DropdownMenuItem
+                render={
+                    <Link
+                        to="/edit/content"
+                        search={{
+                            tab: 'character',
+                            content_type: contentType,
+                            content_slug: slug,
+                        }}
+                    />
+                }
+            >
+                <MaterialSymbolsFace3 />
+                Персонажі
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-                <Link
-                    to="/edit/content"
-                    search={{
-                        tab: 'person',
-                        content_type: contentType,
-                        content_slug: slug,
-                    }}
-                >
-                    <MaterialSymbolsPerson />
-                    Люди
-                </Link>
+            <DropdownMenuItem
+                render={
+                    <Link
+                        to="/edit/content"
+                        search={{
+                            tab: 'person',
+                            content_type: contentType,
+                            content_slug: slug,
+                        }}
+                    />
+                }
+            >
+                <MaterialSymbolsPerson />
+                Люди
             </DropdownMenuItem>
         </DropdownMenuContent>
     </DropdownMenu>
@@ -186,7 +192,7 @@ export function TodoContentCard(props: Props) {
     const { user } = useSession();
     const title = useTitle(item);
     const contentType: EditContentTypeEnum = item.data_type;
-    const href = `${CONTENT_TYPE_LINKS[contentType]}/${item.slug}`;
+    const href = contentPath(contentType, item.slug);
 
     let CompanyView: ReactNode;
     let mediaType: string | undefined;
@@ -215,9 +221,7 @@ export function TodoContentCard(props: Props) {
             }
         }
 
-        mediaType = item.media_type
-            ? MEDIA_TYPE[item.media_type as keyof typeof MEDIA_TYPE]?.title_ua
-            : undefined;
+        mediaType = getMediaTypeLabel(item.media_type);
         year = item.year;
         status = item.status
             ? RELEASE_STATUS[item.status as keyof typeof RELEASE_STATUS]
@@ -226,7 +230,9 @@ export function TodoContentCard(props: Props) {
     }
 
     return (
-        <div className="surface -mx-4 flex flex-col gap-4 rounded-none border border-border border-x-0 p-4 md:mx-0 md:rounded-(--base-radius) md:border-x">
+        <div
+            className={cn('flex flex-col gap-4 p-4', FLUSH_SURFACE_CLASS_NAME)}
+        >
             <div className="flex gap-4">
                 <EntityCard
                     entity={contentEntity(item)}
@@ -238,7 +244,7 @@ export function TodoContentCard(props: Props) {
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                     <HorizontalCardTitle
                         to={href}
-                        className="min-w-0"
+                        className="min-w-0 font-semibold"
                         titleMeta={
                             isMedia && (
                                 <CardActions
@@ -279,26 +285,21 @@ export function TodoContentCard(props: Props) {
                 <Button
                     size="md"
                     className="min-w-0 flex-1"
-                    asChild={!!user}
+                    render={
+                        user ? (
+                            <Link
+                                to="/edit/new"
+                                search={{
+                                    slug: item.slug,
+                                    content_type: contentType,
+                                }}
+                            />
+                        ) : undefined
+                    }
                     disabled={!user}
                 >
-                    {user ? (
-                        <Link
-                            to="/edit/new"
-                            search={{
-                                slug: item.slug,
-                                content_type: contentType,
-                            }}
-                        >
-                            <MaterialSymbolsEditRounded />
-                            <span className="truncate">Створити правку</span>
-                        </Link>
-                    ) : (
-                        <>
-                            <MaterialSymbolsEditRounded />
-                            <span className="truncate">Створити правку</span>
-                        </>
-                    )}
+                    <MaterialSymbolsEditRounded />
+                    <span className="truncate">Створити правку</span>
                 </Button>
                 <QuickEditButton slug={item.slug} content_type={contentType} />
             </div>

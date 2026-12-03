@@ -1,6 +1,6 @@
 import { type FC, useState } from 'react';
 
-import { useFormContext } from '@/components/form/form-context';
+import { useFormContext } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import Card from '@/components/ui/card';
 import {
@@ -9,8 +9,8 @@ import {
 } from '@/components/ui/responsive-modal';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
-import { useSettingsStore } from '@/services/stores/settings-store';
 
+import { useEditTagsStore } from '../edit-tags-store';
 import TagsModal from './tags-modal';
 
 type Props = {
@@ -21,7 +21,7 @@ type Props = {
 const EditDescription: FC<Props> = ({ mode, className }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const form = useFormContext() as any;
-    const settings = useSettingsStore();
+    const settings = useEditTagsStore();
     const [open, setOpen] = useState(false);
 
     const descriptionValue = form.getFieldValue('description') as string;
@@ -34,7 +34,7 @@ const EditDescription: FC<Props> = ({ mode, className }) => {
         <Card className={className}>
             <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                    <h5>Опис правки</h5>
+                    <h3 className="font-semibold text-base">Опис правки</h3>
                     <span className="font-normal text-muted-foreground text-sm">
                         Необов'язково
                     </span>

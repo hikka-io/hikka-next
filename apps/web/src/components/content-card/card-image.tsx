@@ -1,10 +1,11 @@
 import type { FC, ReactNode } from 'react';
 
+import MaterialSymbolsImageNotSupportedOutlineRounded from '@/components/icons/material-symbols/MaterialSymbolsImageNotSupportedOutlineRounded';
 import Image from '@/components/ui/image';
 import { cn } from '@/utils/cn';
-import { IMAGE_PRESETS } from '@/utils/constants/image-presets';
+import type { ResizeMode } from '@/utils/imgproxy';
 
-import MaterialSymbolsImageNotSupportedOutlineRounded from '../icons/material-symbols/MaterialSymbolsImageNotSupportedOutlineRounded';
+import { IMAGE_PRESETS } from './image-presets';
 
 export type CardImageProps = {
     priority?: boolean;
@@ -13,6 +14,8 @@ export type CardImageProps = {
     width?: number;
     height?: number;
     sizes?: string;
+    /** `fill` crops on the server to the box, so an off-ratio source stays sharp. */
+    resize?: ResizeMode;
     onFailed?: () => void;
 };
 
@@ -44,7 +47,7 @@ const CardImage: FC<Props> = ({
         return image;
     }
 
-    const { width, height, sizes, onFailed, ...rest } = imageProps || {};
+    const { width, height, sizes, resize, onFailed, ...rest } = imageProps || {};
 
     // Blurred posters are never revealed, so a heavy blur(16px) hides any
     // detail finer than ~16px. Requesting a tiny source (instead of the
@@ -70,6 +73,8 @@ const CardImage: FC<Props> = ({
                 )}
                 alt="Poster"
                 loading="lazy"
+                // A blur would smear the placeholder colour into the poster's edges.
+                background="transparent"
                 onFailed={onFailed}
             />
         );
@@ -87,6 +92,7 @@ const CardImage: FC<Props> = ({
                     : DEFAULT_PRESET.height)
             }
             sizes={sizes ?? DEFAULT_PRESET.sizes}
+            resize={resize}
             src={image}
             className={cn('max-h-full! max-w-full!', className)}
             alt="Poster"

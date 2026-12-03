@@ -8,7 +8,6 @@ import {
     type ComboboxItemProps,
     ComboboxPopover,
     ComboboxProvider,
-    ComboboxRow,
     Portal,
     useComboboxContext,
     useComboboxStore,
@@ -267,7 +266,7 @@ const InlineComboboxContent = ({
         <Portal portalElement={portalContainer ?? undefined}>
             <ComboboxPopover
                 className={cn(
-                    'no-scrollbar z-100 max-h-72 w-72 max-w-[calc(100vw-2rem)] scroll-py-1 overflow-y-auto overflow-x-hidden rounded-(--base-radius) border bg-popover p-1 text-popover-foreground shadow-md outline-hidden',
+                    'no-scrollbar z-100 max-h-72 w-72 max-w-[calc(100vw-2rem)] scroll-py-1 overflow-y-auto overflow-x-hidden rounded-lg bg-popover p-1 text-popover-foreground shadow-md outline-hidden ring-1 ring-border',
                     className,
                 )}
                 {...props}
@@ -279,7 +278,7 @@ const InlineComboboxContent = ({
 };
 
 const comboboxItemVariants = cva(
-    'relative flex select-none items-center gap-2 rounded-(--base-radius) p-2 text-foreground text-sm outline-hidden [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+    'relative flex select-none items-center gap-2 rounded-md p-2 text-foreground text-sm outline-hidden [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
     {
         defaultVariants: {
             interactive: true,
@@ -375,8 +374,6 @@ const InlineComboboxEmpty = ({
     );
 };
 
-const InlineComboboxRow = ComboboxRow;
-
 function InlineComboboxGroup({
     className,
     ...props
@@ -386,6 +383,8 @@ function InlineComboboxGroup({
             {...props}
             className={cn(
                 'hidden overflow-hidden [&:has([role=option])]:block',
+                // The dropdown separator between visible groups (filtering can hide any of them).
+                '[[role=group]:has([role=option])~&]:-mx-1 [[role=group]:has([role=option])~&]:mt-1 [[role=group]:has([role=option])~&]:border-t [[role=group]:has([role=option])~&]:px-1 [[role=group]:has([role=option])~&]:pt-1',
                 className,
             )}
         />
@@ -400,7 +399,7 @@ function InlineComboboxGroupLabel({
         <ComboboxGroupLabel
             {...props}
             className={cn(
-                'px-2 py-1.5 font-medium text-muted-foreground text-xs',
+                'p-2 font-medium text-muted-foreground text-xs',
                 className,
             )}
         />
@@ -428,6 +427,5 @@ export {
     InlineComboboxGroupLabel,
     InlineComboboxInput,
     InlineComboboxItem,
-    InlineComboboxRow,
     InlineComboboxSeparator,
 };

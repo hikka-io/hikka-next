@@ -1,11 +1,10 @@
 import type { FC } from 'react';
 
 import type { AnimeVideoResponse } from '@hikka/api';
+import { parseYouTubeThumbnail, VIDEO } from '@hikka/core';
 
 import PosterCard from '@/components/content-card/poster-card';
 import Stack from '@/components/ui/stack';
-import { VIDEO } from '@/utils/constants/common';
-import parseYouTubeThumbnail from '@/utils/youtube';
 
 type Props = {
     extended?: boolean;
@@ -35,6 +34,7 @@ const Video: FC<Props> = ({ extended, videos }) => {
                     title={video.title}
                     image={parseYouTubeThumbnail(video.url)}
                     containerRatio={1.7}
+                    containerClassName="ring-1 ring-border"
                     description={
                         VIDEO[video.video_type].title_ua ||
                         VIDEO[video.video_type].title_en

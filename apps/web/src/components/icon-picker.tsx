@@ -234,13 +234,15 @@ const IconPicker: FC<Props> = ({
         setOpen(isOpen);
     };
 
-    const handleOpenAutoFocus = (event: Event) => {
+    /** Focus goes to the search, the selected icon is scrolled into view. */
+    const handleInitialFocus = () => {
         const index = names.indexOf(value);
         const selected = getButtons(listRef)[index];
 
-        event.preventDefault();
         inputRef.current?.focus({ preventScroll: true });
         selected?.scrollIntoView({ block: 'nearest' });
+
+        return false;
     };
 
     const pick = (name: string) => {
@@ -328,21 +330,26 @@ const IconPicker: FC<Props> = ({
 
     return (
         <Popover open={open} onOpenChange={handleOpenChange}>
-            <PopoverTrigger asChild>
-                <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    aria-label={label}
-                    className={cn('shrink-0 text-muted-foreground', className)}
-                >
-                    <Icon className="size-4" />
-                </Button>
+            <PopoverTrigger
+                render={
+                    <Button
+                        size="icon-xs"
+                        variant="ghost"
+                        aria-label={label}
+                        className={cn(
+                            'shrink-0 text-muted-foreground',
+                            className,
+                        )}
+                    />
+                }
+            >
+                <Icon className="size-4" />
             </PopoverTrigger>
             <PopoverContent
                 align="start"
                 aria-label={label}
                 className="flex w-auto flex-col gap-2 p-2"
-                onOpenAutoFocus={handleOpenAutoFocus}
+                initialFocus={handleInitialFocus}
             >
                 <div className="relative">
                     <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -391,9 +398,7 @@ const IconPicker: FC<Props> = ({
                         value={value}
                         label={label}
                         className="max-h-69 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
-                        onKeyDown={(event) =>
-                            handleGridKeyDown(event, listRef)
-                        }
+                        onKeyDown={(event) => handleGridKeyDown(event, listRef)}
                         onPick={pick}
                     />
                 )}

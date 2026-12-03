@@ -1,7 +1,16 @@
+import { resolveSameOriginUrl } from '@hikka/core';
+
+import { isServer } from '@/utils/is-server';
+
+export const SITE_ORIGIN = 'https://hikka.io';
+
+export const getPublicSiteUrl = (): string =>
+    import.meta.env.VITE_SITE_URL || SITE_ORIGIN;
+
 /** Resolves the absolute site URL with environment fallback. */
 export const getSiteUrl = (): string => {
     if (import.meta.env.VITE_SITE_URL) return import.meta.env.VITE_SITE_URL;
-    if (typeof window !== 'undefined') return window.location.origin;
+    if (!isServer()) return window.location.origin;
     return 'http://localhost:3000';
 };
 
@@ -10,17 +19,9 @@ export const getSiteUrl = (): string => {
  * paths pass through; anything invalid or external falls back to '/'.
  */
 export const validateRedirectUrl = (url: string): string => {
-    try {
-        const parsed = new URL(url, window.location.origin);
+    const parsed = resolveSameOriginUrl(url, window.location.origin);
 
-        if (parsed.origin === window.location.origin) {
-            return parsed.pathname + parsed.search;
-        }
-    } catch (e) {
-        console.error(e);
-    }
-
-    return '/';
+    return parsed ? parsed.pathname + parsed.search : '/';
 };
 
 /** Short name of the external link: its address without details. */

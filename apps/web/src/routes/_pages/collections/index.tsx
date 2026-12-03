@@ -1,87 +1,106 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { zodValidator } from '@tanstack/zod-adapter';
 
-import {
-    getCollectionsInfiniteOptions,
-    paginatedInfiniteOptions,
-} from '@hikka/api';
+import { collectionsSearchSchema } from '@hikka/core';
 
 import MaterialSymbolsAddRounded from '@/components/icons/material-symbols/MaterialSymbolsAddRounded';
-import PagePagination from '@/components/page-pagination';
 import Block from '@/components/ui/block';
 import { Button } from '@/components/ui/button';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
-import Link from '@/components/ui/link';
+import { Header, HeaderActions, HeaderTitle } from '@/components/ui/header';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { usePageHeader, usePageTitleAnchor } from '@/features/app-shell';
-import { CollectionList, CollectionSort } from '@/features/collections';
-import { retryOnCancel } from '@/utils/api/retry-on-cancel';
+import {
+    CollectionFiltersButton,
+    CollectionList,
+    CollectionListFilters,
+    CollectionTypeChips,
+    CollectionViewToggle,
+} from '@/features/collections';
+import { collectionListOptions } from '@/features/collections/queries';
+import { FiltersSidebarLayout } from '@/features/filters';
 import { generateHeadMeta } from '@/utils/metadata';
-import { collectionsSearchSchema } from '@/utils/search-schemas';
+import { Link } from '@/utils/navigation';
+import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/collections/')({
     validateSearch: zodValidator(collectionsSearchSchema),
-    loaderDeps: ({ search }) => search,
-    loader: async ({ context: { queryClient, apiClient }, deps }) => {
-        const { page, sort = 'system_ranking' } = deps;
-
-        if (!page) {
+    beforeLoad: ({ search }) => {
+        if (!search.page) {
             throw redirect({
                 to: '/collections',
-                search: { ...deps, page: 1 },
+                search: { ...search, page: 1 },
             });
         }
+    },
+    loaderDeps: ({ search }) => search,
+    loader: async ({ context: { queryClient, apiClient }, deps, preload }) => {
+        if (preload) return;
 
-        const collections = await retryOnCancel(() =>
-            queryClient.ensureInfiniteQueryData(
-                paginatedInfiniteOptions(
-                    getCollectionsInfiniteOptions({
-                        body: { sort: [`${sort}:desc`] },
-                        client: apiClient,
-                    }),
-                    Number(page),
-                ),
-            ),
+        await queryClient.prefetchInfiniteQuery(
+            collectionListOptions(deps, apiClient),
         );
-
-        return { collections, page: Number(page), sort };
     },
     head: () =>
         generateHeadMeta({
             title: 'Колекції',
             description: 'Колекції аніме, манґи та ранобе від спільноти Hikka',
-            url: 'https://hikka.io/collections',
+            url: `${SITE_ORIGIN}/collections`,
         }),
     component: CollectionsPage,
 });
 
 function CollectionsPage() {
-    const { collections, page, sort } = Route.useLoaderData();
+    const search = Route.useSearch();
 
     const titleAnchor = usePageTitleAnchor();
 
-    usePageHeader({ title: 'Колекції', parent: '/', anchored: true });
+    usePageHeader({
+        title: 'Колекції',
+        parent: '/',
+        anchored: true,
+        actionsAnchored: true,
+        actionsComponent: () => <CollectionFiltersButton inHeader />,
+    });
 
     return (
-        <Block>
-            <div className="flex items-center justify-between gap-4">
+        <FiltersSidebarLayout
+            collapsible={false}
+            className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1fr_20rem] lg:items-start"
+            contentClassName="flex min-w-0 flex-col"
+            sidebar={<CollectionListFilters />}
+        >
+            <Block>
                 <Header>
-                    <HeaderContainer>
-                        <HeaderTitle ref={titleAnchor} variant="h2">
-                            Колекції
-                        </HeaderTitle>
-                        <Button asChild size="icon-sm" variant="outline">
-                            <Link to="/collections/new">
-                                <MaterialSymbolsAddRounded />
-                            </Link>
-                        </Button>
-                    </HeaderContainer>
+                    <HeaderTitle ref={titleAnchor} as="h1" size="page">
+                        Колекції
+                    </HeaderTitle>
+                    <Tooltip>
+                        <TooltipTrigger
+                            render={
+                                <Button
+                                    size="icon-sm"
+                                    variant="outline"
+                                    aria-label="Нова колекція"
+                                    render={<Link to="/collections/new" />}
+                                />
+                            }
+                        >
+                            <MaterialSymbolsAddRounded />
+                        </TooltipTrigger>
+                        <TooltipContent>Нова колекція</TooltipContent>
+                    </Tooltip>
+                    <HeaderActions>
+                        <CollectionViewToggle />
+                        <CollectionFiltersButton className="lg:hidden" />
+                    </HeaderActions>
                 </Header>
-                <CollectionSort />
-            </div>
-            <CollectionList page={page} sort={sort} />
-            {collections && (
-                <PagePagination pagination={collections.pages[0].pagination} />
-            )}
-        </Block>
+                <CollectionTypeChips />
+                <CollectionList search={search} />
+            </Block>
+        </FiltersSidebarLayout>
     );
 }

@@ -1,19 +1,16 @@
 import type { FC } from 'react';
 
 import type { MainContentTypeEnum } from '@hikka/api';
+import { CONTENT_TYPE_LINKS } from '@hikka/core';
 
 import CharacterCard from '@/components/content-card/character-card';
 import Block from '@/components/ui/block';
-import {
-    Header,
-    HeaderContainer,
-    HeaderNavButton,
-    HeaderTitle,
-} from '@/components/ui/header';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import Stack from '@/components/ui/stack';
-import { CONTENT_CONFIG } from '@/utils/constants/common';
-import { CONTENT_TYPE_LINKS } from '@/utils/constants/navigation';
+import { useInfiniteList } from '@/utils/api/use-infinite-list';
 import { useParams } from '@/utils/navigation';
+
+import { contentCharactersOptions } from '../../queries';
 
 type Props = {
     extended?: boolean;
@@ -22,8 +19,8 @@ type Props = {
 
 const MainCharacters: FC<Props> = ({ extended, content_type }) => {
     const params = useParams();
-    const { list } = CONTENT_CONFIG[content_type].useCharacters(
-        String(params.slug),
+    const { list } = useInfiniteList(
+        contentCharactersOptions(content_type, String(params.slug)),
     );
 
     if (!list || list.length === 0) {
@@ -34,17 +31,16 @@ const MainCharacters: FC<Props> = ({ extended, content_type }) => {
 
     return (
         <Block>
-            <Header
-                href={
-                    !extended
-                        ? `${CONTENT_TYPE_LINKS[content_type]}/${params.slug}/characters`
-                        : undefined
-                }
-            >
-                <HeaderContainer>
-                    <HeaderTitle>Головні Персонажі</HeaderTitle>
-                </HeaderContainer>
-                <HeaderNavButton />
+            <Header>
+                <HeaderTitle
+                    to={
+                        !extended
+                            ? `${CONTENT_TYPE_LINKS[content_type]}/${params.slug}/characters`
+                            : undefined
+                    }
+                >
+                    Головні персонажі
+                </HeaderTitle>
             </Header>
             <Stack
                 size={5}

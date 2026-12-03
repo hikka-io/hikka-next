@@ -1,11 +1,7 @@
-import { type FC, type KeyboardEvent, useId, useState } from 'react';
+import { type FC, type KeyboardEvent, useId, useRef, useState } from 'react';
 
 import { Input, type InputProps } from '@/components/ui/input';
-import {
-    Popover,
-    PopoverAnchor,
-    PopoverContent,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent } from '@/components/ui/popover';
 import { cn } from '@/utils/cn';
 
 type Props = Omit<InputProps, 'value' | 'onChange' | 'onSelect'> & {
@@ -33,6 +29,7 @@ const SuggestInput: FC<Props> = ({
     ...props
 }) => {
     const listId = useId();
+    const inputRef = useRef<HTMLInputElement>(null);
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(-1);
 
@@ -86,39 +83,44 @@ const SuggestInput: FC<Props> = ({
     };
 
     return (
-        <Popover open={isOpen} onOpenChange={setOpen}>
-            <PopoverAnchor asChild>
-                <Input
-                    {...props}
-                    type="text"
-                    role="combobox"
-                    autoComplete="off"
-                    aria-expanded={isOpen}
-                    aria-controls={isOpen ? listId : undefined}
-                    aria-activedescendant={
-                        isOpen && active >= 0
-                            ? `${listId}-${active}`
-                            : undefined
-                    }
-                    value={value}
-                    onChange={(event) => {
-                        onChange(event.target.value);
-                        show();
-                    }}
-                    onFocus={show}
-                    onClick={show}
-                    onBlur={() => setOpen(false)}
-                    onKeyDown={handleKeyDown}
-                />
-            </PopoverAnchor>
+        <Popover
+            open={isOpen}
+            onOpenChange={(nextOpen, { reason }) => {
+                // The input is outside of the list, it closes the list on blur
+                if (reason === 'outside-press') return;
+
+                setOpen(nextOpen);
+            }}
+        >
+            <Input
+                {...props}
+                ref={inputRef}
+                type="text"
+                role="combobox"
+                autoComplete="off"
+                aria-expanded={isOpen}
+                aria-controls={isOpen ? listId : undefined}
+                aria-activedescendant={
+                    isOpen && active >= 0 ? `${listId}-${active}` : undefined
+                }
+                value={value}
+                onChange={(event) => {
+                    onChange(event.target.value);
+                    show();
+                }}
+                onFocus={show}
+                onClick={show}
+                onBlur={() => setOpen(false)}
+                onKeyDown={handleKeyDown}
+            />
             <PopoverContent
                 id={listId}
                 role="listbox"
                 align="start"
+                anchor={inputRef}
                 className="max-h-60 w-56 gap-0 overflow-y-auto p-1"
-                onOpenAutoFocus={(event) => event.preventDefault()}
-                onCloseAutoFocus={(event) => event.preventDefault()}
-                onInteractOutside={(event) => event.preventDefault()}
+                initialFocus={false}
+                finalFocus={false}
             >
                 {options.map((option, index) => (
                     <button

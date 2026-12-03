@@ -1,13 +1,13 @@
 import type { FC } from 'react';
 
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+import { useSortable } from '@dnd-kit/react/sortable';
 
 import PosterCard from '@/components/content-card/poster-card';
 import VideoBadge from '@/components/content-card/video-badge';
 import MaterialSymbolsDragIndicator from '@/components/icons/material-symbols/MaterialSymbolsDragIndicator';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/utils/cn';
 import { getMediaImage, getYouTubeUrl } from '@/utils/youtube';
 
 import type { CharacterMediaArgs } from '../../types';
@@ -16,13 +16,17 @@ import ItemActions from './item-actions';
 
 type Props = {
     item: CharacterMediaArgs;
+    index: number;
     onChange: (changes: Partial<CharacterMediaArgs>) => void;
     onRemove: () => void;
 };
 
-const GalleryItem: FC<Props> = ({ item, onChange, onRemove }) => {
-    const { attributes, listeners, setNodeRef, transform, transition } =
-        useSortable({ id: item.url });
+const GalleryItem: FC<Props> = ({ item, index, onChange, onRemove }) => {
+    const { ref, handleRef, isDragging } = useSortable({
+        id: item.url,
+        index,
+        group: 'character-media',
+    });
 
     const spoiler = Boolean(item.spoiler);
     const isVideo = getYouTubeUrl(item.url) !== null;
@@ -31,10 +35,12 @@ const GalleryItem: FC<Props> = ({ item, onChange, onRemove }) => {
 
     return (
         <div
-            ref={setNodeRef}
+            ref={ref}
             data-editor-block={`${isVideo ? 'video' : 'image'}-${item.url}`}
-            style={{ transform: CSS.Translate.toString(transform), transition }}
-            className="flex min-w-0 flex-col gap-1"
+            className={cn(
+                'flex min-w-0 flex-col gap-1',
+                isDragging && 'opacity-50',
+            )}
         >
             <PosterCard
                 key={String(spoiler)}
@@ -60,8 +66,7 @@ const GalleryItem: FC<Props> = ({ item, onChange, onRemove }) => {
                     variant="ghost"
                     aria-label={`Перемістити: ${label}`}
                     className="touch-none text-muted-foreground"
-                    {...attributes}
-                    {...listeners}
+                    ref={handleRef}
                 >
                     <MaterialSymbolsDragIndicator className="size-4" />
                 </Button>

@@ -20,7 +20,7 @@ import {
 import { cn } from '@/utils/cn';
 import { getUrlHost } from '@/utils/url';
 
-import type { DetailEntry } from '../../edit-forms/utils/edit-param-utils';
+import type { DetailEntry } from '../../edit-forms/params/edit-param-utils';
 import {
     type LabelContentType,
     useContentLabel,
@@ -183,23 +183,25 @@ const DetailValueRow: FC<Props> = ({
                 ) : (
                     // Not modal, otherwise it conflicts with the opened windows
                     <DropdownMenu modal={false}>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                size="icon-sm"
-                                variant="ghost"
-                                title="Додати посилання"
-                                className="text-muted-foreground"
-                                aria-label={`Додати посилання: ${label}`}
-                            >
-                                <Link2 className="size-4" />
-                            </Button>
+                        <DropdownMenuTrigger
+                            render={
+                                <Button
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    title="Додати посилання"
+                                    className="text-muted-foreground"
+                                    aria-label={`Додати посилання: ${label}`}
+                                />
+                            }
+                        >
+                            <Link2 className="size-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-52">
-                            <DropdownMenuItem onSelect={onPickTitle}>
+                            <DropdownMenuItem onClick={onPickTitle}>
                                 <Clapperboard className="size-4" />
                                 Знайти на Hikka
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={openLink}>
+                            <DropdownMenuItem onClick={openLink}>
                                 <ExternalLink className="size-4" />
                                 Додати зовнішнє посилання
                             </DropdownMenuItem>

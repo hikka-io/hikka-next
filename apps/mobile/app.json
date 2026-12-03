@@ -1,0 +1,51 @@
+{
+    "expo": {
+        "name": "Hikka",
+        "slug": "hikka",
+        "version": "1.0.0",
+        "orientation": "portrait",
+        "icon": "./assets/images/icon.png",
+        "scheme": "hikka",
+        "userInterfaceStyle": "automatic",
+        "ios": {
+            "bundleIdentifier": "io.hikka.app"
+        },
+        "android": {
+            "adaptiveIcon": {
+                "backgroundColor": "#e76abb",
+                "foregroundImage": "./assets/images/android-icon-foreground.png",
+                "backgroundImage": "./assets/images/android-icon-background.png",
+                "monochromeImage": "./assets/images/android-icon-monochrome.png"
+            },
+            "predictiveBackGestureEnabled": false,
+            "package": "io.hikka.app"
+        },
+        "plugins": [
+            "expo-router",
+            [
+                "expo-splash-screen",
+                {
+                    "backgroundColor": "#ffffff",
+                    "image": "./assets/images/splash-icon.png",
+                    "imageWidth": 200,
+                    "dark": {
+                        "image": "./assets/images/splash-icon.png",
+                        "backgroundColor": "#000000"
+                    }
+                }
+            ],
+            "expo-secure-store",
+            "expo-web-browser",
+            [
+                "expo-image-picker",
+                {
+                    "photosPermission": "Hikka використовує ваші фото, щоб змінити аватар і обкладинку профілю."
+                }
+            ]
+        ],
+        "experiments": {
+            "typedRoutes": true,
+            "reactCompiler": true
+        }
+    }
+}

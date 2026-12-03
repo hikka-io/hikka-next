@@ -6,17 +6,17 @@ import {
     type CharacterInfoAppearanceResponse,
     characterInfoOptions,
 } from '@hikka/api';
+import { CONTENT_TYPES } from '@hikka/core';
 
-import Block from '@/components/ui/block';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
     HorizontalCardImage,
     HorizontalCardTitle,
-} from '@/components/ui/horizontal-card';
-import { CONTENT_TYPES } from '@/utils/constants/common';
+} from '@/components/horizontal-card';
+import Block from '@/components/ui/block';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import { useParams } from '@/utils/navigation';
 
 const FirstTitle: FC<{ title: CharacterInfoAppearanceResponse }> = ({
@@ -69,9 +69,7 @@ const FirstAppearance: FC<{ className?: string }> = ({ className }) => {
     return (
         <Block className={className}>
             <Header>
-                <HeaderContainer>
-                    <HeaderTitle>Перша поява</HeaderTitle>
-                </HeaderContainer>
+                <HeaderTitle>Перша поява</HeaderTitle>
             </Header>
             {titles.map((title) => (
                 <FirstTitle key={title.data_type} title={title} />

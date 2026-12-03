@@ -4,7 +4,7 @@ import { characterInfoOptions } from '@hikka/api';
 
 import CharacterCard from '@/components/content-card/character-card';
 import Block from '@/components/ui/block';
-import { Header, HeaderContainer, HeaderTitle } from '@/components/ui/header';
+import { Header, HeaderTitle } from '@/components/ui/header';
 import Stack from '@/components/ui/stack';
 import { cn } from '@/utils/cn';
 import { useParams } from '@/utils/navigation';
@@ -24,9 +24,7 @@ const Relations = () => {
     return (
         <Block id="character-relations">
             <Header>
-                <HeaderContainer>
-                    <HeaderTitle>Звʼязки</HeaderTitle>
-                </HeaderContainer>
+                <HeaderTitle>Звʼязки</HeaderTitle>
             </Header>
             {/* Scrolls on mobile like the anime cards, wraps from md */}
             <Stack

@@ -1,7 +1,5 @@
-import type { ComponentProps } from 'react';
-
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Slot as SlotPrimitive } from 'radix-ui';
 
 import { cn } from '@/utils/cn';
 
@@ -24,23 +22,15 @@ const chipVariants = cva(
     },
 );
 
-type ChipProps = ComponentProps<'button'> &
-    VariantProps<typeof chipVariants> & {
-        asChild?: boolean;
-    };
+type ChipProps = ButtonPrimitive.Props & VariantProps<typeof chipVariants>;
 
-function Chip({
-    className,
-    interactive,
-    asChild = false,
-    type = 'button',
-    ...props
-}: ChipProps) {
-    const Comp = asChild ? SlotPrimitive.Slot : 'button';
-
+function Chip({ className, interactive, type, render, ...props }: ChipProps) {
     return (
-        <Comp
-            type={asChild ? undefined : type}
+        <ButtonPrimitive
+            data-slot="chip"
+            type={render ? undefined : (type ?? 'button')}
+            nativeButton={!render}
+            render={render}
             className={cn(chipVariants({ interactive }), className)}
             {...props}
         />

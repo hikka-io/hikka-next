@@ -3,37 +3,36 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
-    userWatchListInfiniteOptions,
+    ContentStatusEnum,
+    ContentTypeEnum,
     type WatchArgs,
     WatchStatusEnum,
     watchAddMutation,
 } from '@hikka/api';
+import {
+    carryOverWatchArgs,
+    EPISODE_FORMS,
+    getDeclensionWord,
+    getMediaTypeLabel,
+    getTitle,
+} from '@hikka/core';
 
-import { WatchEditModal } from '@/components/action-buttons';
-import Watching from '@/components/icons/watch-status/watching';
+import StatusWatching from '@/components/icons/list-status/StatusWatching';
+import { ListEntryEditDialog } from '@/components/tracking';
 import { Button } from '@/components/ui/button';
 import EmptyState from '@/components/ui/empty-state';
-import { useSession } from '@/features/auth/hooks/use-session';
-import { useSessionUI } from '@/features/auth/hooks/use-session-ui';
-import useDebounce from '@/services/hooks/use-debounce';
+import { DEBOUNCE_MS, useDebounce } from '@/services/hooks/use-debounce';
+import { useSession, useSessionUI } from '@/services/session';
 import {
     invalidateWatchState,
     writeWatchToCaches,
 } from '@/utils/api/invalidate-content-state';
-import { carryOverWatchArgs } from '@/utils/api/tracking-args';
 import { useInfiniteList } from '@/utils/api/use-infinite-list';
-import { ANIME_MEDIA_TYPE } from '@/utils/constants/common';
-import { getDeclensionWord } from '@/utils/i18n/declension';
 import { Link, useRouter } from '@/utils/navigation';
-import { getTitle } from '@/utils/title/get-title';
 
+import { homeWatchingOptions } from '../../../queries';
+import ProgressTrackerSkeleton from './progress-tracker-skeleton';
 import ProgressTrackerView from './progress-tracker-view';
-
-const EPISODES_DECLENSION: [string, string, string] = [
-    'епізод',
-    'епізоди',
-    'епізодів',
-];
 
 type PendingWatch = {
     slug: string;
@@ -41,7 +40,15 @@ type PendingWatch = {
     args: WatchArgs;
 };
 
-const WatchingTracker = () => {
+type WatchingTrackerProps = {
+    hideOngoings?: boolean;
+    onClearHideOngoings?: () => void;
+};
+
+const WatchingTracker = ({
+    hideOngoings = false,
+    onClearHideOngoings,
+}: WatchingTrackerProps) => {
     const router = useRouter();
     const { user: loggedUser } = useSession();
     const { preferences } = useSessionUI();
@@ -51,21 +58,41 @@ const WatchingTracker = () => {
     const [selectedSlug, setSelectedSlug] = useState<string>();
     const [pending, setPending] = useState<PendingWatch | null>(null);
 
-    const { list, ref, isFetchingNextPage, hasNextPage } = useInfiniteList(
-        userWatchListInfiniteOptions({
-            path: { username: String(loggedUser?.username) },
-            body: {
-                watch_status: WatchStatusEnum.WATCHING,
-                sort: ['watch_updated:desc'],
-            },
-        }),
-        { enabled: Boolean(loggedUser?.username) },
-    );
+    const {
+        list,
+        ref,
+        isFetchingNextPage,
+        hasNextPage,
+        fetchNextPage,
+        isFetchNextPageError,
+        isPending,
+    } = useInfiniteList(homeWatchingOptions(String(loggedUser?.username)), {
+        enabled: Boolean(loggedUser?.username),
+    });
+
+    const filteredList = hideOngoings
+        ? list?.filter(
+              (item) => item.anime.status !== ContentStatusEnum.ONGOING,
+          )
+        : list;
 
     const selectedWatch =
-        list?.find((item) => item.anime.slug === selectedSlug) || list?.[0];
+        filteredList?.find((item) => item.anime.slug === selectedSlug) ||
+        filteredList?.[0];
 
-    const [debouncedPending] = useDebounce({ value: pending, delay: 500 });
+    const isSkippingHidden =
+        filteredList?.length === 0 &&
+        !isFetchNextPageError &&
+        (hasNextPage || isFetchingNextPage);
+
+    useEffect(() => {
+        if (isSkippingHidden && !isFetchingNextPage) fetchNextPage();
+    }, [isSkippingHidden, isFetchingNextPage, fetchNextPage]);
+
+    const [debouncedPending] = useDebounce({
+        value: pending,
+        delay: DEBOUNCE_MS.commit,
+    });
 
     const invalidateWatchLists = useCallback(
         (refetch: boolean) => invalidateWatchState(queryClient, { refetch }),
@@ -157,20 +184,47 @@ const WatchingTracker = () => {
         );
     }, [debouncedPending, mutateCreateWatch, invalidateWatchLists]);
 
-    if (!list || list.length === 0) {
+    if (isPending || isSkippingHidden) {
+        return <ProgressTrackerSkeleton />;
+    }
+
+    if (!filteredList || filteredList.length === 0) {
+        if (list && list.length > 0) {
+            return (
+                <EmptyState
+                    icon={<StatusWatching />}
+                    title="Усі тайтли - онґоїнґи"
+                    description="У списку Дивлюсь лише онґоїнґи, які зараз приховано"
+                    action={
+                        <Button
+                            variant="secondary"
+                            size="md"
+                            onClick={onClearHideOngoings}
+                        >
+                            Показати онґоїнґи
+                        </Button>
+                    }
+                />
+            );
+        }
+
         return (
             <EmptyState
-                icon={<Watching />}
+                icon={<StatusWatching />}
                 title={
                     <span>
-                        Список <span className="font-extrabold">Дивлюсь</span>{' '}
+                        Список <span className="font-bold">Дивлюсь</span>{' '}
                         порожній
                     </span>
                 }
                 description="Додайте аніме у список Дивлюсь"
                 action={
-                    <Button variant="secondary" size="md" asChild>
-                        <Link to="/anime">Знайти аніме</Link>
+                    <Button
+                        variant="secondary"
+                        size="md"
+                        render={<Link to="/anime" />}
+                    >
+                        Знайти аніме
                     </Button>
                 }
             />
@@ -186,7 +240,7 @@ const WatchingTracker = () => {
 
     return (
         <ProgressTrackerView
-            items={list.map((item) => ({
+            items={filteredList.map((item) => ({
                 slug: item.anime.slug,
                 image: item.anime.image,
                 title: getTitle(
@@ -210,22 +264,16 @@ const WatchingTracker = () => {
                               preferences.name_language,
                           ),
                           year: selectedWatch.anime.year,
-                          mediaTypeLabel: selectedWatch.anime.media_type
-                              ? ANIME_MEDIA_TYPE[
-                                    selectedWatch.anime
-                                        .media_type as keyof typeof ANIME_MEDIA_TYPE
-                                ]?.title_ua
-                              : undefined,
+                          mediaTypeLabel: getMediaTypeLabel(
+                              selectedWatch.anime.media_type,
+                          ),
                           total: totalEpisodes ?? undefined,
                           totalDeclension: totalEpisodes
-                              ? getDeclensionWord(
-                                    totalEpisodes,
-                                    EPISODES_DECLENSION,
-                                )
+                              ? getDeclensionWord(totalEpisodes, EPISODE_FORMS)
                               : undefined,
                           current: currentEpisodes,
-                          progressUnit: 'епізодів',
-                          addUnitLabel: 'епізод',
+                          progressUnit: EPISODE_FORMS[2],
+                          addUnitLabel: EPISODE_FORMS[0],
                           onAdd: handleAddEpisode,
                           onRemove: handleRemoveEpisode,
                           onOpenEdit: openWatchEditModal,
@@ -233,24 +281,16 @@ const WatchingTracker = () => {
                     : undefined
             }
             editModal={
-                selectedWatch
-                    ? {
-                          open,
-                          onOpenChange: setOpen,
-                          title: getTitle(
-                              selectedWatch.anime,
-                              preferences.title_language,
-                              preferences.name_language,
-                          ),
-                          children: (
-                              <WatchEditModal
-                                  watch={selectedWatch}
-                                  slug={selectedWatch.anime.slug}
-                                  onClose={() => setOpen(false)}
-                              />
-                          ),
-                      }
-                    : undefined
+                selectedWatch ? (
+                    <ListEntryEditDialog
+                        open={open}
+                        onOpenChange={setOpen}
+                        content={selectedWatch.anime}
+                        slug={selectedWatch.anime.slug}
+                        contentType={ContentTypeEnum.ANIME}
+                        watch={selectedWatch}
+                    />
+                ) : undefined
             }
         />
     );

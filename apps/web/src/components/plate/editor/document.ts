@@ -3,6 +3,7 @@ import { createSlateEditor, type Value } from 'platejs';
 import { createPlateEditor } from 'platejs/react';
 
 import { ArticleKit } from './article-kit';
+import { MarkdownKit } from './plugins/markdown-kit';
 import { withoutTriggerPlugins } from './plugins/trigger-plugins';
 import { StaticKit } from './static-kit';
 
@@ -24,7 +25,8 @@ export function normalizeDocument(value: Value): Value {
 export function markdownToDocument(markdown: string): Value {
     const editor = createSlateEditor({
         nodeId: false,
-        plugins: [...StaticKit],
+        // The static kit renders the document, the markdown kit parses it
+        plugins: [...StaticKit, ...MarkdownKit],
     });
 
     return editor

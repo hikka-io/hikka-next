@@ -30,8 +30,8 @@ import {
     ResponsiveModal,
     ResponsiveModalContent,
 } from '@/components/ui/responsive-modal';
-import { useTitle } from '@/features/auth/hooks/use-title';
 import { SearchModal } from '@/features/search';
+import { useTitle } from '@/services/session';
 import { cn } from '@/utils/cn';
 import {
     CHARACTER_DETAILS,
@@ -49,8 +49,8 @@ import type {
     DetailValue,
     LinkValue,
     RelationValue,
-} from '../edit-forms/utils/edit-param-utils';
-import { getListDraftName } from '../edit-forms/utils/list-draft';
+} from '../edit-forms/params/edit-param-utils';
+import { getListDraftName } from '../edit-forms/params/list-draft';
 import type { CharacterDetailContentArgs, CharacterMediaArgs } from '../types';
 import DescriptionBlock from './blocks/description-block';
 import DetailsBlock from './blocks/details-block';

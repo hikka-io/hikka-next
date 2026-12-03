@@ -38,7 +38,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
-import { useMediaQuery } from '@/services/hooks/use-media-query';
+import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { cn } from '@/utils/cn';
 
 type ModalType = 'dialog' | 'sheet';
@@ -57,9 +57,7 @@ type ResponsiveModalProps = {
     onOpenChange?: (open: boolean) => void;
     type?: ModalType;
     mobile?: MobileVariant;
-    // Drawer-specific
-    shouldScaleBackground?: boolean;
-    preventScrollRestoration?: boolean;
+    disablePointerDismissal?: boolean;
 };
 
 function ResponsiveModal({
@@ -68,10 +66,9 @@ function ResponsiveModal({
     onOpenChange,
     type = 'dialog',
     mobile = 'drawer',
-    shouldScaleBackground,
-    preventScrollRestoration,
+    disablePointerDismissal,
 }: ResponsiveModalProps) {
-    const isDesktop = useMediaQuery('(min-width: 768px)');
+    const isDesktop = useIsDesktop();
     const surface: Surface = isDesktop ? type : mobile;
 
     const root =
@@ -79,8 +76,7 @@ function ResponsiveModal({
             <Drawer
                 open={open}
                 onOpenChange={onOpenChange}
-                shouldScaleBackground={shouldScaleBackground}
-                preventScrollRestoration={preventScrollRestoration}
+                disablePointerDismissal={disablePointerDismissal}
             >
                 {children}
             </Drawer>
@@ -89,11 +85,19 @@ function ResponsiveModal({
                 {children}
             </PageSheet>
         ) : surface === 'sheet' ? (
-            <Sheet open={open} onOpenChange={onOpenChange}>
+            <Sheet
+                open={open}
+                onOpenChange={onOpenChange}
+                disablePointerDismissal={disablePointerDismissal}
+            >
                 {children}
             </Sheet>
         ) : (
-            <Dialog open={open} onOpenChange={onOpenChange}>
+            <Dialog
+                open={open}
+                onOpenChange={onOpenChange}
+                disablePointerDismissal={disablePointerDismissal}
+            >
                 {children}
             </Dialog>
         );
@@ -106,17 +110,36 @@ function ResponsiveModal({
 }
 
 function ResponsiveModalTrigger({
+    render,
+    children,
     ...props
-}: React.ComponentProps<typeof DialogTrigger>) {
+}: Omit<React.ComponentProps<typeof DialogTrigger>, 'handle' | 'payload'>) {
     const surface = useSurface();
 
-    if (surface === 'drawer') return <DrawerTrigger {...props} />;
-    if (surface === 'page') return <PageSheetTrigger {...props} />;
-    if (surface === 'sheet') return <SheetTrigger {...props} />;
-    return <DialogTrigger {...props} />;
+    if (surface === 'drawer')
+        return (
+            <DrawerTrigger render={render} {...props}>
+                {children}
+            </DrawerTrigger>
+        );
+    if (surface === 'page')
+        return (
+            <PageSheetTrigger render={render} {...props}>
+                {children}
+            </PageSheetTrigger>
+        );
+    if (surface === 'sheet')
+        return (
+            <SheetTrigger render={render} {...props}>
+                {children}
+            </SheetTrigger>
+        );
+    return (
+        <DialogTrigger render={render} {...props}>
+            {children}
+        </DialogTrigger>
+    );
 }
-
-type DialogContentProps = React.ComponentProps<typeof DialogContent>;
 
 type ResponsiveModalContentProps = {
     children: React.ReactNode;
@@ -125,9 +148,6 @@ type ResponsiveModalContentProps = {
     showCloseButton?: boolean;
     title?: React.ReactNode;
     description?: React.ReactNode;
-    onPointerDownOutside?: DialogContentProps['onPointerDownOutside'];
-    onEscapeKeyDown?: DialogContentProps['onEscapeKeyDown'];
-    onInteractOutside?: DialogContentProps['onInteractOutside'];
 };
 
 function ResponsiveModalContent({
@@ -137,21 +157,12 @@ function ResponsiveModalContent({
     showCloseButton,
     title,
     description,
-    onPointerDownOutside,
-    onEscapeKeyDown,
-    onInteractOutside,
 }: ResponsiveModalContentProps) {
     const surface = useSurface();
 
-    const dismissProps = {
-        onPointerDownOutside,
-        onEscapeKeyDown,
-        onInteractOutside,
-    };
-
     if (surface === 'page') {
         return (
-            <PageSheetContent className={className} {...dismissProps}>
+            <PageSheetContent className={className}>
                 <PageSheetHeader title={title} subtitle={description} />
                 {children}
             </PageSheetContent>
@@ -171,10 +182,7 @@ function ResponsiveModalContent({
 
     if (surface === 'drawer') {
         return (
-            <DrawerContent
-                className={cn('max-h-[90dvh]', className)}
-                {...dismissProps}
-            >
+            <DrawerContent className={cn('max-h-[90dvh]', className)}>
                 {header}
                 {children}
             </DrawerContent>
@@ -187,7 +195,6 @@ function ResponsiveModalContent({
                 side={side}
                 showCloseButton={showCloseButton}
                 className={cn('max-w-lg!', className)}
-                {...dismissProps}
             >
                 {header}
                 {children}
@@ -196,11 +203,7 @@ function ResponsiveModalContent({
     }
 
     return (
-        <DialogContent
-            showCloseButton={showCloseButton}
-            className={className}
-            {...dismissProps}
-        >
+        <DialogContent showCloseButton={showCloseButton} className={className}>
             {header}
             {children}
         </DialogContent>

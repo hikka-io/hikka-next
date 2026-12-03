@@ -1,60 +1,78 @@
 import type { FC, ReactNode } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
+
 import type { MainContentTypeEnum } from '@hikka/api';
 
-import { CommentList as Comments } from '@/features/comments';
+import JsonLd from '@/components/json-ld';
+import { CommentList } from '@/features/comments';
+import { contentInfoOptions } from '@/utils/api/content-queries';
+import { contentJsonLd } from '@/utils/json-ld';
 
 import ContentActions from './actions';
 import ContentArticles from './articles';
 import ContentCharacters from './characters';
-import { Collections } from './collections';
+import ContentCollections from './collections';
 import ContentStats from './content-stats';
-import ContentCover from './cover';
 import ContentDescription from './description';
+import ContentCover from './detail-header/cover';
+import ContentHero from './detail-header/hero';
+import ContentHeroPoster from './detail-header/hero-poster';
 import ContentDetails from './details';
-import { Followings } from './followings';
-import Franchise from './franchise';
-import ContentHero from './hero';
-import ContentHeroPoster from './hero-poster';
+import Followings from './followings/followings';
+import FranchiseCard from './franchise/franchise-card';
 import ContentLinks from './links';
 import ContentScores from './scores';
 import ContentStaff from './staff';
-import ContentTitle from './title';
 
 type Props = {
     contentType: MainContentTypeEnum;
     slug: string;
     afterDescription?: ReactNode;
-    afterFranchise?: ReactNode;
-    jsonLd?: ReactNode;
+    afterStaff?: ReactNode;
 };
 
 const ContentDetailPage: FC<Props> = ({
     contentType,
     slug,
     afterDescription,
-    afterFranchise,
-    jsonLd,
+    afterStaff,
 }) => {
+    const { data: content } = useQuery(contentInfoOptions(contentType, slug));
+
     return (
-        <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-4">
-            {jsonLd}
+        <div
+            key={slug}
+            className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-4 lg:grid-rows-[auto_1fr]"
+        >
+            {content && (
+                <JsonLd data={contentJsonLd({ content, contentType })} />
+            )}
             <div
-                className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6 lg:hidden"
+                className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6 lg:contents"
                 id="content-header-mobile"
             >
                 <ContentHeroPoster
                     content_type={contentType}
-                    className="mx-auto md:mx-0 md:w-64"
+                    className="mx-auto md:mx-0 md:w-64 lg:hidden"
                 />
-                <div className="flex min-w-0 flex-col gap-4 md:flex-1">
-                    <ContentHero content_type={contentType} />
-                    <ContentScores content_type={contentType} />
-                    <ContentActions content_type={contentType} />
+                <div className="flex min-w-0 flex-col gap-4 md:flex-1 lg:contents">
+                    <ContentHero
+                        className="lg:col-span-2 lg:col-start-2 lg:row-start-1"
+                        content_type={contentType}
+                    />
+                    <ContentScores
+                        className="lg:hidden"
+                        content_type={contentType}
+                    />
+                    <ContentActions
+                        className="lg:hidden"
+                        content_type={contentType}
+                    />
                 </div>
             </div>
             <div
-                className="hidden flex-col gap-8 lg:col-span-1 lg:flex"
+                className="hidden flex-col gap-8 lg:col-span-1 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex"
                 id="content-left-side"
             >
                 <div className="flex flex-col gap-4">
@@ -63,16 +81,12 @@ const ContentDetailPage: FC<Props> = ({
                 </div>
                 <Followings content_type={contentType} />
                 <ContentArticles content_type={contentType} />
-                <Collections content_type={contentType} />
+                <ContentCollections content_type={contentType} />
             </div>
             <div
-                className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-8"
+                className="contents lg:col-span-2 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-8"
                 id="content-center"
             >
-                <ContentTitle
-                    className="max-lg:hidden"
-                    content_type={contentType}
-                />
                 <ContentDescription content_type={contentType} />
                 {afterDescription}
 
@@ -80,17 +94,25 @@ const ContentDetailPage: FC<Props> = ({
                     className="lg:hidden"
                     content_type={contentType}
                 />
+                <FranchiseCard
+                    className="lg:hidden"
+                    content_type={contentType}
+                    slug={slug}
+                />
                 <ContentCharacters content_type={contentType} />
-                <Franchise content_type={contentType} />
-                {afterFranchise}
                 <ContentStaff content_type={contentType} />
+                {afterStaff}
                 <div className="order-last lg:order-0">
-                    <Comments preview slug={slug} content_type={contentType} />
+                    <CommentList
+                        preview
+                        slug={slug}
+                        content_type={contentType}
+                    />
                 </div>
             </div>
 
             <div
-                className="flex flex-col gap-8 lg:col-span-1"
+                className="flex flex-col gap-8 lg:col-span-1 lg:col-start-4 lg:row-span-2 lg:row-start-1"
                 id="content-right-side"
             >
                 <ContentScores
@@ -101,10 +123,15 @@ const ContentDetailPage: FC<Props> = ({
                     className="hidden lg:flex"
                     content_type={contentType}
                 />
+                <FranchiseCard
+                    className="hidden lg:flex"
+                    content_type={contentType}
+                    slug={slug}
+                />
                 <ContentStats content_type={contentType} />
                 <div className="contents lg:hidden">
                     <Followings content_type={contentType} />
-                    <Collections content_type={contentType} />
+                    <ContentCollections content_type={contentType} />
                     <ContentArticles content_type={contentType} />
                 </div>
                 <ContentLinks content_type={contentType} />

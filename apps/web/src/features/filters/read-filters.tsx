@@ -5,14 +5,16 @@ import {
     type ReadContentTypeEnum as ReadContentType,
 } from '@hikka/api';
 
-import FiltersFooter from '@/features/filters/filters-footer';
-import Genre from '@/features/filters/genre';
-import Localization from '@/features/filters/localization';
-import MediaType from '@/features/filters/media-type';
-import ReleaseStatus from '@/features/filters/release-status';
-import Score from '@/features/filters/score';
-import Year from '@/features/filters/year';
 import { cn } from '@/utils/cn';
+
+import FiltersFooter from './filters-footer';
+import Genre from './genre';
+import HideListed from './hide-listed';
+import Localization from './localization';
+import MediaType from './media-type';
+import ReleaseStatus from './release-status';
+import Score from './score';
+import Year from './year/year';
 
 type BodyProps = {
     className?: string;
@@ -39,6 +41,9 @@ export const ReadFiltersBody: FC<BodyProps> = ({
         <div className={cn('flex flex-col gap-8', className)}>
             <ReleaseStatus />
             <Genre />
+            {(sort_type === 'manga' || sort_type === 'novel') && (
+                <HideListed contentType={sort_type} />
+            )}
             <MediaType content_type={content_type} />
             <Localization />
             {(sort_type === 'manga' || sort_type === 'novel') && (

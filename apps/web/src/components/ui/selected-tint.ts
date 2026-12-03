@@ -3,3 +3,6 @@ export const SELECTED_TINT =
 
 export const SELECTED_TINT_HOVER =
     'hover:bg-primary-foreground/20 hover:text-primary-foreground dark:hover:bg-primary-foreground/20';
+
+export const CHIP_IDLE =
+    'bg-secondary/40 text-muted-foreground hover:bg-accent';

@@ -7,23 +7,25 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from '@/components/ui/drawer';
-import { Link, usePathname } from '@/utils/navigation';
+import {
+    findCurrentNavRoute,
+    Link,
+    type NavRoute,
+    usePathname,
+} from '@/utils/navigation';
 
-import { navRowClassName } from '../nav-styles';
+import { NAV_ROW_CLASS_NAME } from '../nav-styles';
 
 type Props = PropsWithChildren & {
-    routes: Hikka.NavRoute[];
-    urlPrefix: string;
+    routes: NavRoute[];
+    urlPrefix?: string;
 };
 
-const HeaderNavSheet: FC<Props> = ({ routes, urlPrefix, children }) => {
+const HeaderNavSheet: FC<Props> = ({ routes, urlPrefix = '', children }) => {
     const [open, setOpen] = useState(false);
     const pathname = usePathname();
-
-    const isCurrent = (route: Hikka.NavRoute) =>
-        pathname === `${urlPrefix}${route.url}`;
-
-    const current = routes.find(isCurrent) ?? routes[0];
+    const active = findCurrentNavRoute(routes, pathname, urlPrefix);
+    const current = active ?? routes[0];
 
     return (
         <Drawer open={open} onOpenChange={setOpen}>
@@ -36,7 +38,7 @@ const HeaderNavSheet: FC<Props> = ({ routes, urlPrefix, children }) => {
                     <MaterialSymbolsKeyboardArrowDownRounded className="size-3.5 shrink-0" />
                 </span>
             </DrawerTrigger>
-            <DrawerContent className="gap-0 p-0 data-[vaul-drawer-direction=bottom]:pb-[var(--safe-area-bottom)]">
+            <DrawerContent className="gap-0 p-0 data-[swipe-direction=down]:pb-[var(--safe-area-bottom)]">
                 <DrawerTitle className="sr-only">Розділи</DrawerTitle>
                 <div className="flex flex-col gap-0.5 overflow-y-auto p-3 pt-6">
                     {routes.map((route) => (
@@ -45,8 +47,8 @@ const HeaderNavSheet: FC<Props> = ({ routes, urlPrefix, children }) => {
                             to={`${urlPrefix}${route.url}`}
                             search={route.search}
                             onClick={() => setOpen(false)}
-                            className={navRowClassName}
-                            data-active={isCurrent(route)}
+                            className={NAV_ROW_CLASS_NAME}
+                            data-active={route === active}
                         >
                             {route.icon && <route.icon />}
                             <span>{route.title_ua}</span>

@@ -1,7 +1,13 @@
 import type { FC } from 'react';
 
-import { range } from '@antfu/utils';
 import { useRouter } from '@tanstack/react-router';
+
+import {
+    getCurrentSeason,
+    getScheduleYears,
+    RELEASE_STATUS,
+    SEASON,
+} from '@hikka/core';
 
 import { Label } from '@/components/ui/label';
 import {
@@ -14,14 +20,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { useSession } from '@/features/auth/hooks/use-session';
-import ClearFiltersFooter from '@/features/filters/clear-filters-footer';
-import { useFilterSearch } from '@/features/filters/hooks/use-filter-search';
+import { ClearFiltersFooter } from '@/features/filters';
+import { useSession } from '@/services/session';
 import { cn } from '@/utils/cn';
-import { RELEASE_STATUS, SEASON } from '@/utils/constants/common';
-import { getCurrentSeason } from '@/utils/season';
+import { useRouteSearch } from '@/utils/navigation';
 
-const YEARS = range(2023, new Date().getFullYear() + 1).reverse();
+const YEARS = getScheduleYears();
 
 type Props = {
     className?: string;
@@ -36,7 +40,7 @@ interface ScheduleSearch extends Record<string, unknown> {
 
 export const ScheduleFiltersBody: FC<Props> = ({ className }) => {
     const { user: loggedUser } = useSession();
-    const search = useFilterSearch<ScheduleSearch>();
+    const search = useRouteSearch<ScheduleSearch>();
     const router = useRouter();
 
     const only_watch = search.only_watch

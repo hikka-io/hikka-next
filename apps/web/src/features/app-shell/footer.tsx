@@ -10,12 +10,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/utils/cn';
-import {
-    DONATION_LINKS,
-    FOOTER_LINKS,
-    SOCIAL_LINKS,
-} from '@/utils/constants/navigation';
 import { Link } from '@/utils/navigation';
+
+import { DONATION_LINKS, FOOTER_LINKS, SOCIAL_LINKS } from './nav-config';
 
 type Props = {
     className?: string;
@@ -37,27 +34,33 @@ const Footer: FC<Props> = ({ className }) => {
                                 key={link.href}
                                 variant="ghost"
                                 size="md"
-                                asChild
+                                render={<Link to={link.href} />}
                             >
-                                <Link to={link.href}>{link.title}</Link>
+                                {link.title}
                             </Button>
                         ))}
 
                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button size="md" variant="ghost">
-                                    <MaterialSymbolsFavoriteRounded />
-                                    Підтримати нас
-                                </Button>
+                            <DropdownMenuTrigger
+                                render={<Button size="md" variant="ghost" />}
+                            >
+                                <MaterialSymbolsFavoriteRounded />
+                                Підтримати нас
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
                                 {DONATION_LINKS.map(
                                     ({ href, title, icon: Icon }) => (
-                                        <DropdownMenuItem key={href} asChild>
-                                            <Link to={href} target="_blank">
-                                                <Icon className="mr-2 size-4" />
-                                                {title}
-                                            </Link>
+                                        <DropdownMenuItem
+                                            key={href}
+                                            render={
+                                                <Link
+                                                    to={href}
+                                                    target="_blank"
+                                                />
+                                            }
+                                        >
+                                            <Icon className="mr-2 size-4" />
+                                            {title}
                                         </DropdownMenuItem>
                                     ),
                                 )}
@@ -71,15 +74,15 @@ const Footer: FC<Props> = ({ className }) => {
                                     key={href}
                                     variant="ghost"
                                     size="icon-md"
-                                    asChild
+                                    render={
+                                        <Link
+                                            to={href}
+                                            target="_blank"
+                                            aria-label={title}
+                                        />
+                                    }
                                 >
-                                    <Link
-                                        to={href}
-                                        target="_blank"
-                                        aria-label={title}
-                                    >
-                                        <Icon className="size-4" />
-                                    </Link>
+                                    <Icon className="size-4" />
                                 </Button>
                             ))}
                         </div>

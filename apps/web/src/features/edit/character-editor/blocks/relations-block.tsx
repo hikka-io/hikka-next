@@ -4,7 +4,7 @@ import type { CharacterInfoRelationResponse } from '@hikka/api';
 
 import { useFormContext } from '@/components/form/form-context';
 
-import type { RelationValue } from '../../edit-forms/utils/edit-param-utils';
+import type { RelationValue } from '../../edit-forms/params/edit-param-utils';
 import BlockSection from '../components/block-section';
 import ContentLabel from '../components/content-label';
 import RelationRow from '../components/relation-row';

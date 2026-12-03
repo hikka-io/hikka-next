@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { Label } from '@/components/ui/label';
 import { CHARACTER_ROLES } from '@/utils/constants/character';
 
-import type { RelationValue } from '../../edit-forms/utils/edit-param-utils';
+import type { RelationValue } from '../../edit-forms/params/edit-param-utils';
 import { useContentLabel } from '../hooks/use-content-label';
 import ContentLabel from './content-label';
 import ItemActions from './item-actions';

@@ -299,6 +299,14 @@ export const zCodeArgs = z.object({
 });
 
 /**
+ * CollectionContentAddArgs
+ */
+export const zCollectionContentAddArgs = z.object({
+    comment: z.string().min(3).nullish(),
+    label: z.string().min(1).nullish(),
+});
+
+/**
  * CollectionContentArgs
  */
 export const zCollectionContentArgs = z.object({
@@ -373,16 +381,9 @@ export const zCommentContentTypeEnum = z.enum([
 ]);
 
 /**
- * CommentsFilterArgs
+ * CommentTypeEnum
  */
-export const zCommentsFilterArgs = z.object({
-    recommended: z.enum(['yes', 'no', 'maybe']).nullish(),
-    comment_type: z
-        .enum(['all', 'comment', 'review'])
-        .optional()
-        .default('all'),
-    sort: z.array(z.string()).optional().default(['created:desc']),
-});
+export const zCommentTypeEnum = z.enum(['all', 'comment', 'review']);
 
 /**
  * CompanyAnimeTypeEnum
@@ -497,6 +498,18 @@ export const zEditArgs = z.object({
 export const zEditContentToDoEnum = z.enum(['anime', 'manga', 'novel']);
 
 /**
+ * CharacterTodoArgs
+ */
+export const zCharacterTodoArgs = z.object({
+    page: z.number().int().gt(0).optional().default(1),
+    query: z.string().min(2).max(255).nullish(),
+    fields: z.array(z.string()).optional().default([]),
+    sort: z.array(z.string()).optional().default([]),
+    content_type: zEditContentToDoEnum.nullish(),
+    content_slug: z.string().nullish(),
+});
+
+/**
  * EditContentTypeEnum
  */
 export const zEditContentTypeEnum = z.enum([
@@ -581,10 +594,26 @@ export const zFavouriteCharacterResponse = z.object({
 export const zFavouriteContentTypeEnum = z.enum([
     'collection',
     'character',
+    'person',
     'anime',
     'manga',
     'novel',
 ]);
+
+/**
+ * FavouritePersonResponse
+ */
+export const zFavouritePersonResponse = z.object({
+    favourite_created: z.number().int(),
+    data_type: z.literal('person'),
+    name_native: z.string().nullable(),
+    name_ua: z.string().nullable(),
+    name_en: z.string().nullable(),
+    image: z.string().nullable(),
+    slug: z.string(),
+    description_ua: z.string().nullable(),
+    synonyms: z.array(z.string()),
+});
 
 /**
  * FavouriteResponse
@@ -600,44 +629,77 @@ export const zFavouriteResponse = z.object({
 export const zFavouriteStatsResponse = z.object({
     collection: z.number().int().optional().default(0),
     character: z.number().int().optional().default(0),
+    person: z.number().int().optional().default(0),
     anime: z.number().int().optional().default(0),
     manga: z.number().int().optional().default(0),
     novel: z.number().int().optional().default(0),
 });
 
 /**
+ * FeedArticleCategoryEnum
+ */
+export const zFeedArticleCategoryEnum = z.enum(['original', 'reviews', 'news']);
+
+/**
+ * FeedArticleContentTypeEnum
+ */
+export const zFeedArticleContentTypeEnum = z.enum([
+    'anime',
+    'manga',
+    'novel',
+    'no_content',
+]);
+
+/**
+ * FeedCollectionContentTypeEnum
+ */
+export const zFeedCollectionContentTypeEnum = z.enum([
+    'character',
+    'person',
+    'anime',
+    'manga',
+    'novel',
+]);
+
+/**
+ * FeedCommentContentTypeEnum
+ */
+export const zFeedCommentContentTypeEnum = z.enum([
+    'edit',
+    'collection',
+    'character',
+    'article',
+    'person',
+    'anime',
+    'manga',
+    'novel',
+]);
+
+/**
+ * FeedContentTypeEnum
+ */
+export const zFeedContentTypeEnum = z.enum([
+    'collection',
+    'article',
+    'comment',
+    'review',
+]);
+
+/**
+ * FeedReviewContentTypeEnum
+ */
+export const zFeedReviewContentTypeEnum = z.enum(['anime', 'manga', 'novel']);
+
+/**
  * FeedArgs
  */
 export const zFeedArgs = z.object({
-    collection_content_types: z
-        .array(z.enum(['character', 'person', 'anime', 'manga', 'novel']))
-        .nullish(),
-    comment_content_types: z
-        .array(
-            z.enum([
-                'edit',
-                'collection',
-                'character',
-                'article',
-                'person',
-                'anime',
-                'manga',
-                'novel',
-            ]),
-        )
-        .nullish(),
-    article_content_types: z
-        .array(z.enum(['anime', 'manga', 'novel', 'no_content']))
-        .nullish(),
-    review_content_types: z
-        .array(z.enum(['anime', 'manga', 'novel']))
-        .nullish(),
-    article_categories: z
-        .array(z.enum(['original', 'reviews', 'news']))
-        .nullish(),
-    feed_content_types: z
-        .array(z.enum(['collection', 'article', 'comment', 'review']))
-        .nullish(),
+    collection_content_types: z.array(zFeedCollectionContentTypeEnum).nullish(),
+    comment_content_types: z.array(zFeedCommentContentTypeEnum).nullish(),
+    article_content_types: z.array(zFeedArticleContentTypeEnum).nullish(),
+    review_content_types: z.array(zFeedReviewContentTypeEnum).nullish(),
+    article_categories: z.array(zFeedArticleCategoryEnum).nullish(),
+    feed_content_types: z.array(zFeedContentTypeEnum).nullish(),
     before: z.string().datetime().nullish(),
     only_followed: z.boolean().optional().default(false),
 });
@@ -658,20 +720,17 @@ export const zFollowStatsResponse = z.object({
 });
 
 /**
- * FollowUserResponse
+ * FranchiseRelationTypeEnum
  */
-export const zFollowUserResponse = z.object({
-    reference: z.string(),
-    updated: z.number().int().nullable(),
-    created: z.number().int(),
-    description: z.string().nullable(),
-    username: z.string().nullable(),
-    cover: z.string().nullable(),
-    active: z.boolean(),
-    avatar: z.string(),
-    role: z.string(),
-    is_followed: z.boolean(),
-});
+export const zFranchiseRelationTypeEnum = z.enum([
+    'alternative_setting',
+    'alternative_version',
+    'side_story',
+    'adaptation',
+    'spin_off',
+    'summary',
+    'sequel',
+]);
 
 /**
  * GenreResponse
@@ -689,6 +748,7 @@ export const zGenreResponse = z.object({
 export const zAnimeResponse = z.object({
     data_type: z.literal('anime'),
     media_type: z.string().nullable(),
+    title_native: z.string().nullable(),
     title_ua: z.string().nullable(),
     title_en: z.string().nullable(),
     title_ja: z.string().nullable(),
@@ -730,15 +790,6 @@ export const zCompanyAnimeResponse = z.object({
  */
 export const zGenreListResponse = z.object({
     list: z.array(zGenreResponse),
-});
-
-/**
- * HSLColor
- */
-export const zHslColor = z.object({
-    h: z.number().gte(0).lte(360),
-    s: z.number().gte(0).lte(100),
-    l: z.number().gte(0).lte(100),
 });
 
 /**
@@ -906,6 +957,7 @@ export const zMangaResponse = z.object({
     created: z.number().int().nullable(),
     updated: z.number().int().nullable(),
     title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
     media_type: z.string().nullable(),
     native_scored_by: z.number().int(),
     title_ua: z.string().nullable(),
@@ -928,31 +980,22 @@ export const zMangaResponse = z.object({
 });
 
 /**
- * MangaSearchArgs
+ * MangaTodoArgs
  */
-export const zMangaSearchArgs = z.object({
-    years: z
-        .array(z.union([z.number().int().gt(0), z.null()]))
-        .nullish()
-        .default([null, null]),
-    media_type: z.array(zMangaMediaEnum).optional().default([]),
-    status: z.array(zContentStatusEnum).optional().default([]),
-    only_translated: z.boolean().optional().default(false),
-    magazines: z.array(z.string()).optional().default([]),
-    genres: z.array(z.string()).optional().default([]),
-    score: z
-        .tuple([z.number().int().nullable(), z.number().int().nullable()])
-        .optional()
-        .default([null, null]),
-    native_score: z
-        .tuple([z.number().int().nullable(), z.number().int().nullable()])
-        .optional()
-        .default([null, null]),
+export const zMangaTodoArgs = z.object({
+    page: z.number().int().gt(0).optional().default(1),
     query: z.string().min(2).max(255).nullish(),
-    sort: z
-        .array(z.string())
+    media_type: z.array(zMangaMediaEnum).optional().default([]),
+    mal_id: z.number().int().nullish(),
+    fields: z.array(z.string()).optional().default([]),
+    sort: z.array(z.string()).optional().default([]),
+    status: z.array(zContentStatusEnum).optional().default([]),
+    years: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
         .optional()
-        .default(['score:desc', 'scored_by:desc']),
+        .default([null, null]),
+    genres: z.array(z.string()).optional().default([]),
+    magazines: z.array(z.string()).optional().default([]),
 });
 
 /**
@@ -1013,6 +1056,7 @@ export const zNovelResponse = z.object({
     created: z.number().int().nullable(),
     updated: z.number().int().nullable(),
     title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
     media_type: z.string().nullable(),
     native_scored_by: z.number().int(),
     title_ua: z.string().nullable(),
@@ -1035,31 +1079,22 @@ export const zNovelResponse = z.object({
 });
 
 /**
- * NovelSearchArgs
+ * NovelTodoArgs
  */
-export const zNovelSearchArgs = z.object({
-    years: z
-        .array(z.union([z.number().int().gt(0), z.null()]))
-        .nullish()
-        .default([null, null]),
-    media_type: z.array(zNovelMediaEnum).optional().default([]),
-    status: z.array(zContentStatusEnum).optional().default([]),
-    only_translated: z.boolean().optional().default(false),
-    magazines: z.array(z.string()).optional().default([]),
-    genres: z.array(z.string()).optional().default([]),
-    score: z
-        .tuple([z.number().int().nullable(), z.number().int().nullable()])
-        .optional()
-        .default([null, null]),
-    native_score: z
-        .tuple([z.number().int().nullable(), z.number().int().nullable()])
-        .optional()
-        .default([null, null]),
+export const zNovelTodoArgs = z.object({
+    page: z.number().int().gt(0).optional().default(1),
     query: z.string().min(2).max(255).nullish(),
-    sort: z
-        .array(z.string())
+    media_type: z.array(zNovelMediaEnum).optional().default([]),
+    mal_id: z.number().int().nullish(),
+    fields: z.array(z.string()).optional().default([]),
+    sort: z.array(z.string()).optional().default([]),
+    status: z.array(zContentStatusEnum).optional().default([]),
+    years: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
         .optional()
-        .default(['score:desc', 'scored_by:desc']),
+        .default([null, null]),
+    genres: z.array(z.string()).optional().default([]),
+    magazines: z.array(z.string()).optional().default([]),
 });
 
 /**
@@ -1118,14 +1153,6 @@ export const zCompanyAnimePaginationResponse = z.object({
 export const zContentCharacterPaginationResponse = z.object({
     pagination: zPaginationResponse,
     list: z.array(zContentCharacterResponse),
-});
-
-/**
- * FollowUserPaginationResponse
- */
-export const zFollowUserPaginationResponse = z.object({
-    pagination: zPaginationResponse,
-    list: z.array(zFollowUserResponse),
 });
 
 /**
@@ -1216,6 +1243,18 @@ export const zPersonSearchPaginationResponse = z.object({
 });
 
 /**
+ * PersonTodoArgs
+ */
+export const zPersonTodoArgs = z.object({
+    page: z.number().int().gt(0).optional().default(1),
+    query: z.string().min(2).max(255).nullish(),
+    fields: z.array(z.string()).optional().default([]),
+    sort: z.array(z.string()).optional().default([]),
+    content_type: zEditContentToDoEnum.nullish(),
+    content_slug: z.string().nullish(),
+});
+
+/**
  * PrivateArgs
  */
 export const zPrivateArgs = z.object({
@@ -1268,7 +1307,10 @@ export const zReadResponse = z.object({
     score: z.number().int(),
     start_date: z.number().int().nullable(),
     end_date: z.number().int().nullable(),
-    content: z.union([zMangaResponse, zNovelResponse]),
+    content: z.discriminatedUnion('data_type', [
+        zMangaResponse,
+        zNovelResponse,
+    ]),
 });
 
 /**
@@ -1307,6 +1349,7 @@ export const zFavouriteMangaResponse = z.object({
     created: z.number().int().nullable(),
     updated: z.number().int().nullable(),
     title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
     media_type: z.string().nullable(),
     native_scored_by: z.number().int(),
     title_ua: z.string().nullable(),
@@ -1340,6 +1383,7 @@ export const zFavouriteNovelResponse = z.object({
     created: z.number().int().nullable(),
     updated: z.number().int().nullable(),
     title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
     media_type: z.string().nullable(),
     native_scored_by: z.number().int(),
     title_ua: z.string().nullable(),
@@ -1372,6 +1416,7 @@ export const zMangaResponseWithRead = z.object({
     created: z.number().int().nullable(),
     updated: z.number().int().nullable(),
     title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
     media_type: z.string().nullable(),
     native_scored_by: z.number().int(),
     title_ua: z.string().nullable(),
@@ -1428,6 +1473,7 @@ export const zNovelResponseWithRead = z.object({
     created: z.number().int().nullable(),
     updated: z.number().int().nullable(),
     title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
     media_type: z.string().nullable(),
     native_scored_by: z.number().int(),
     title_ua: z.string().nullable(),
@@ -1486,23 +1532,9 @@ export const zReadStatusEnum = z.enum([
 ]);
 
 /**
- * ReadArgs
+ * MangaSearchArgs
  */
-export const zReadArgs = z.object({
-    note: z.string().max(2048).nullish(),
-    chapters: z.number().int().gte(0).lte(10000).optional().default(0),
-    volumes: z.number().int().gte(0).lte(10000).optional().default(0),
-    rereads: z.number().int().gte(0).lte(100).optional().default(0),
-    score: z.number().int().gte(0).lte(10).optional().default(0),
-    start_date: z.string().datetime().nullish(),
-    end_date: z.string().datetime().nullish(),
-    status: zReadStatusEnum,
-});
-
-/**
- * ReadSearchArgs
- */
-export const zReadSearchArgs = z.object({
+export const zMangaSearchArgs = z.object({
     years: z
         .array(z.union([z.number().int().gt(0), z.null()]))
         .nullish()
@@ -1520,6 +1552,81 @@ export const zReadSearchArgs = z.object({
         .tuple([z.number().int().nullable(), z.number().int().nullable()])
         .optional()
         .default([null, null]),
+    query: z.string().min(2).max(255).nullish(),
+    sort: z
+        .array(z.string())
+        .optional()
+        .default(['score:desc', 'scored_by:desc']),
+    exclude_read_status: z.array(zReadStatusEnum).optional().default([]),
+});
+
+/**
+ * NovelSearchArgs
+ */
+export const zNovelSearchArgs = z.object({
+    years: z
+        .array(z.union([z.number().int().gt(0), z.null()]))
+        .nullish()
+        .default([null, null]),
+    media_type: z.array(zNovelMediaEnum).optional().default([]),
+    status: z.array(zContentStatusEnum).optional().default([]),
+    only_translated: z.boolean().optional().default(false),
+    magazines: z.array(z.string()).optional().default([]),
+    genres: z.array(z.string()).optional().default([]),
+    score: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
+        .optional()
+        .default([null, null]),
+    native_score: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
+        .optional()
+        .default([null, null]),
+    query: z.string().min(2).max(255).nullish(),
+    sort: z
+        .array(z.string())
+        .optional()
+        .default(['score:desc', 'scored_by:desc']),
+    exclude_read_status: z.array(zReadStatusEnum).optional().default([]),
+});
+
+/**
+ * ReadArgs
+ */
+export const zReadArgs = z.object({
+    note: z.string().max(2048).nullish(),
+    chapters: z.number().int().gte(0).lte(10000).optional().default(0),
+    volumes: z.number().int().gte(0).lte(10000).optional().default(0),
+    rereads: z.number().int().gte(0).lte(100).optional().default(0),
+    score: z.number().int().gte(0).lte(10).optional().default(0),
+    start_date: z.number().int().nullish(),
+    end_date: z.number().int().nullish(),
+    status: zReadStatusEnum,
+});
+
+/**
+ * ReadSearchArgs
+ */
+export const zReadSearchArgs = z.object({
+    years: z
+        .array(z.union([z.number().int().gt(0), z.null()]))
+        .nullish()
+        .default([null, null]),
+    status: z.array(zContentStatusEnum).optional().default([]),
+    only_translated: z.boolean().optional().default(false),
+    magazines: z.array(z.string()).optional().default([]),
+    genres: z.array(z.string()).optional().default([]),
+    score: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
+        .optional()
+        .default([null, null]),
+    native_score: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
+        .optional()
+        .default([null, null]),
+    media_type: z
+        .array(z.union([zMangaMediaEnum, zNovelMediaEnum]))
+        .optional()
+        .default([]),
     sort: z
         .array(z.string())
         .optional()
@@ -1533,10 +1640,35 @@ export const zReadSearchArgs = z.object({
 export const zRelatedContentTypeEnum = z.enum(['anime', 'manga', 'novel']);
 
 /**
+ * FranchiseRelationResponse
+ */
+export const zFranchiseRelationResponse = z.object({
+    related_content_type: zRelatedContentTypeEnum,
+    relation_type: zFranchiseRelationTypeEnum,
+    content_type: zRelatedContentTypeEnum,
+    related_slug: z.string(),
+    slug: z.string(),
+});
+
+/**
+ * ReviewRecommendedEnum
+ */
+export const zReviewRecommendedEnum = z.enum(['yes', 'no', 'maybe']);
+
+/**
+ * CommentsFilterArgs
+ */
+export const zCommentsFilterArgs = z.object({
+    recommended: zReviewRecommendedEnum.nullish(),
+    comment_type: zCommentTypeEnum.optional().default('all'),
+    sort: z.array(z.string()).optional().default(['created:desc']),
+});
+
+/**
  * ReviewArgs
  */
 export const zReviewArgs = z.object({
-    recommended: z.enum(['yes', 'no', 'maybe']),
+    recommended: zReviewRecommendedEnum,
 });
 
 /**
@@ -1560,7 +1692,7 @@ export const zCommentTextArgs = z.object({
  * ReviewResponse
  */
 export const zReviewResponse = z.object({
-    recommended: z.enum(['yes', 'no', 'maybe']),
+    recommended: zReviewRecommendedEnum,
     score: z.number().int(),
 });
 
@@ -1590,6 +1722,7 @@ export const zAnimeInfoResponse = z.object({
     synopsis_en: z.string().nullable(),
     synopsis_ua: z.string().nullable(),
     media_type: z.string().nullable(),
+    title_native: z.string().nullable(),
     title_ua: z.string().nullable(),
     title_en: z.string().nullable(),
     title_ja: z.string().nullable(),
@@ -1634,6 +1767,27 @@ export const zAnimeScheduleArgs = z.object({
 });
 
 /**
+ * AnimeTodoArgs
+ */
+export const zAnimeTodoArgs = z.object({
+    page: z.number().int().gt(0).optional().default(1),
+    query: z.string().min(2).max(255).nullish(),
+    media_type: z.array(zAnimeMediaEnum).optional().default([]),
+    mal_id: z.number().int().nullish(),
+    fields: z.array(z.string()).optional().default([]),
+    sort: z.array(z.string()).optional().default([]),
+    season: z.array(zSeasonEnum).optional().default([]),
+    status: z.array(zContentStatusEnum).optional().default([]),
+    rating: z.array(zAnimeAgeRatingEnum).optional().default([]),
+    years: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
+        .optional()
+        .default([null, null]),
+    genres: z.array(z.string()).optional().default([]),
+    studios: z.array(z.string()).optional().default([]),
+});
+
+/**
  * SignupArgs
  */
 export const zSignupArgs = z.object({
@@ -1664,42 +1818,6 @@ export const zSourceEnum = z.enum([
 ]);
 
 /**
- * AnimeSearchArgs
- */
-export const zAnimeSearchArgs = z.object({
-    years: z
-        .union([
-            z.array(z.tuple([zSeasonEnum, z.number().int().gt(0)])),
-            z.array(z.union([z.number().int().gt(0), z.null()])),
-        ])
-        .optional()
-        .default([null, null]),
-    include_multiseason: z.boolean().optional().default(false),
-    only_translated: z.boolean().optional().default(false),
-    score: z
-        .tuple([z.number().int().nullable(), z.number().int().nullable()])
-        .optional()
-        .default([null, null]),
-    native_score: z
-        .tuple([z.number().int().nullable(), z.number().int().nullable()])
-        .optional()
-        .default([null, null]),
-    media_type: z.array(zAnimeMediaEnum).optional().default([]),
-    rating: z.array(zAnimeAgeRatingEnum).optional().default([]),
-    status: z.array(zContentStatusEnum).optional().default([]),
-    source: z.array(zSourceEnum).optional().default([]),
-    season: z.array(zSeasonEnum).optional().default([]),
-    producers: z.array(z.string()).optional().default([]),
-    studios: z.array(z.string()).optional().default([]),
-    genres: z.array(z.string()).optional().default([]),
-    query: z.string().min(2).max(255).nullish(),
-    sort: z
-        .array(z.string())
-        .optional()
-        .default(['score:desc', 'scored_by:desc']),
-});
-
-/**
  * SuccessResponse
  */
 export const zSuccessResponse = z.object({
@@ -1712,68 +1830,6 @@ export const zSuccessResponse = z.object({
 export const zTagResponse = z.object({
     content_count: z.number().int(),
     name: z.string(),
-});
-
-/**
- * ArticleDocumentResponse
- */
-export const zArticleDocumentResponse = z.object({
-    data_type: z.literal('article'),
-    author: zFollowUserResponse,
-    tags: z.array(zTagResponse),
-    created: z.number().int(),
-    updated: z.number().int(),
-    comments_count: z.number().int(),
-    vote_score: z.number().int(),
-    my_score: z.number().int(),
-    category: z.string(),
-    trusted: z.boolean(),
-    draft: z.boolean(),
-    views: z.number().int(),
-    title: z.string(),
-    slug: z.string(),
-    content: z
-        .union([
-            zArticleAnimeContentResponse,
-            zArticleMangaNovelContentResponse,
-        ])
-        .nullable(),
-    document: z.array(z.record(z.unknown())),
-});
-
-/**
- * ArticlePreviewResponse
- */
-export const zArticlePreviewResponse = z.object({
-    data_type: z.literal('article'),
-    author: zFollowUserResponse,
-    tags: z.array(zTagResponse),
-    created: z.number().int(),
-    updated: z.number().int(),
-    comments_count: z.number().int(),
-    vote_score: z.number().int(),
-    my_score: z.number().int(),
-    category: z.string(),
-    trusted: z.boolean(),
-    draft: z.boolean(),
-    views: z.number().int(),
-    title: z.string(),
-    slug: z.string(),
-    content: z
-        .union([
-            zArticleAnimeContentResponse,
-            zArticleMangaNovelContentResponse,
-        ])
-        .nullable(),
-    preview: z.array(z.record(z.unknown())),
-});
-
-/**
- * ArticlesListResponse
- */
-export const zArticlesListResponse = z.object({
-    pagination: zPaginationResponse,
-    list: z.array(zArticlePreviewResponse),
 });
 
 /**
@@ -1937,46 +1993,6 @@ export const zUiBackdrop = z.object({
 });
 
 /**
- * UIColorTokens
- */
-export const zUiColorTokens = z.object({
-    background: zHslColor.nullish(),
-    foreground: zHslColor.nullish(),
-    primary: zHslColor.nullish(),
-    primary_foreground: zHslColor.nullish(),
-    primary_border: zHslColor.nullish(),
-    secondary: zHslColor.nullish(),
-    secondary_foreground: zHslColor.nullish(),
-    muted: zHslColor.nullish(),
-    muted_foreground: zHslColor.nullish(),
-    accent_foreground: zHslColor.nullish(),
-    border: zHslColor.nullish(),
-    ring: zHslColor.nullish(),
-    popover: zHslColor.nullish(),
-    popover_foreground: zHslColor.nullish(),
-    sidebar_background: zHslColor.nullish(),
-    sidebar_foreground: zHslColor.nullish(),
-    sidebar_primary: zHslColor.nullish(),
-    sidebar_primary_foreground: zHslColor.nullish(),
-    sidebar_accent: zHslColor.nullish(),
-    sidebar_accent_foreground: zHslColor.nullish(),
-    sidebar_border: zHslColor.nullish(),
-    sidebar_ring: zHslColor.nullish(),
-});
-
-/**
- * UIStylesTypography
- */
-export const zUiStylesTypography = z.object({
-    h1: z.string().nullish(),
-    h2: z.string().nullish(),
-    h3: z.string().nullish(),
-    h4: z.string().nullish(),
-    h5: z.string().nullish(),
-    p: z.string().nullish(),
-});
-
-/**
  * UISurfaceOverrides
  */
 export const zUiSurfaceOverrides = z.object({
@@ -2014,52 +2030,33 @@ export const zUiOverridesOutput = z.object({
 });
 
 /**
- * UIThemeStylesBody
- */
-export const zUiThemeStylesBody = z.object({
-    background_image: z.string().nullish(),
-});
-
-/**
- * UIThemeStyles
- */
-export const zUiThemeStylesInput = z.object({
-    colors: zUiColorTokens.nullish(),
-    body: zUiThemeStylesBody.nullish(),
-});
-
-/**
  * UIStyles
  */
 export const zUiStylesInput = z.object({
-    light: zUiThemeStylesInput.nullish(),
-    dark: zUiThemeStylesInput.nullish(),
-    typography: zUiStylesTypography.nullish(),
     overrides: zUiOverridesInput.nullish(),
     backdrop: zUiBackdrop.nullish(),
     brand: zOklchColor.nullish(),
-    radius: z.string().nullish(),
-});
-
-/**
- * UIThemeStyles
- */
-export const zUiThemeStylesOutput = z.object({
-    colors: zUiColorTokens.nullish(),
-    body: zUiThemeStylesBody.nullish(),
+    radius: z
+        .string()
+        .regex(
+            /^-?\d+(\.\d+)?([pP][xX]|[rR][eE][mM]|[eE][mM]|%|[vV][hH]|[vV][wW]|[cC][hH]|[eE][xX]|[vV][mM][iI][nN]|[vV][mM][aA][xX])$/,
+        )
+        .nullish(),
 });
 
 /**
  * UIStyles
  */
 export const zUiStylesOutput = z.object({
-    light: zUiThemeStylesOutput.nullish(),
-    dark: zUiThemeStylesOutput.nullish(),
-    typography: zUiStylesTypography.nullish(),
     overrides: zUiOverridesOutput.nullish(),
     backdrop: zUiBackdrop.nullish(),
     brand: zOklchColor.nullish(),
-    radius: z.string().nullish(),
+    radius: z
+        .string()
+        .regex(
+            /^-?\d+(\.\d+)?([pP][xX]|[rR][eE][mM]|[eE][mM]|%|[vV][hH]|[vV][wW]|[cC][hH]|[eE][xX]|[vV][mM][iI][nN]|[vV][mM][aA][xX])$/,
+        )
+        .nullish(),
 });
 
 /**
@@ -2091,35 +2088,12 @@ export const zUiFeedWidget = z.object({
  * UIFeedSettings
  */
 export const zUiFeedSettingsInput = z.object({
-    collection_content_types: z
-        .array(z.enum(['character', 'person', 'anime', 'manga', 'novel']))
-        .nullish(),
-    comment_content_types: z
-        .array(
-            z.enum([
-                'edit',
-                'collection',
-                'character',
-                'article',
-                'person',
-                'anime',
-                'manga',
-                'novel',
-            ]),
-        )
-        .nullish(),
-    article_content_types: z
-        .array(z.enum(['anime', 'manga', 'novel', 'no_content']))
-        .nullish(),
-    review_content_types: z
-        .array(z.enum(['anime', 'manga', 'novel']))
-        .nullish(),
-    article_categories: z
-        .array(z.enum(['original', 'reviews', 'news']))
-        .nullish(),
-    feed_content_types: z
-        .array(z.enum(['collection', 'article', 'comment', 'review']))
-        .nullish(),
+    collection_content_types: z.array(zFeedCollectionContentTypeEnum).nullish(),
+    comment_content_types: z.array(zFeedCommentContentTypeEnum).nullish(),
+    article_content_types: z.array(zFeedArticleContentTypeEnum).nullish(),
+    review_content_types: z.array(zFeedReviewContentTypeEnum).nullish(),
+    article_categories: z.array(zFeedArticleCategoryEnum).nullish(),
+    feed_content_types: z.array(zFeedContentTypeEnum).nullish(),
     only_followed: z.boolean().optional().default(false),
     widgets: z
         .array(zUiFeedWidget)
@@ -2167,35 +2141,12 @@ export const zUiFeedSettingsInput = z.object({
  * UIFeedSettings
  */
 export const zUiFeedSettingsOutput = z.object({
-    collection_content_types: z
-        .array(z.enum(['character', 'person', 'anime', 'manga', 'novel']))
-        .nullish(),
-    comment_content_types: z
-        .array(
-            z.enum([
-                'edit',
-                'collection',
-                'character',
-                'article',
-                'person',
-                'anime',
-                'manga',
-                'novel',
-            ]),
-        )
-        .nullish(),
-    article_content_types: z
-        .array(z.enum(['anime', 'manga', 'novel', 'no_content']))
-        .nullish(),
-    review_content_types: z
-        .array(z.enum(['anime', 'manga', 'novel']))
-        .nullish(),
-    article_categories: z
-        .array(z.enum(['original', 'reviews', 'news']))
-        .nullish(),
-    feed_content_types: z
-        .array(z.enum(['collection', 'article', 'comment', 'review']))
-        .nullish(),
+    collection_content_types: z.array(zFeedCollectionContentTypeEnum).nullish(),
+    comment_content_types: z.array(zFeedCommentContentTypeEnum).nullish(),
+    article_content_types: z.array(zFeedArticleContentTypeEnum).nullish(),
+    review_content_types: z.array(zFeedReviewContentTypeEnum).nullish(),
+    article_categories: z.array(zFeedArticleCategoryEnum).nullish(),
+    feed_content_types: z.array(zFeedContentTypeEnum).nullish(),
     only_followed: z.boolean().optional().default(false),
     widgets: z
         .array(zUiFeedWidget)
@@ -2299,33 +2250,36 @@ export const zUploadTypeEnum = z.enum([
 ]);
 
 /**
- * UserArticleStatsResponse
+ * UserCollectionResponse
  */
-export const zUserArticleStatsResponse = z.object({
-    user: zFollowUserResponse,
-    total_articles: z.number().int(),
-    total_comments: z.number().int(),
-    author_score: z.number().int(),
-    total_likes: z.number().int(),
+export const zUserCollectionResponse = z.object({
+    content_type: zCollectionContentTypeEnum,
+    visibility: zCollectionVisibilityEnum,
+    content_label: z.string().nullable(),
+    labels_order: z.array(z.string()),
+    has_content: z.boolean(),
+    image: z.string().nullable(),
+    reference: z.string(),
+    spoiler: z.boolean(),
+    entries: z.number().int(),
+    title: z.string(),
+    nsfw: z.boolean(),
 });
 
 /**
- * ArticlesTopResponse
+ * UserCollectionsListResponse
  */
-export const zArticlesTopResponse = z.object({
-    authors: z.array(zUserArticleStatsResponse),
-    tags: z.array(zTagResponse),
+export const zUserCollectionsListResponse = z.object({
+    pagination: zPaginationResponse,
+    list: z.array(zUserCollectionResponse),
 });
 
 /**
  * UserCommentsFilterArgs
  */
 export const zUserCommentsFilterArgs = z.object({
-    recommended: z.enum(['yes', 'no', 'maybe']).nullish(),
-    comment_type: z
-        .enum(['all', 'comment', 'review'])
-        .optional()
-        .default('all'),
+    recommended: zReviewRecommendedEnum.nullish(),
+    comment_type: zCommentTypeEnum.optional().default('all'),
     sort: z.array(z.string()).optional().default(['created:desc']),
     first_level_only: z.boolean().optional().default(false),
 });
@@ -2389,6 +2343,160 @@ export const zUserExportResponse = z.object({
 });
 
 /**
+ * UserLink
+ */
+export const zUserLink = z.object({
+    text: z.string().max(64).nullish(),
+    url: z.string().url().min(1).max(255),
+});
+
+/**
+ * UserLinkArgs
+ */
+export const zUserLinkArgs = z.object({
+    links: z.array(zUserLink).max(10),
+});
+
+/**
+ * UserLinkIconEnum
+ */
+export const zUserLinkIconEnum = z.enum([
+    'instagram',
+    'mangainua',
+    'mangalist',
+    'telegram',
+    'threads',
+    'twitter',
+    'discord',
+    'bluesky',
+    'anitube',
+    'dgmanga',
+    'youtube',
+    'github',
+    'custom',
+    'reddit',
+    'steam',
+    'mikai',
+    'zenko',
+    'chess',
+]);
+
+/**
+ * UserLinkResponse
+ */
+export const zUserLinkResponse = z.object({
+    url: z.string(),
+    text: z.string().nullable(),
+    icon: zUserLinkIconEnum,
+});
+
+/**
+ * FollowUserResponse
+ */
+export const zFollowUserResponse = z.object({
+    reference: z.string(),
+    updated: z.number().int().nullable(),
+    created: z.number().int(),
+    description: z.string().nullable(),
+    username: z.string().nullable(),
+    links: z.array(zUserLinkResponse),
+    cover: z.string().nullable(),
+    active: z.boolean(),
+    avatar: z.string(),
+    role: z.string(),
+    is_followed: z.boolean(),
+});
+
+/**
+ * ArticleDocumentResponse
+ */
+export const zArticleDocumentResponse = z.object({
+    data_type: z.literal('article'),
+    author: zFollowUserResponse,
+    tags: z.array(zTagResponse),
+    created: z.number().int(),
+    updated: z.number().int(),
+    comments_count: z.number().int(),
+    vote_score: z.number().int(),
+    my_score: z.number().int(),
+    category: z.string(),
+    trusted: z.boolean(),
+    draft: z.boolean(),
+    views: z.number().int(),
+    title: z.string(),
+    slug: z.string(),
+    content: z
+        .union([
+            zArticleAnimeContentResponse,
+            zArticleMangaNovelContentResponse,
+        ])
+        .nullable(),
+    document: z.array(z.record(z.unknown())),
+});
+
+/**
+ * ArticlePreviewResponse
+ */
+export const zArticlePreviewResponse = z.object({
+    data_type: z.literal('article'),
+    author: zFollowUserResponse,
+    tags: z.array(zTagResponse),
+    created: z.number().int(),
+    updated: z.number().int(),
+    comments_count: z.number().int(),
+    vote_score: z.number().int(),
+    my_score: z.number().int(),
+    category: z.string(),
+    trusted: z.boolean(),
+    draft: z.boolean(),
+    views: z.number().int(),
+    title: z.string(),
+    slug: z.string(),
+    content: z
+        .union([
+            zArticleAnimeContentResponse,
+            zArticleMangaNovelContentResponse,
+        ])
+        .nullable(),
+    preview: z.array(z.record(z.unknown())),
+});
+
+/**
+ * ArticlesListResponse
+ */
+export const zArticlesListResponse = z.object({
+    pagination: zPaginationResponse,
+    list: z.array(zArticlePreviewResponse),
+});
+
+/**
+ * FollowUserPaginationResponse
+ */
+export const zFollowUserPaginationResponse = z.object({
+    pagination: zPaginationResponse,
+    list: z.array(zFollowUserResponse),
+});
+
+/**
+ * UserArticleStatsResponse
+ */
+export const zUserArticleStatsResponse = z.object({
+    user: zFollowUserResponse,
+    total_articles: z.number().int(),
+    total_comments: z.number().int(),
+    author_score: z.number().int(),
+    total_likes: z.number().int(),
+});
+
+/**
+ * ArticlesTopResponse
+ */
+export const zArticlesTopResponse = z.object({
+    authors: z.array(zUserArticleStatsResponse),
+    tags: z.array(zTagResponse),
+});
+
+/**
  * UserResponse
  */
 export const zUserResponse = z.object({
@@ -2397,6 +2505,7 @@ export const zUserResponse = z.object({
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
+    links: z.array(zUserLinkResponse),
     cover: z.string().nullable(),
     active: z.boolean(),
     avatar: z.string(),
@@ -2407,28 +2516,28 @@ export const zUserResponse = z.object({
  * ClientFullResponse
  */
 export const zClientFullResponse = z.object({
-    reference: z.string(),
-    name: z.string(),
-    description: z.string(),
-    verified: z.boolean(),
-    user: zUserResponse,
     created: z.number().int(),
     updated: z.number().int(),
-    secret: z.string(),
+    user: zUserResponse,
+    description: z.string(),
+    reference: z.string(),
+    verified: z.boolean(),
+    name: z.string(),
     endpoint: z.string(),
+    secret: z.string(),
 });
 
 /**
  * ClientResponse
  */
 export const zClientResponse = z.object({
-    reference: z.string(),
-    name: z.string(),
-    description: z.string(),
-    verified: z.boolean(),
-    user: zUserResponse,
     created: z.number().int(),
     updated: z.number().int(),
+    user: zUserResponse,
+    description: z.string(),
+    reference: z.string(),
+    verified: z.boolean(),
+    name: z.string(),
 });
 
 /**
@@ -2531,7 +2640,7 @@ export const zEditResponse = z.object({
     before: z.record(z.unknown()).nullable(),
     system_edit: z.boolean(),
     after: z.record(z.unknown()),
-    content: z.union([
+    content: z.discriminatedUnion('data_type', [
         zAnimeResponse,
         zMangaResponse,
         zNovelResponse,
@@ -2591,7 +2700,11 @@ export const zEditsTopPaginationResponse = z.object({
  */
 export const zHistoryResponse = z.object({
     content: z
-        .union([zAnimeResponse, zMangaResponse, zNovelResponse])
+        .discriminatedUnion('data_type', [
+            zAnimeResponse,
+            zMangaResponse,
+            zNovelResponse,
+        ])
         .nullish(),
     created: z.number().int(),
     updated: z.number().int(),
@@ -2613,8 +2726,8 @@ export const zHistoryPaginationResponse = z.object({
  * NotificationResponse
  */
 export const zNotificationResponse = z.object({
-    initiator_user: zUserResponse.nullable(),
     notification_type: zNotificationTypeEnum,
+    initiator_user: zUserResponse.nullable(),
     created: z.number().int(),
     reference: z.string(),
     seen: z.boolean(),
@@ -2638,6 +2751,7 @@ export const zUserResponseFollowed = z.object({
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
+    links: z.array(zUserLinkResponse),
     cover: z.string().nullable(),
     active: z.boolean(),
     avatar: z.string(),
@@ -2654,6 +2768,7 @@ export const zUserResponseWithRead = z.object({
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
+    links: z.array(zUserLinkResponse),
     cover: z.string().nullable(),
     active: z.boolean(),
     avatar: z.string(),
@@ -2688,6 +2803,7 @@ export const zUserWithEmailResponse = z.object({
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
+    links: z.array(zUserLinkResponse),
     cover: z.string().nullable(),
     active: z.boolean(),
     avatar: z.string(),
@@ -2782,6 +2898,7 @@ export const zWatchResponseBase = z.object({
 export const zAnimeResponseWithWatch = z.object({
     data_type: z.literal('anime'),
     media_type: z.string().nullable(),
+    title_native: z.string().nullable(),
     title_ua: z.string().nullable(),
     title_en: z.string().nullable(),
     title_ja: z.string().nullable(),
@@ -2874,11 +2991,11 @@ export const zCharacterVoicesPaginationResponse = z.object({
  * CollectionContentResponse
  */
 export const zCollectionContentResponse = z.object({
+    content_type: zCollectionContentTypeEnum,
     comment: z.string().nullable(),
     label: z.string().nullable(),
-    content_type: zCollectionContentTypeEnum,
     order: z.number().int(),
-    content: z.union([
+    content: z.discriminatedUnion('data_type', [
         zAnimeResponseWithWatch,
         zMangaResponseWithRead,
         zNovelResponseWithRead,
@@ -2892,13 +3009,13 @@ export const zCollectionContentResponse = z.object({
  */
 export const zCollectionResponse = z.object({
     data_type: z.literal('collection'),
+    content_type: zCollectionContentTypeEnum,
     visibility: zCollectionVisibilityEnum,
     author: zFollowUserResponse,
     labels_order: z.array(z.string()),
     created: z.number().int(),
     updated: z.number().int(),
     comments_count: z.number().int(),
-    content_type: zCollectionContentTypeEnum,
     description: z.string(),
     vote_score: z.number().int(),
     tags: z.array(z.string()),
@@ -2926,6 +3043,7 @@ export const zFavouriteAnimeResponse = z.object({
     favourite_created: z.number().int(),
     data_type: z.literal('anime'),
     media_type: z.string().nullable(),
+    title_native: z.string().nullable(),
     title_ua: z.string().nullable(),
     title_en: z.string().nullable(),
     title_ja: z.string().nullable(),
@@ -2961,13 +3079,13 @@ export const zFavouriteAnimeResponse = z.object({
 export const zFavouriteCollectionResponse = z.object({
     favourite_created: z.number().int(),
     data_type: z.literal('collection'),
+    content_type: zCollectionContentTypeEnum,
     visibility: zCollectionVisibilityEnum,
     author: zFollowUserResponse,
     labels_order: z.array(z.string()),
     created: z.number().int(),
     updated: z.number().int(),
     comments_count: z.number().int(),
-    content_type: zCollectionContentTypeEnum,
     description: z.string(),
     vote_score: z.number().int(),
     tags: z.array(z.string()),
@@ -2991,6 +3109,7 @@ export const zFavouritePaginationResponse = z.object({
             zFavouriteNovelResponse,
             zFavouriteCollectionResponse,
             zFavouriteCharacterResponse,
+            zFavouritePersonResponse,
         ]),
     ),
     pagination: zPaginationResponse,
@@ -3000,6 +3119,7 @@ export const zFavouritePaginationResponse = z.object({
  * FranchiseResponse
  */
 export const zFranchiseResponse = z.object({
+    relations: z.array(zFranchiseRelationResponse),
     anime: z.array(zAnimeResponseWithWatch),
     manga: z.array(zMangaResponseWithRead),
     novel: z.array(zNovelResponseWithRead),
@@ -3031,6 +3151,7 @@ export const zUserResponseWithWatch = z.object({
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
+    links: z.array(zUserLinkResponse),
     cover: z.string().nullable(),
     active: z.boolean(),
     avatar: z.string(),
@@ -3068,6 +3189,43 @@ export const zWatchStatusEnum = z.enum([
     'on_hold',
     'dropped',
 ]);
+
+/**
+ * AnimeSearchArgs
+ */
+export const zAnimeSearchArgs = z.object({
+    years: z
+        .union([
+            z.array(z.tuple([zSeasonEnum, z.number().int().gt(0)])),
+            z.array(z.union([z.number().int().gt(0), z.null()])),
+        ])
+        .optional()
+        .default([null, null]),
+    include_multiseason: z.boolean().optional().default(false),
+    only_translated: z.boolean().optional().default(false),
+    score: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
+        .optional()
+        .default([null, null]),
+    native_score: z
+        .tuple([z.number().int().nullable(), z.number().int().nullable()])
+        .optional()
+        .default([null, null]),
+    media_type: z.array(zAnimeMediaEnum).optional().default([]),
+    rating: z.array(zAnimeAgeRatingEnum).optional().default([]),
+    status: z.array(zContentStatusEnum).optional().default([]),
+    source: z.array(zSourceEnum).optional().default([]),
+    season: z.array(zSeasonEnum).optional().default([]),
+    producers: z.array(z.string()).optional().default([]),
+    studios: z.array(z.string()).optional().default([]),
+    genres: z.array(z.string()).optional().default([]),
+    query: z.string().min(2).max(255).nullish(),
+    sort: z
+        .array(z.string())
+        .optional()
+        .default(['score:desc', 'scored_by:desc']),
+    exclude_watch_status: z.array(zWatchStatusEnum).optional().default([]),
+});
 
 /**
  * AnimeWatchSearchArgs
@@ -3113,9 +3271,144 @@ export const zWatchArgs = z.object({
     episodes: z.number().int().gte(0).lte(10000).optional().default(0),
     rewatches: z.number().int().gte(0).lte(100).optional().default(0),
     score: z.number().int().gte(0).lte(10).optional().default(0),
-    start_date: z.string().datetime().nullish(),
-    end_date: z.string().datetime().nullish(),
+    start_date: z.number().int().nullish(),
+    end_date: z.number().int().nullish(),
     status: zWatchStatusEnum,
+});
+
+/**
+ * RoleResponse
+ */
+export const zAppCommonSchemasPersonRoleResponse = z.object({
+    name_ua: z.string().nullable(),
+    name_en: z.string().nullable(),
+    weight: z.number().int().nullable(),
+    slug: z.string(),
+});
+
+/**
+ * AnimeStaffResponse
+ */
+export const zAnimeStaffResponse = z.object({
+    roles: z.array(zAppCommonSchemasPersonRoleResponse),
+    person: zPersonResponse,
+    weight: z.number().int().nullable(),
+});
+
+/**
+ * AnimeStaffPaginationResponse
+ */
+export const zAnimeStaffPaginationResponse = z.object({
+    pagination: zPaginationResponse,
+    list: z.array(zAnimeStaffResponse),
+});
+
+/**
+ * ContentAuthorResponse
+ */
+export const zContentAuthorResponse = z.object({
+    roles: z.array(zAppCommonSchemasPersonRoleResponse),
+    person: zPersonResponse,
+});
+
+/**
+ * ReadStatsResponse
+ */
+export const zAppCommonSchemasReadReadStatsResponse = z.object({
+    completed: z.number().int().optional().default(0),
+    reading: z.number().int().optional().default(0),
+    on_hold: z.number().int().optional().default(0),
+    dropped: z.number().int().optional().default(0),
+    planned: z.number().int().optional().default(0),
+    score_1: z.number().int().optional().default(0),
+    score_2: z.number().int().optional().default(0),
+    score_3: z.number().int().optional().default(0),
+    score_4: z.number().int().optional().default(0),
+    score_5: z.number().int().optional().default(0),
+    score_6: z.number().int().optional().default(0),
+    score_7: z.number().int().optional().default(0),
+    score_8: z.number().int().optional().default(0),
+    score_9: z.number().int().optional().default(0),
+    score_10: z.number().int().optional().default(0),
+});
+
+/**
+ * MangaInfoResponse
+ */
+export const zMangaInfoResponse = z.object({
+    data_type: z.literal('manga'),
+    review_stats: zReviewStatsResponse,
+    authors: z.array(zContentAuthorResponse),
+    magazines: z.array(zMagazineResponse),
+    external: z.array(zExternalResponse),
+    start_date: z.number().int().nullable(),
+    end_date: z.number().int().nullable(),
+    created: z.number().int().nullable(),
+    updated: z.number().int().nullable(),
+    genres: z.array(zGenreResponse),
+    title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
+    stats: zAppCommonSchemasReadReadStatsResponse,
+    synopsis_en: z.string().nullable(),
+    synopsis_ua: z.string().nullable(),
+    media_type: z.string().nullable(),
+    native_scored_by: z.number().int(),
+    chapters: z.number().int().nullable(),
+    title_en: z.string().nullable(),
+    title_ua: z.string().nullable(),
+    synonyms: z.array(z.string()),
+    comments_count: z.number().int(),
+    has_franchise: z.boolean(),
+    translated_ua: z.boolean(),
+    native_score: z.number(),
+    volumes: z.number().int().nullable(),
+    status: z.string().nullable(),
+    image: z.string().nullable(),
+    year: z.number().int().nullable(),
+    scored_by: z.number().int(),
+    score: z.number(),
+    mal_id: z.number().int(),
+    nsfw: z.boolean(),
+    slug: z.string(),
+});
+
+/**
+ * NovelInfoResponse
+ */
+export const zNovelInfoResponse = z.object({
+    data_type: z.literal('novel'),
+    review_stats: zReviewStatsResponse,
+    authors: z.array(zContentAuthorResponse),
+    magazines: z.array(zMagazineResponse),
+    external: z.array(zExternalResponse),
+    start_date: z.number().int().nullable(),
+    end_date: z.number().int().nullable(),
+    genres: z.array(zGenreResponse),
+    title_original: z.string().nullable(),
+    title_native: z.string().nullable(),
+    stats: zAppCommonSchemasReadReadStatsResponse,
+    synopsis_en: z.string().nullable(),
+    synopsis_ua: z.string().nullable(),
+    media_type: z.string().nullable(),
+    native_scored_by: z.number().int(),
+    chapters: z.number().int().nullable(),
+    title_en: z.string().nullable(),
+    title_ua: z.string().nullable(),
+    updated: z.number().int(),
+    synonyms: z.array(z.string()),
+    comments_count: z.number().int(),
+    has_franchise: z.boolean(),
+    translated_ua: z.boolean(),
+    volumes: z.number().int().nullable(),
+    native_score: z.number(),
+    status: z.string().nullable(),
+    image: z.string().nullable(),
+    year: z.number().int().nullable(),
+    scored_by: z.number().int(),
+    score: z.number(),
+    mal_id: z.number().int(),
+    nsfw: z.boolean(),
+    slug: z.string(),
 });
 
 /**
@@ -3185,139 +3478,6 @@ export const zAppReadSchemasReadStatsResponse = z.object({
     on_hold: z.number().int(),
 });
 
-/**
- * ReadStatsResponse
- */
-export const zAppSchemasReadStatsResponse = z.object({
-    completed: z.number().int().optional().default(0),
-    reading: z.number().int().optional().default(0),
-    on_hold: z.number().int().optional().default(0),
-    dropped: z.number().int().optional().default(0),
-    planned: z.number().int().optional().default(0),
-    score_1: z.number().int().optional().default(0),
-    score_2: z.number().int().optional().default(0),
-    score_3: z.number().int().optional().default(0),
-    score_4: z.number().int().optional().default(0),
-    score_5: z.number().int().optional().default(0),
-    score_6: z.number().int().optional().default(0),
-    score_7: z.number().int().optional().default(0),
-    score_8: z.number().int().optional().default(0),
-    score_9: z.number().int().optional().default(0),
-    score_10: z.number().int().optional().default(0),
-});
-
-/**
- * RoleResponse
- */
-export const zAppSchemasRoleResponse = z.object({
-    name_ua: z.string().nullable(),
-    name_en: z.string().nullable(),
-    weight: z.number().int().nullable(),
-    slug: z.string(),
-});
-
-/**
- * AnimeStaffResponse
- */
-export const zAnimeStaffResponse = z.object({
-    roles: z.array(zAppSchemasRoleResponse),
-    person: zPersonResponse,
-    weight: z.number().int().nullable(),
-});
-
-/**
- * AnimeStaffPaginationResponse
- */
-export const zAnimeStaffPaginationResponse = z.object({
-    pagination: zPaginationResponse,
-    list: z.array(zAnimeStaffResponse),
-});
-
-/**
- * ContentAuthorResponse
- */
-export const zContentAuthorResponse = z.object({
-    roles: z.array(zAppSchemasRoleResponse),
-    person: zPersonResponse,
-});
-
-/**
- * MangaInfoResponse
- */
-export const zMangaInfoResponse = z.object({
-    data_type: z.literal('manga'),
-    review_stats: zReviewStatsResponse,
-    authors: z.array(zContentAuthorResponse),
-    magazines: z.array(zMagazineResponse),
-    external: z.array(zExternalResponse),
-    start_date: z.number().int().nullable(),
-    end_date: z.number().int().nullable(),
-    created: z.number().int().nullable(),
-    updated: z.number().int().nullable(),
-    genres: z.array(zGenreResponse),
-    title_original: z.string().nullable(),
-    stats: zAppSchemasReadStatsResponse,
-    synopsis_en: z.string().nullable(),
-    synopsis_ua: z.string().nullable(),
-    media_type: z.string().nullable(),
-    native_scored_by: z.number().int(),
-    chapters: z.number().int().nullable(),
-    title_en: z.string().nullable(),
-    title_ua: z.string().nullable(),
-    synonyms: z.array(z.string()),
-    comments_count: z.number().int(),
-    has_franchise: z.boolean(),
-    translated_ua: z.boolean(),
-    native_score: z.number(),
-    volumes: z.number().int().nullable(),
-    status: z.string().nullable(),
-    image: z.string().nullable(),
-    year: z.number().int().nullable(),
-    scored_by: z.number().int(),
-    score: z.number(),
-    mal_id: z.number().int(),
-    nsfw: z.boolean(),
-    slug: z.string(),
-});
-
-/**
- * NovelInfoResponse
- */
-export const zNovelInfoResponse = z.object({
-    data_type: z.literal('novel'),
-    review_stats: zReviewStatsResponse,
-    authors: z.array(zContentAuthorResponse),
-    magazines: z.array(zMagazineResponse),
-    external: z.array(zExternalResponse),
-    start_date: z.number().int().nullable(),
-    end_date: z.number().int().nullable(),
-    genres: z.array(zGenreResponse),
-    title_original: z.string().nullable(),
-    stats: zAppSchemasReadStatsResponse,
-    synopsis_en: z.string().nullable(),
-    synopsis_ua: z.string().nullable(),
-    media_type: z.string().nullable(),
-    native_scored_by: z.number().int(),
-    chapters: z.number().int().nullable(),
-    title_en: z.string().nullable(),
-    title_ua: z.string().nullable(),
-    updated: z.number().int(),
-    synonyms: z.array(z.string()),
-    comments_count: z.number().int(),
-    has_franchise: z.boolean(),
-    translated_ua: z.boolean(),
-    volumes: z.number().int().nullable(),
-    native_score: z.number(),
-    status: z.string().nullable(),
-    image: z.string().nullable(),
-    year: z.number().int().nullable(),
-    scored_by: z.number().int(),
-    score: z.number(),
-    mal_id: z.number().int(),
-    nsfw: z.boolean(),
-    slug: z.string(),
-});
-
 export const zNotificationsHeaders = z.object({
     auth: z.string().nullish(),
 });
@@ -3373,7 +3533,7 @@ export const zMalContentPath = z.object({
  *
  * Successful Response
  */
-export const zMalContentResponse = z.union([
+export const zMalContentResponse = z.discriminatedUnion('data_type', [
     zAnimeResponse,
     zMangaResponse,
     zNovelResponse,
@@ -3409,6 +3569,23 @@ export const zGetCollectionsQuery = z.object({
  * Successful Response
  */
 export const zGetCollectionsResponse = zCollectionsListResponse;
+
+export const zGetUserCollectionsHeaders = z.object({
+    auth: z.string().nullish(),
+});
+
+export const zGetUserCollectionsQuery = z.object({
+    content_type: zCollectionContentTypeEnum,
+    content: z.string().nullish(),
+    query: z.string().min(2).max(255).nullish(),
+    page: z.number().int().gt(0).lte(10000).optional().default(1),
+    size: z.number().int().gte(1).lte(100).optional().default(15),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetUserCollectionsResponse = zUserCollectionsListResponse;
 
 export const zCreateCollectionBody = zCollectionArgs;
 
@@ -3461,6 +3638,36 @@ export const zUpdateCollectionPath = z.object({
  * Successful Response
  */
 export const zUpdateCollectionResponse = zCollectionResponse;
+
+export const zDeleteCollectionContentHeaders = z.object({
+    auth: z.string().nullish(),
+});
+
+export const zDeleteCollectionContentPath = z.object({
+    slug: z.string(),
+    reference: z.string().uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteCollectionContentResponse = zUserCollectionResponse;
+
+export const zAddCollectionContentBody = zCollectionContentAddArgs;
+
+export const zAddCollectionContentHeaders = z.object({
+    auth: z.string().nullish(),
+});
+
+export const zAddCollectionContentPath = z.object({
+    slug: z.string(),
+    reference: z.string().uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAddCollectionContentResponse = zUserCollectionResponse;
 
 export const zCharacterInfoPath = z.object({
     slug: z.string(),
@@ -3704,6 +3911,17 @@ export const zGetDigestPath = z.object({
  */
 export const zGetDigestResponse = zDigestResponse;
 
+export const zChangeLinksBody = zUserLinkArgs;
+
+export const zChangeLinksHeaders = z.object({
+    auth: z.string().nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zChangeLinksResponse = zUserResponse;
+
 export const zChangeDescriptionBody = zDescriptionArgs;
 
 export const zChangeDescriptionHeaders = z.object({
@@ -3863,11 +4081,8 @@ export const zGetCommentsListLegacyPath = z.object({
 });
 
 export const zGetCommentsListLegacyQuery = z.object({
-    recommended: z.enum(['yes', 'no', 'maybe']).nullish(),
-    comment_type: z
-        .enum(['all', 'comment', 'review'])
-        .optional()
-        .default('all'),
+    recommended: zReviewRecommendedEnum.nullish(),
+    comment_type: zCommentTypeEnum.optional().default('all'),
     page: z.number().int().gt(0).lte(10000).optional().default(1),
     size: z.number().int().gte(1).lte(100).optional().default(15),
 });
@@ -4827,7 +5042,7 @@ export const zRandomReadNovelPath = z.object({
  *
  * Successful Response
  */
-export const zRandomReadNovelResponse = z.union([
+export const zRandomReadNovelResponse = z.discriminatedUnion('data_type', [
     zMangaResponse,
     zNovelResponse,
 ]);
@@ -5176,15 +5391,10 @@ export const zGetContentEditTodoResponse = z.union([
     zNovelPaginationResponse,
 ]);
 
+export const zGetTodoAnimeListBody = zAnimeTodoArgs;
+
 export const zGetTodoAnimeListQuery = z.object({
     page: z.number().int().gt(0).lte(10000).optional().default(1),
-    title_ua: z.boolean().nullish(),
-    title_en: z.boolean().nullish(),
-    title_original: z.boolean().nullish(),
-    synopsis_ua: z.boolean().nullish(),
-    synopsis_en: z.boolean().nullish(),
-    media_type: zAnimeMediaEnum.nullish(),
-    mal_id: z.number().int().nullish(),
     size: z.number().int().gte(1).lte(100).optional().default(15),
 });
 
@@ -5193,15 +5403,10 @@ export const zGetTodoAnimeListQuery = z.object({
  */
 export const zGetTodoAnimeListResponse = zTodoAnimeListResponse;
 
+export const zGetTodoMangaListBody = zMangaTodoArgs;
+
 export const zGetTodoMangaListQuery = z.object({
     page: z.number().int().gt(0).lte(10000).optional().default(1),
-    title_ua: z.boolean().nullish(),
-    title_en: z.boolean().nullish(),
-    title_original: z.boolean().nullish(),
-    synopsis_ua: z.boolean().nullish(),
-    synopsis_en: z.boolean().nullish(),
-    media_type: zMangaMediaEnum.nullish(),
-    mal_id: z.number().int().nullish(),
     size: z.number().int().gte(1).lte(100).optional().default(15),
 });
 
@@ -5210,15 +5415,10 @@ export const zGetTodoMangaListQuery = z.object({
  */
 export const zGetTodoMangaListResponse = zTodoMangaListResponse;
 
+export const zGetTodoNovelListBody = zNovelTodoArgs;
+
 export const zGetTodoNovelListQuery = z.object({
     page: z.number().int().gt(0).lte(10000).optional().default(1),
-    title_ua: z.boolean().nullish(),
-    title_en: z.boolean().nullish(),
-    title_original: z.boolean().nullish(),
-    synopsis_ua: z.boolean().nullish(),
-    synopsis_en: z.boolean().nullish(),
-    media_type: zNovelMediaEnum.nullish(),
-    mal_id: z.number().int().nullish(),
     size: z.number().int().gte(1).lte(100).optional().default(15),
 });
 
@@ -5227,14 +5427,10 @@ export const zGetTodoNovelListQuery = z.object({
  */
 export const zGetTodoNovelListResponse = zTodoNovelListResponse;
 
+export const zGetTodoCharacterListBody = zCharacterTodoArgs;
+
 export const zGetTodoCharacterListQuery = z.object({
     page: z.number().int().gt(0).lte(10000).optional().default(1),
-    name_ua: z.boolean().nullish(),
-    name_en: z.boolean().nullish(),
-    name_original: z.boolean().nullish(),
-    description_ua: z.boolean().nullish(),
-    content_type: zEditContentToDoEnum.nullish(),
-    content_slug: z.string().nullish(),
     size: z.number().int().gte(1).lte(100).optional().default(15),
 });
 
@@ -5243,13 +5439,10 @@ export const zGetTodoCharacterListQuery = z.object({
  */
 export const zGetTodoCharacterListResponse = zTodoCharacterListResponse;
 
+export const zGetTodoPersonListBody = zPersonTodoArgs;
+
 export const zGetTodoPersonListQuery = z.object({
     page: z.number().int().gt(0).lte(10000).optional().default(1),
-    name_ua: z.boolean().nullish(),
-    name_en: z.boolean().nullish(),
-    name_original: z.boolean().nullish(),
-    content_type: zEditContentToDoEnum.nullish(),
-    content_slug: z.string().nullish(),
     size: z.number().int().gte(1).lte(100).optional().default(15),
 });
 

@@ -1,28 +1,18 @@
-import Card from '@/components/ui/card';
-import {
-    Header,
-    HeaderContainer,
-    HeaderNavButton,
-    HeaderTitle,
-} from '@/components/ui/header';
+import Block from '@/components/ui/block';
+import { Header, HeaderTitle } from '@/components/ui/header';
 
-import ActivityHeatmap from './components/activity-heatmap';
-import ActivityStats from './components/activity-stats';
+import ActivityHeatmap from './activity-heatmap';
+import ActivityStats from './activity-stats';
 
 const UserActivity = () => {
     return (
-        <Card className="p-0 py-4" id="user-activity">
-            <Header className="px-4">
-                <HeaderContainer>
-                    <HeaderTitle variant="h4">Активність</HeaderTitle>
-                </HeaderContainer>
-                <HeaderNavButton />
+        <Block variant="card" id="user-activity">
+            <Header>
+                <HeaderTitle>Активність</HeaderTitle>
             </Header>
-            <div className="px-4">
-                <ActivityHeatmap />
-            </div>
+            <ActivityHeatmap />
             <ActivityStats />
-        </Card>
+        </Block>
     );
 };
 

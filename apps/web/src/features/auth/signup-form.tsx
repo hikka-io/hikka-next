@@ -1,33 +1,38 @@
-import { Turnstile } from '@marsidev/react-turnstile';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { signupMutation } from '@hikka/api';
 
-import { useAppForm } from '@/components/form/use-app-form';
-import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import Spinner from '@/components/ui/spinner';
-import { z } from '@/utils/i18n/zod';
+import { SubmitButton, useAppForm } from '@/components/form';
+import {
+    emailSchema,
+    matchFields,
+    passwordSchema,
+    USERNAME_HINT,
+    usernameSchema,
+} from '@/utils/form-schemas';
+import { z } from '@/utils/i18n-zod';
 import { useRouter } from '@/utils/navigation';
 
+import Captcha from './captcha';
+import GoogleLogin from './google-login';
 import { handleAuthSuccess } from './handle-auth-success';
-import { CAPTCHA_SITE_KEY, useCaptcha } from './hooks/use-captcha';
-import OAuthLogin from './oauth-login';
-import PasswordInput from './password-input';
+import { useCaptcha } from './use-captcha';
 
 const formSchema = z
     .object({
-        email: z.string().email(),
-        password: z.string().min(8),
-        username: z.string().min(3),
-        passwordConfirmation: z.string().min(8),
+        email: emailSchema,
+        password: passwordSchema,
+        username: usernameSchema,
+        passwordConfirmation: z.string(),
     })
-    .refine((data) => data.password === data.passwordConfirmation, {
-        message: 'Паролі не збігаються',
-        path: ['passwordConfirmation'],
-    });
+    .refine(
+        ...matchFields(
+            'password',
+            'passwordConfirmation',
+            'Паролі не збігаються',
+        ),
+    );
 
 const SignupForm = () => {
     const queryClient = useQueryClient();
@@ -63,7 +68,7 @@ const SignupForm = () => {
             username: '',
             passwordConfirmation: '',
         },
-        validators: { onSubmit: formSchema },
+        validators: { onChange: formSchema },
         onSubmit: async ({ value }) => {
             mutationSignup.mutate({
                 body: {
@@ -79,108 +84,75 @@ const SignupForm = () => {
     });
 
     return (
-        <form
-            onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                form.handleSubmit();
-            }}
-            className="space-y-4"
-        >
-            <form.Field
-                name="username"
-                children={(field) => (
-                    <Field>
-                        <FieldLabel htmlFor={field.name}>
-                            Ім&apos;я користувача (нікнейм)
-                        </FieldLabel>
-                        <Input
-                            id={field.name}
+        <form.AppForm>
+            <form.Form className="space-y-4">
+                <form.AppField
+                    name="username"
+                    children={(field) => (
+                        <field.TextField
                             type="text"
-                            placeholder="Введіть Ваше ім'я"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={(e) => field.handleChange(e.target.value)}
+                            label="Ім'я користувача (нікнейм)"
+                            placeholder="Введіть нікнейм"
+                            description={USERNAME_HINT}
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            spellCheck={false}
                         />
-                        <FieldError errors={field.state.meta.errors} />
-                    </Field>
-                )}
-            />
+                    )}
+                />
 
-            <form.Field
-                name="email"
-                children={(field) => (
-                    <Field>
-                        <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                        <Input
-                            id={field.name}
+                <form.AppField
+                    name="email"
+                    children={(field) => (
+                        <field.TextField
                             type="email"
+                            label="Email"
                             placeholder="Введіть ваш email"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={(e) => field.handleChange(e.target.value)}
+                            autoComplete="email"
                         />
-                        <FieldError errors={field.state.meta.errors} />
-                    </Field>
-                )}
-            />
+                    )}
+                />
 
-            <form.Field
-                name="password"
-                children={(field) => (
-                    <Field>
-                        <FieldLabel htmlFor={field.name}>Пароль</FieldLabel>
-                        <PasswordInput
-                            id={field.name}
+                <form.AppField
+                    name="password"
+                    children={(field) => (
+                        <field.PasswordField
+                            label="Пароль"
                             placeholder="Введіть пароль"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={field.handleChange}
+                            autoComplete="new-password"
                         />
-                        <FieldError errors={field.state.meta.errors} />
-                    </Field>
-                )}
-            />
+                    )}
+                />
 
-            <form.Field
-                name="passwordConfirmation"
-                children={(field) => (
-                    <Field>
-                        <FieldLabel htmlFor={field.name}>
-                            Підтвердження паролю
-                        </FieldLabel>
-                        <PasswordInput
-                            id={field.name}
+                <form.AppField
+                    name="passwordConfirmation"
+                    children={(field) => (
+                        <field.PasswordField
+                            label="Підтвердження паролю"
                             placeholder="Повторіть пароль"
-                            value={field.state.value}
-                            onBlur={field.handleBlur}
-                            onChange={field.handleChange}
+                            autoComplete="new-password"
                         />
-                        <FieldError errors={field.state.meta.errors} />
-                    </Field>
-                )}
-            />
+                    )}
+                />
 
-            <Turnstile
-                ref={captchaRef}
-                siteKey={CAPTCHA_SITE_KEY}
-                className="flex justify-center"
-            />
+                <Captcha ref={captchaRef} />
 
-            <Button
-                type="submit"
-                className="w-full"
-                disabled={mutationSignup.isPending || mutationSignup.isSuccess}
-            >
-                {mutationSignup.isPending && <Spinner className="mr-2" />}
-                Зареєструватись
-            </Button>
+                <SubmitButton
+                    className="w-full"
+                    loading={mutationSignup.isPending}
+                    disabled={mutationSignup.isSuccess}
+                >
+                    Зареєструватись
+                </SubmitButton>
 
-            <OAuthLogin
-                disabled={mutationSignup.isPending || mutationSignup.isSuccess}
-                buttonText="Зареєструватись з Google"
-            />
-        </form>
+                <GoogleLogin
+                    disabled={
+                        mutationSignup.isPending || mutationSignup.isSuccess
+                    }
+                    buttonText="Зареєструватись з Google"
+                />
+            </form.Form>
+        </form.AppForm>
     );
 };
 

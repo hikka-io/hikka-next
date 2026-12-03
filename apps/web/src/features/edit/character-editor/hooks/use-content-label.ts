@@ -7,7 +7,7 @@ import {
     novelInfoOptions,
 } from '@hikka/api';
 
-import { useTitle } from '@/features/auth/hooks/use-title';
+import { useTitle } from '@/services/session';
 
 export type LabelContentType = 'anime' | 'manga' | 'novel' | 'character';
 

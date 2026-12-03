@@ -19,7 +19,7 @@ import {
 import { useRouter } from '@/utils/navigation';
 
 import CharacterEditor from '../character-editor/character-editor';
-import { useContentBySlug } from '../hooks/use-content-by-slug';
+import { useContentBySlug } from '../use-content-by-slug';
 import AutoButton from './components/auto-button';
 import EditDescription from './components/edit-description';
 import {
@@ -28,7 +28,7 @@ import {
     getEditParams,
     hasUploadsInProgress,
     isNativeTitleMissing,
-} from './utils/edit-param-utils';
+} from './params/edit-param-utils';
 
 type Props = {
     edit: EditResponse;

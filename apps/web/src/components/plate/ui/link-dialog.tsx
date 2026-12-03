@@ -1,19 +1,19 @@
 import React, { type FC, useCallback, useRef, useState } from 'react';
 
 import { upsertLink } from '@platejs/link';
-import { KEYS } from 'platejs';
+import { KEYS, type TLinkElement } from 'platejs';
 import type { PlateEditor } from 'platejs/react';
 import { useEditorRef } from 'platejs/react';
 import type { BaseRange } from 'slate';
 
-import { useTextForm } from '@/components/form/use-text-form';
+import { useAppForm } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import {
     ResponsiveModal,
     ResponsiveModalContent,
     ResponsiveModalFooter,
 } from '@/components/ui/responsive-modal';
-import { z } from '@/utils/i18n/zod';
+import { z } from '@/utils/i18n-zod';
 
 export const linkFormSchema = z.object({
     url: z.string().url(),
@@ -27,6 +27,25 @@ interface LinkDialogState {
     defaultValues: FormValues;
 }
 
+export function getLinkDialogDefaults(editor: PlateEditor): FormValues {
+    const linkEntry = editor.api.above<TLinkElement>({
+        match: { type: editor.getType(KEYS.link) },
+    });
+
+    if (linkEntry) {
+        const [linkNode, linkPath] = linkEntry;
+
+        return { url: linkNode.url ?? '', text: editor.api.string(linkPath) };
+    }
+
+    const selectedText =
+        editor.selection && !editor.api.isCollapsed()
+            ? editor.api.string(editor.selection)
+            : '';
+
+    return { url: '', text: selectedText };
+}
+
 export function useLinkDialog(editor: PlateEditor) {
     const [state, setState] = useState<LinkDialogState>({
         open: false,
@@ -34,43 +53,12 @@ export function useLinkDialog(editor: PlateEditor) {
     });
     const savedSelection = useRef<BaseRange | null>(null);
 
-    const openInsert = useCallback(() => {
+    const openDialog = useCallback(() => {
         savedSelection.current = editor.selection
             ? { ...editor.selection }
             : null;
 
-        const selectedText =
-            editor.selection && !editor.api.isCollapsed()
-                ? editor.api.string(editor.selection)
-                : '';
-
-        setState({
-            open: true,
-            defaultValues: { url: '', text: selectedText },
-        });
-    }, [editor]);
-
-    const openEdit = useCallback(() => {
-        savedSelection.current = editor.selection
-            ? { ...editor.selection }
-            : null;
-
-        const linkEntry = editor.api.node({
-            match: { type: editor.getType(KEYS.link) },
-        });
-
-        if (!linkEntry) return;
-
-        const [linkNode, linkPath] = linkEntry;
-        const text = editor.api.string(linkPath);
-
-        setState({
-            open: true,
-            defaultValues: {
-                url: (linkNode as { url?: string }).url ?? '',
-                text,
-            },
-        });
+        setState({ open: true, defaultValues: getLinkDialogDefaults(editor) });
     }, [editor]);
 
     const onSubmit = useCallback(
@@ -109,8 +97,7 @@ export function useLinkDialog(editor: PlateEditor) {
     return {
         open: state.open,
         defaultValues: state.defaultValues,
-        openInsert,
-        openEdit,
+        openDialog,
         onSubmit,
         onOpenChange,
     };
@@ -127,7 +114,7 @@ const LinkDialogForm: FC<LinkDialogFormProps> = ({
     onSubmit,
     onClose,
 }) => {
-    const form = useTextForm({
+    const form = useAppForm({
         defaultValues,
         validators: { onSubmit: linkFormSchema },
         onSubmit: async ({ value }) => {
@@ -136,48 +123,43 @@ const LinkDialogForm: FC<LinkDialogFormProps> = ({
     });
 
     return (
-        <form
-            className="contents"
-            onSubmit={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                form.handleSubmit();
-            }}
-        >
-            <div className="-m-4 flex flex-1 flex-col gap-6 overflow-y-scroll p-4">
-                <form.AppField
-                    name="url"
-                    children={(field) => (
-                        <field.TextField
-                            label="Посилання"
-                            placeholder="https://example.com"
-                        />
-                    )}
-                />
-                <form.AppField
-                    name="text"
-                    children={(field) => (
-                        <field.TextField
-                            label="Текст відображення"
-                            placeholder="Введіть текст"
-                        />
-                    )}
-                />
-            </div>
-            <ResponsiveModalFooter>
-                <Button
-                    onClick={onClose}
-                    type="button"
-                    variant="outline"
-                    size="md"
-                >
-                    Скасувати
-                </Button>
-                <Button type="submit" size="md">
-                    Прийняти
-                </Button>
-            </ResponsiveModalFooter>
-        </form>
+        <form.AppForm>
+            <form.Form className="contents">
+                <div className="-m-4 flex flex-1 flex-col gap-6 overflow-y-scroll p-4">
+                    <form.AppField
+                        name="url"
+                        children={(field) => (
+                            <field.TextField
+                                label="Посилання"
+                                placeholder="https://example.com"
+                            />
+                        )}
+                    />
+                    <form.AppField
+                        name="text"
+                        children={(field) => (
+                            <field.TextField
+                                label="Текст відображення"
+                                placeholder="Введіть текст"
+                            />
+                        )}
+                    />
+                </div>
+                <ResponsiveModalFooter>
+                    <Button
+                        onClick={onClose}
+                        type="button"
+                        variant="outline"
+                        size="md"
+                    >
+                        Скасувати
+                    </Button>
+                    <Button type="submit" size="md">
+                        Прийняти
+                    </Button>
+                </ResponsiveModalFooter>
+            </form.Form>
+        </form.AppForm>
     );
 };
 
@@ -208,14 +190,9 @@ export function LinkDialog({
     );
 }
 
-export interface LinkDialogApi {
-    openInsert: () => void;
-    openEdit: () => void;
-}
+const linkDialogRegistry = new WeakMap<object, () => void>();
 
-const linkDialogRegistry = new WeakMap<object, LinkDialogApi>();
-
-export function getLinkDialog(editor: object): LinkDialogApi | undefined {
+export function getLinkDialog(editor: object): (() => void) | undefined {
     return linkDialogRegistry.get(editor);
 }
 
@@ -228,15 +205,12 @@ export function LinkDialogProvider({
     const dialog = useLinkDialog(editor);
 
     React.useEffect(() => {
-        linkDialogRegistry.set(editor, {
-            openInsert: dialog.openInsert,
-            openEdit: dialog.openEdit,
-        });
+        linkDialogRegistry.set(editor, dialog.openDialog);
 
         return () => {
             linkDialogRegistry.delete(editor);
         };
-    }, [editor, dialog.openInsert, dialog.openEdit]);
+    }, [editor, dialog.openDialog]);
 
     return (
         <>

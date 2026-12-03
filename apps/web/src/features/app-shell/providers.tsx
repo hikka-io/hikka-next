@@ -1,16 +1,15 @@
 import type { FC, PropsWithChildren } from 'react';
 
-import { uk } from 'date-fns/locale';
-import { setDefaultOptions } from 'date-fns/setDefaultOptions';
+import { applyDefaultLocale } from '@hikka/core';
 
 import { TooltipProvider } from '@/components/ui/tooltip';
-import EffectsManager from '@/features/effects/effects-manager';
-import ThemeProvider from '@/services/providers/theme-provider';
+import { EffectsManager } from '@/features/effects';
+import ThemeProvider from '@/services/theme-provider';
 
 import UIStylesSyncer from './ui-styles-syncer';
 import VisualViewportSyncer from './visual-viewport-syncer';
 
-setDefaultOptions({ locale: uk });
+applyDefaultLocale();
 
 type Props = PropsWithChildren & {
     serverTheme?: 'light' | 'dark' | 'system' | null;
@@ -24,7 +23,7 @@ const Providers: FC<Props> = ({ children, serverTheme }) => {
             enableSystem
             disableTransitionOnChange
         >
-            <TooltipProvider delayDuration={0}>
+            <TooltipProvider delay={0}>
                 <UIStylesSyncer />
                 <VisualViewportSyncer />
                 <EffectsManager />

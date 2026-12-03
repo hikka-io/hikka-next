@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import type { MainContentTypeEnum } from '@hikka/api';
+import { MainContentTypeEnum } from '@hikka/api';
 
-import { createServerHikkaClient } from '@/utils/cookies/headers';
 import {
     buildSitemapIndexXml,
+    createSitemapClient,
     fetchSitemapEntries,
     getSitemapPageCount,
     getSlicedLastmod,
@@ -14,13 +14,17 @@ import {
 } from '@/utils/sitemap';
 import { getSiteUrl } from '@/utils/url';
 
-const TYPES: MainContentTypeEnum[] = ['anime', 'manga', 'novel'];
+const TYPES: MainContentTypeEnum[] = [
+    MainContentTypeEnum.ANIME,
+    MainContentTypeEnum.MANGA,
+    MainContentTypeEnum.NOVEL,
+];
 
 export const Route = createFileRoute('/sitemap.xml')({
     server: {
         handlers: {
             GET: async () => {
-                const client = createServerHikkaClient();
+                const client = createSitemapClient();
                 const siteUrl = getSiteUrl();
 
                 const typeEntries = await Promise.all(

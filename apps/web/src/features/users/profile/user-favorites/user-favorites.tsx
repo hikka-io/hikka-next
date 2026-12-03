@@ -8,55 +8,49 @@ import {
     type FavouriteContentTypeEnum,
     serviceUserStatsOptions,
 } from '@hikka/api';
+import { CONTENT_TYPES } from '@hikka/core';
 
-import MaterialSymbolsAnimatedImages from '@/components/icons/material-symbols/MaterialSymbolsAnimatedImages';
-import MaterialSymbolsFace3 from '@/components/icons/material-symbols/MaterialSymbolsFace3';
-import MaterialSymbolsMenuBookRounded from '@/components/icons/material-symbols/MaterialSymbolsMenuBookRounded';
-import MaterialSymbolsPalette from '@/components/icons/material-symbols/MaterialSymbolsPalette';
+import { CONTENT_TYPE_ICONS } from '@/components/icons/content-type-icons';
 import MaterialSymbolsStack from '@/components/icons/material-symbols/MaterialSymbolsStack';
 import Block from '@/components/ui/block';
 import { type ChipTabOption, ChipTabs } from '@/components/ui/chip-tabs';
 import EmptyState from '@/components/ui/empty-state';
-import {
-    Header,
-    HeaderContainer,
-    HeaderNavButton,
-    HeaderTitle,
-} from '@/components/ui/header';
-import { useSession } from '@/features/auth/hooks/use-session';
+import { Header, HeaderTitle } from '@/components/ui/header';
+import { useSession } from '@/services/session';
 import { useParams } from '@/utils/navigation';
 
-import Anime from './components/favorite-anime';
-import Character from './components/favorite-characters';
-import Collections from './components/favorite-collections';
-import Manga from './components/favorite-manga';
-import Novel from './components/favorite-novel';
+import FavoriteSection from './favorite-section';
 
 const CONTENT_OPTIONS: ChipTabOption<FavouriteContentTypeEnum>[] = [
     {
-        label: 'Аніме',
+        label: CONTENT_TYPES[ContentTypeEnum.ANIME].plural,
         value: ContentTypeEnum.ANIME,
-        icon: MaterialSymbolsAnimatedImages,
+        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.ANIME],
     },
     {
-        label: 'Манґа',
+        label: CONTENT_TYPES[ContentTypeEnum.MANGA].plural,
         value: ContentTypeEnum.MANGA,
-        icon: MaterialSymbolsPalette,
+        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.MANGA],
     },
     {
-        label: 'Ранобе',
+        label: CONTENT_TYPES[ContentTypeEnum.NOVEL].plural,
         value: ContentTypeEnum.NOVEL,
-        icon: MaterialSymbolsMenuBookRounded,
+        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.NOVEL],
     },
     {
-        label: 'Персонажі',
+        label: CONTENT_TYPES[ContentTypeEnum.CHARACTER].plural,
         value: ContentTypeEnum.CHARACTER,
-        icon: MaterialSymbolsFace3,
+        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.CHARACTER],
     },
     {
-        label: 'Колекції',
+        label: CONTENT_TYPES[ContentTypeEnum.PERSON].plural,
+        value: ContentTypeEnum.PERSON,
+        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.PERSON],
+    },
+    {
+        label: CONTENT_TYPES[ContentTypeEnum.COLLECTION].plural,
         value: ContentTypeEnum.COLLECTION,
-        icon: MaterialSymbolsStack,
+        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.COLLECTION],
     },
 ];
 
@@ -65,25 +59,30 @@ type Props = {
     type?: FavouriteContentTypeEnum;
 };
 
-const Favorites: FC<Props> = ({ extended, type }) => {
+const UserFavorites: FC<Props> = ({ extended, type }) => {
     const [content, setContent] = useState<FavouriteContentTypeEnum>(
         type ?? ContentTypeEnum.ANIME,
     );
     const params = useParams();
     const navigate = useNavigate();
 
-    const { data: stats } = useQuery({
-        ...serviceUserStatsOptions({
+    const { data: stats } = useQuery(
+        serviceUserStatsOptions({
             path: { username: String(params.username) },
         }),
-        enabled: !!params.username,
-    });
+    );
 
     const { user: loggedUser } = useSession();
     const isOwner =
         !!loggedUser?.username && loggedUser.username === params.username;
 
     const counts = stats?.favourites_count;
+    const total = counts
+        ? CONTENT_OPTIONS.reduce(
+              (sum, option) => sum + (counts[option.value] ?? 0),
+              0,
+          )
+        : undefined;
     // Empty categories are dropped for visitors; the owner keeps every tab.
     const visibleOptions =
         counts && !isOwner
@@ -114,32 +113,13 @@ const Favorites: FC<Props> = ({ extended, type }) => {
         }
     };
 
-    const getComponent = () => {
-        switch (activeContent) {
-            case ContentTypeEnum.ANIME:
-                return <Anime extended={extended} />;
-            case ContentTypeEnum.CHARACTER:
-                return <Character extended={extended} />;
-            case ContentTypeEnum.MANGA:
-                return <Manga extended={extended} />;
-            case ContentTypeEnum.NOVEL:
-                return <Novel extended={extended} />;
-            case ContentTypeEnum.COLLECTION:
-                return <Collections extended={extended} />;
-            default:
-                return null;
-        }
-    };
-
     if (!activeContent) {
         if (!extended) return null;
 
         return (
             <Block id="user-favorites">
                 <Header>
-                    <HeaderContainer>
-                        <HeaderTitle variant="h2">Улюблені</HeaderTitle>
-                    </HeaderContainer>
+                    <HeaderTitle size="page">Улюблені</HeaderTitle>
                 </Header>
                 <EmptyState
                     bordered
@@ -153,25 +133,34 @@ const Favorites: FC<Props> = ({ extended, type }) => {
 
     return (
         <Block id="user-favorites">
-            <Header
-                to={!extended ? `/u/${params.username}/favorites` : undefined}
-                search={!extended ? { type: activeContent } : undefined}
-            >
-                <HeaderContainer>
-                    <HeaderTitle variant={extended ? 'h2' : 'h3'}>
-                        Улюблені
-                    </HeaderTitle>
-                </HeaderContainer>
-                <HeaderNavButton />
+            <Header>
+                <HeaderTitle
+                    size={extended ? 'page' : 'section'}
+                    to={
+                        !extended
+                            ? `/u/${params.username}/favorites`
+                            : undefined
+                    }
+                    search={!extended ? { type: activeContent } : undefined}
+                    count={!extended ? total : undefined}
+                    countPending={!extended && !stats}
+                >
+                    Улюблені
+                </HeaderTitle>
             </Header>
             <ChipTabs
                 options={options}
                 value={activeContent}
                 onValueChange={handleContentChange}
             />
-            {getComponent()}
+            <FavoriteSection
+                key={activeContent}
+                type={activeContent}
+                extended={extended}
+                total={counts?.[activeContent]}
+            />
         </Block>
     );
 };
 
-export default Favorites;
+export default UserFavorites;

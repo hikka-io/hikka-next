@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import MDViewer from '@/components/markdown/viewer/md-viewer';
+import MDViewer from '@/components/markdown/md-viewer';
 import SpoilerText from '@/features/entities/characters/spoiler-text';
 import {
     FIRST_TITLE_TYPES,
@@ -8,7 +8,7 @@ import {
 } from '@/utils/constants/character';
 
 import ContentLabel from '../character-editor/components/content-label';
-import type { FirstTitleValue } from '../edit-forms/utils/edit-param-utils';
+import type { FirstTitleValue } from '../edit-forms/params/edit-param-utils';
 
 type Props = {
     field: string;

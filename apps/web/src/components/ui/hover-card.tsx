@@ -1,46 +1,57 @@
-import type * as React from 'react';
+import { PreviewCard as PreviewCardPrimitive } from '@base-ui/react/preview-card';
 
-import { HoverCard as HoverCardPrimitive } from 'radix-ui';
-
+import { STAY_ON_AXIS } from '@/components/ui/popup-positioning';
 import { cn } from '@/utils/cn';
 
-const HoverCardPortal = HoverCardPrimitive.Portal;
+const HoverCardPortal = PreviewCardPrimitive.Portal;
 
-const HoverCardArrow = HoverCardPrimitive.Arrow;
+const HoverCardArrow = PreviewCardPrimitive.Arrow;
 
-function HoverCard({
-    ...props
-}: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
-    return <HoverCardPrimitive.Root data-slot="hover-card" {...props} />;
+function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
+    return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />;
 }
 
-function HoverCardTrigger({
-    ...props
-}: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {
+function HoverCardTrigger({ ...props }: PreviewCardPrimitive.Trigger.Props) {
     return (
-        <HoverCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />
+        <PreviewCardPrimitive.Trigger
+            data-slot="hover-card-trigger"
+            {...props}
+        />
     );
 }
 
 function HoverCardContent({
     className,
     align = 'center',
+    alignOffset = 0,
+    side = 'bottom',
     sideOffset = 4,
     ...props
-}: React.ComponentProps<typeof HoverCardPrimitive.Content>) {
+}: PreviewCardPrimitive.Popup.Props &
+    Pick<
+        PreviewCardPrimitive.Positioner.Props,
+        'align' | 'alignOffset' | 'side' | 'sideOffset'
+    >) {
     return (
-        <HoverCardPrimitive.Portal data-slot="hover-card-portal">
-            <HoverCardPrimitive.Content
-                data-slot="hover-card-content"
+        <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
+            <PreviewCardPrimitive.Positioner
                 align={align}
+                alignOffset={alignOffset}
+                side={side}
                 sideOffset={sideOffset}
-                className={cn(
-                    'data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 z-50 w-64 origin-(--radix-hover-card-content-transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden data-[state=closed]:animate-out data-[state=open]:animate-in',
-                    className,
-                )}
-                {...props}
-            />
-        </HoverCardPrimitive.Portal>
+                collisionAvoidance={STAY_ON_AXIS}
+                className="isolate z-50"
+            >
+                <PreviewCardPrimitive.Popup
+                    data-slot="hover-card-content"
+                    className={cn(
+                        'z-50 w-64 origin-(--transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden transition-[opacity,scale,translate] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 data-[side=bottom]:data-starting-style:-translate-y-1 data-[side=bottom]:data-ending-style:-translate-y-1 data-[side=top]:data-starting-style:translate-y-1 data-[side=top]:data-ending-style:translate-y-1 data-[side=left]:data-starting-style:translate-x-1 data-[side=left]:data-ending-style:translate-x-1 data-[side=right]:data-starting-style:-translate-x-1 data-[side=right]:data-ending-style:-translate-x-1',
+                        className,
+                    )}
+                    {...props}
+                />
+            </PreviewCardPrimitive.Positioner>
+        </PreviewCardPrimitive.Portal>
     );
 }
 

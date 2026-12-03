@@ -1,26 +1,27 @@
 import type { FC } from 'react';
 
-import type { Locale } from 'date-fns';
-
 import { RoleBadge } from '@/components/badges';
 import RelativeTime from '@/components/relative-time';
-import { Label } from '@/components/ui/label';
+import { Label, labelVariants } from '@/components/ui/label';
+import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
 
 type Props = {
     username: string | null;
     created: number;
     role?: string | null;
-    locale?: Locale;
 };
 
-const AuthorMetaRow: FC<Props> = ({ username, created, role, locale }) => {
+const AuthorMetaRow: FC<Props> = ({ username, created, role }) => {
     return (
         <div className="flex min-w-0 items-center gap-2">
             {username ? (
-                <Label asChild className="truncate">
-                    <Link to={`/u/${username}`}>{username}</Link>
-                </Label>
+                <Link
+                    to={`/u/${username}`}
+                    className={cn(labelVariants(), 'truncate')}
+                >
+                    {username}
+                </Link>
             ) : (
                 <Label className="truncate text-muted-foreground">
                     Видалений користувач
@@ -28,7 +29,7 @@ const AuthorMetaRow: FC<Props> = ({ username, created, role, locale }) => {
             )}
             <RoleBadge role={role} variant="inline" />
             <div className="size-1 shrink-0 rounded-full bg-muted-foreground" />
-            <RelativeTime value={created} locale={locale} />
+            <RelativeTime value={created} />
         </div>
     );
 };

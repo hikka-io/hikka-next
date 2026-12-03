@@ -18,8 +18,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useSession } from '@/features/auth/hooks/use-session';
-import { invalidateFollow } from '@/utils/api/invalidate-content-state';
+import { useSession } from '@/services/session';
+import { applyFollowChange } from '@/utils/api/invalidate-content-state';
 
 type Props = {
     author: FollowUserResponse;
@@ -36,7 +36,10 @@ const FeedItemMenu: FC<Props> = ({ author, shareUrl }) => {
         ...followMutation(),
         onSuccess: (_data, { path }) => {
             setIsFollowed(true);
-            invalidateFollow(queryClient, path.username);
+            applyFollowChange(queryClient, {
+                username: path.username,
+                is_followed: true,
+            });
         },
     });
 
@@ -44,7 +47,10 @@ const FeedItemMenu: FC<Props> = ({ author, shareUrl }) => {
         ...unfollowMutation(),
         onSuccess: (_data, { path }) => {
             setIsFollowed(false);
-            invalidateFollow(queryClient, path.username);
+            applyFollowChange(queryClient, {
+                username: path.username,
+                is_followed: false,
+            });
         },
     });
 
@@ -74,15 +80,17 @@ const FeedItemMenu: FC<Props> = ({ author, shareUrl }) => {
 
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="shrink-0 text-muted-foreground"
-                    aria-label="Більше"
-                >
-                    <MaterialSymbolsMoreHoriz />
-                </Button>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="shrink-0 text-muted-foreground"
+                        aria-label="Більше"
+                    />
+                }
+            >
+                <MaterialSymbolsMoreHoriz />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
                 <DropdownMenuItem onClick={handleCopy}>

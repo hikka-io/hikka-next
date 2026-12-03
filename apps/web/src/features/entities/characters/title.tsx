@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { characterInfoOptions } from '@hikka/api';
 
 import { usePageTitleAnchor } from '@/features/app-shell';
-import { useTitle } from '@/features/auth/hooks/use-title';
+import { useTitle } from '@/services/session';
 import { useParams } from '@/utils/navigation';
 
-const Title = () => {
+const CharacterTitle = () => {
     const params = useParams();
     const { data: character } = useQuery(
         characterInfoOptions({ path: { slug: String(params.slug) } }),
@@ -22,7 +22,9 @@ const Title = () => {
         <div className="flex flex-col gap-4">
             <div className="flex justify-between gap-4">
                 <div>
-                    <h2 ref={titleAnchor}>{title}</h2>
+                    <h1 ref={titleAnchor} className="font-bold text-2xl">
+                        {title}
+                    </h1>
                     <p className="text-muted-foreground text-sm">
                         {character.name_ja}
                     </p>
@@ -32,4 +34,4 @@ const Title = () => {
     );
 };
 
-export default Title;
+export default CharacterTitle;

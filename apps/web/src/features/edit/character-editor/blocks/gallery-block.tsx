@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
+import { arrayMove } from '@dnd-kit/helpers';
 
 import { useFormContext } from '@/components/form/form-context';
 import Spinner from '@/components/ui/spinner';
@@ -41,18 +41,17 @@ const GalleryBlock: FC<Props> = ({ uploading }) => {
                         error={field.state.meta.errors[0]}
                     >
                         <SortableList
-                            id="character-media"
                             items={media.map(({ url }) => url)}
-                            strategy={rectSortingStrategy}
                             onMove={(from, to) =>
                                 field.handleChange(arrayMove(media, from, to))
                             }
                         >
                             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                                {media.map((item) => (
+                                {media.map((item, index) => (
                                     <GalleryItem
                                         key={item.url}
                                         item={item}
+                                        index={index}
                                         onChange={(changes) =>
                                             field.handleChange(
                                                 media.map((entry) =>
