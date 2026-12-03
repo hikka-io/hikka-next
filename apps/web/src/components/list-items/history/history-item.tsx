@@ -75,17 +75,17 @@ const HistoryItem: FC<Props> = ({ data, size, withUser, timeZone }) => {
                         render={
                             <time
                                 dateTime={new Date(
-                                    data.created * 1000,
+                                    data.updated * 1000,
                                 ).toISOString()}
                                 className="ml-auto shrink-0 text-muted-foreground text-xs tabular-nums opacity-60"
                                 suppressHydrationWarning
                             />
                         }
                     >
-                        {formatHistoryTime(data.created, timeZone)}
+                        {formatHistoryTime(data.updated, timeZone)}
                     </TooltipTrigger>
                     <TooltipContent>
-                        {formatTimeAgo(data.created, Date.now())}
+                        {formatTimeAgo(data.updated, Date.now())}
                     </TooltipContent>
                 </Tooltip>
             </div>

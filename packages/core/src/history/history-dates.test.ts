@@ -5,10 +5,10 @@ import { formatHistoryTime, groupHistoryByDay } from './history-dates';
 const TIME_ZONE = 'Europe/Kyiv';
 const NOW = Date.UTC(2026, 9, 1, 9);
 const at = (...args: [number, number, number, number, number?]) => ({
-    created: Date.UTC(...args) / 1000,
+    updated: Date.UTC(...args) / 1000,
 });
 
-const summary = (items: { created: number }[], timeZone = TIME_ZONE) =>
+const summary = (items: { updated: number }[], timeZone = TIME_ZONE) =>
     groupHistoryByDay(items, NOW, timeZone).map(
         ({ key, label, detail, items: dayItems }) => ({
             key,
