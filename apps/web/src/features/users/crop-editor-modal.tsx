@@ -32,6 +32,8 @@ type BodyProps = {
     file: File;
     type: UploadTypeEnum;
     onClose: () => void;
+    /** Image is used by the caller, user profile is not changed. */
+    onUploaded?: (url: string) => void;
 };
 
 type Props = {
@@ -39,6 +41,9 @@ type Props = {
     onOpenChange: (open: boolean) => void;
     file: File | null;
     type: UploadTypeEnum;
+    /** Image is used by the caller, user profile is not changed. */
+    onUploaded?: (url: string) => void;
+    title?: string;
 };
 
 const CROP_PARAMS = {
@@ -52,9 +57,20 @@ const CROP_PARAMS = {
         height: 400,
         border: 50,
     },
+    // Poster ratio of the character cover
+    character_image: {
+        width: 560,
+        height: 800,
+        border: [50, 30],
+    },
 };
 
-const CropEditorModalBody: FC<BodyProps> = ({ file, type, onClose }) => {
+const CropEditorModalBody: FC<BodyProps> = ({
+    file,
+    type,
+    onClose,
+    onUploaded,
+}) => {
     const queryClient = useQueryClient();
     const { user: loggedUser } = useSession();
 
@@ -64,7 +80,12 @@ const CropEditorModalBody: FC<BodyProps> = ({ file, type, onClose }) => {
     const uploadImageMutation = useMutation({
         ...uploadImageMutation_(),
         meta: MUTATION_META_SKIP_ERROR_TOAST,
-        onSuccess: () => {
+        onSuccess: (data) => {
+            if (onUploaded) {
+                onUploaded(data.url);
+                return;
+            }
+
             const successMessage =
                 type === UploadTypeEnum.AVATAR
                     ? 'Ви успішно оновили свій аватар.'
@@ -81,10 +102,14 @@ const CropEditorModalBody: FC<BodyProps> = ({ file, type, onClose }) => {
             );
         },
         onSettled: () => {
-            invalidateSession(queryClient);
-            if (loggedUser) {
-                invalidateUserProfile(queryClient, loggedUser.username);
+            if (!onUploaded) {
+                invalidateSession(queryClient);
+
+                if (loggedUser) {
+                    invalidateUserProfile(queryClient, loggedUser.username);
+                }
             }
+
             onClose();
         },
     });
@@ -114,7 +139,7 @@ const CropEditorModalBody: FC<BodyProps> = ({ file, type, onClose }) => {
                                     'pointer-events-none',
                             )}
                             image={file}
-                            {...CROP_PARAMS[type as 'avatar' | 'cover']}
+                            {...CROP_PARAMS[type as keyof typeof CROP_PARAMS]}
                             color={[0, 0, 0, 0.7]}
                             scale={scale / 100}
                             rotate={0}
@@ -151,16 +176,21 @@ const CropEditorModalBody: FC<BodyProps> = ({ file, type, onClose }) => {
     );
 };
 
-const CropEditorModal: FC<Props> = ({ open, onOpenChange, file, type }) => (
+const CropEditorModal: FC<Props> = ({
+    open,
+    onOpenChange,
+    file,
+    type,
+    onUploaded,
+    title = 'Редагувати медіафайл',
+}) => (
     <ResponsiveModal open={open} onOpenChange={onOpenChange} mobile="page">
-        <ResponsiveModalContent
-            className="md:max-w-lg!"
-            title="Редагувати медіафайл"
-        >
+        <ResponsiveModalContent className="md:max-w-lg!" title={title}>
             {file && (
                 <CropEditorModalBody
                     file={file}
                     type={type}
+                    onUploaded={onUploaded}
                     onClose={() => onOpenChange(false)}
                 />
             )}

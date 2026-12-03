@@ -235,7 +235,7 @@ import type {
     CharacterAnimeResponse2,
     CharacterInfoData,
     CharacterInfoError,
-    CharacterInfoResponse,
+    CharacterInfoResponse2,
     CharacterMangaData,
     CharacterMangaError,
     CharacterMangaResponse2,
@@ -1260,9 +1260,9 @@ export const characterInfoQueryKey = (options: Options<CharacterInfoData>) =>
  */
 export const characterInfoOptions = (options: Options<CharacterInfoData>) =>
     queryOptions<
-        CharacterInfoResponse,
+        CharacterInfoResponse2,
         CharacterInfoError,
-        CharacterInfoResponse,
+        CharacterInfoResponse2,
         ReturnType<typeof characterInfoQueryKey>
     >({
         queryFn: async ({ queryKey, signal }) => {

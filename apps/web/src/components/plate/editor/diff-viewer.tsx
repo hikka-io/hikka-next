@@ -146,7 +146,9 @@ function DiffLeaf({ children, ...props }: PlateLeafProps) {
 // Mirror the markdown editor's element plugins (base/static variants) so the
 // diff renders descriptions with the same nodes the editor produces — no
 // video/image kits, which descriptions never contain.
-const plugins = [
+// Built on use: this module is part of an import cycle with the editor kits, so
+// they may not be initialized yet when it's evaluated.
+const getPlugins = () => [
     ...MarkdownElementsStaticKit,
     ...BaseBasicMarksKit,
     ...BaseStrikethroughKit,
@@ -176,7 +178,7 @@ export function DiffViewer({ current, previous, className }: DiffProps) {
     const diffValue = React.useMemo(() => {
         const editor = createPlateEditor({
             nodeId: false,
-            plugins,
+            plugins: getPlugins(),
         });
 
         const currentValue = editor
@@ -197,7 +199,7 @@ export function DiffViewer({ current, previous, className }: DiffProps) {
     const editor = usePlateEditor(
         {
             nodeId: false,
-            plugins,
+            plugins: getPlugins(),
             value: diffValue,
         },
         [diffValue],

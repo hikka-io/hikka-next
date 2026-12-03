@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import {
+    type CharacterInfoResponse,
+    ContentTypeEnum,
     createEditMutation,
     type EditContentTypeEnum,
     EditStatusEnum,
@@ -21,14 +23,18 @@ import {
 import Spinner from '@/components/ui/spinner';
 import { invalidateEdits } from '@/utils/api/invalidate-content-state';
 
+import CharacterEditor from '../character-editor/character-editor';
+import EditDescription from '../edit-forms/components/edit-description';
 import EditFormFields from '../edit-forms/edit-form-fields';
 import {
+    getCreateEditBody,
     getEditFormDefaults,
     getEditGroups,
-    getEditParamSlugs,
     getEditParams,
-    getFilteredEditParams,
+    hasEditChanges,
+    hasUploadsInProgress,
     isNativeTitleMissing,
+    NO_CHANGES_MESSAGE,
 } from '../edit-forms/params/edit-param-utils';
 import type { EditMainContent } from '../types';
 import { useContentBySlug } from '../use-content-by-slug';
@@ -60,7 +66,9 @@ const QuickEditForm: FC<FormProps> = ({
 
     const params = getEditParams(content_type)!;
     const groups = getEditGroups(content_type)!;
-    const paramSlugs = getEditParamSlugs(params);
+    const [defaultValues] = useState(() =>
+        getEditFormDefaults(content, params, true),
+    );
     const nativeTitleMissing = isNativeTitleMissing(content_type, content);
 
     const mutation = useMutation({
@@ -82,12 +90,30 @@ const QuickEditForm: FC<FormProps> = ({
     });
 
     const form = useAppForm({
-        defaultValues: getEditFormDefaults(content, true),
+        defaultValues,
+        onSubmitInvalid: () => {
+            setPendingAuto(null);
+            toast.error('Перевірте поля з помилками');
+        },
         onSubmit: async ({ value }) => {
+            if (hasUploadsInProgress(params, value)) {
+                toast.error('Дочекайтеся завантаження зображень');
+                setPendingAuto(null);
+                return;
+            }
+
+            const changes = getCreateEditBody(params, value, defaultValues);
+
+            if (!hasEditChanges(changes)) {
+                toast.error(NO_CHANGES_MESSAGE);
+                setPendingAuto(null);
+                return;
+            }
+
             mutation.mutate({
                 path: { content_type, slug },
                 body: {
-                    after: { ...getFilteredEditParams(paramSlugs, value) },
+                    ...changes,
                     auto: value.auto || false,
                     description: value.description,
                 },
@@ -112,14 +138,27 @@ const QuickEditForm: FC<FormProps> = ({
                 }}
             >
                 <div className="-m-4 flex flex-1 flex-col gap-6 overflow-y-scroll p-4 [--plate-sticky-top:-1rem]">
-                    <EditFormFields
-                        params={params}
-                        groups={groups}
-                        mode="edit"
-                        nativeTitleMissing={nativeTitleMissing}
-                        defaultOpen
-                        bleed
-                    />
+                    {content_type === ContentTypeEnum.CHARACTER ? (
+                        <CharacterEditor
+                            character={content as CharacterInfoResponse}
+                            nativeTitleMissing={nativeTitleMissing}
+                            compact
+                        >
+                            <EditDescription
+                                mode="edit"
+                                className="-mx-4 rounded-none border-x-0 md:mx-0 md:rounded-lg md:border-x"
+                            />
+                        </CharacterEditor>
+                    ) : (
+                        <EditFormFields
+                            params={params}
+                            groups={groups}
+                            mode="edit"
+                            nativeTitleMissing={nativeTitleMissing}
+                            defaultOpen
+                            bleed
+                        />
+                    )}
                 </div>
                 <ResponsiveModalFooter>
                     <Button

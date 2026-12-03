@@ -11,6 +11,8 @@ interface ImportMetaEnv {
     readonly VITE_IMGPROXY_URL?: string;
     /** Local development only: see `features/auth/captcha-config.ts`. */
     readonly VITE_CAPTCHA_BYPASS?: string;
+    // TODO: Used only for local testing with s3-like bucket simulation
+    readonly VITE_LOCAL_CDN_URL?: string;
 }
 
 interface ImportMeta {

@@ -7,6 +7,7 @@ import { PlateElement, useSelected } from 'platejs/react';
 import { Button } from '@/components/ui/button';
 import Image from '@/components/ui/image';
 import { cn } from '@/utils/cn';
+import { getImageUrl } from '@/utils/imgproxy';
 
 import type { TImageElement } from '../editor/plate-types';
 import { ImageGroupContext } from './image-group-context';

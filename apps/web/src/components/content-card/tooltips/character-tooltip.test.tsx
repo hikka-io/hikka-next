@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     type CharacterAnimeResponse,
-    type CharacterCountResponse,
+    type CharacterInfoResponse,
     ContentTypeEnum,
     characterInfoOptions,
 } from '@hikka/api';
@@ -78,7 +78,7 @@ describe('CharacterTooltip anime poster', () => {
                 slug: SLUG,
                 image: null,
                 description_ua: 'Опис',
-            } as unknown as CharacterCountResponse,
+            } as unknown as CharacterInfoResponse,
         );
         queryClient.setQueryData(
             entityAppearanceOptions(ContentTypeEnum.CHARACTER, 'anime', SLUG, {
@@ -120,7 +120,7 @@ describe('CharacterTooltip anime poster', () => {
                 slug: SLUG,
                 image: null,
                 description_ua: 'Опис',
-            } as unknown as CharacterCountResponse,
+            } as unknown as CharacterInfoResponse,
         );
         queryClient.setQueryData(
             entityAppearanceOptions(ContentTypeEnum.CHARACTER, 'anime', SLUG, {
