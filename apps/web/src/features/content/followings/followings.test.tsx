@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -93,7 +94,11 @@ describe.each([
     ContentTypeEnum.NOVEL,
 ] as const)('Followings (%s)', (type: MainContentTypeEnum) => {
     const render = () =>
-        renderToStaticMarkup(<Followings content_type={type} />);
+        renderToStaticMarkup(
+            <QueryClientProvider client={new QueryClient()}>
+                <Followings content_type={type} />
+            </QueryClientProvider>,
+        );
 
     it('disables the preview for a logged-out visitor', () => {
         mocks.visible = true;
@@ -140,7 +145,7 @@ describe.each([
         );
     });
 
-    it('titles the preview with the total count, not the preview length', () => {
+    it('titles the preview with the total count and renders the 3 sort tabs', () => {
         mocks.user = { username: 'someone' };
         mocks.visible = true;
         mocks.result = {
@@ -149,6 +154,10 @@ describe.each([
             isPending: false,
         };
 
-        expect(render()).toMatch(/Відстежується<\/span><span[^>]*>42<\/span>/);
+        const html = render();
+        expect(html).toMatch(/Відстежується<\/span><span[^>]*>42<\/span>/);
+        expect(html).toContain('За оцінкою');
+        expect(html).toContain('За датою');
+        expect(html).toContain('За статусом');
     });
 });

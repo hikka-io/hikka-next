@@ -24,6 +24,7 @@ import FranchiseCard from './franchise/franchise-card';
 import ContentLinks from './links';
 import ContentScores from './scores';
 import ContentStaff from './staff';
+import ContentUserActivity from './user-activity';
 
 type Props = {
     contentType: MainContentTypeEnum;
@@ -80,6 +81,7 @@ const ContentDetailPage: FC<Props> = ({
                     <ContentActions content_type={contentType} />
                 </div>
                 <Followings content_type={contentType} />
+                <ContentUserActivity content_type={contentType} />
                 <ContentArticles content_type={contentType} />
                 <ContentCollections content_type={contentType} />
             </div>
@@ -131,6 +133,7 @@ const ContentDetailPage: FC<Props> = ({
                 <ContentStats content_type={contentType} />
                 <div className="contents lg:hidden">
                     <Followings content_type={contentType} />
+                    <ContentUserActivity content_type={contentType} />
                     <ContentCollections content_type={contentType} />
                     <ContentArticles content_type={contentType} />
                 </div>
