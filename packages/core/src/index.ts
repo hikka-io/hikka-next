@@ -50,6 +50,7 @@ export * from './review';
 export * from './schedule';
 export * from './search-schemas';
 export * from './season';
+export * from './secondary-title';
 export * from './session-cache';
 export * from './session-ui';
 export * from './sort';

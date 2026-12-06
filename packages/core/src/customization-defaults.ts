@@ -36,6 +36,7 @@ export const DEFAULT_USER_UI: UserCustomizationResponse = {
     styles: DEFAULT_STYLES,
     preferences: {
         title_language: 'title_ua',
+        secondary_title_language: 'title_ja',
         name_language: 'name_ua',
         overlay: true,
         show_nsfw: false,
