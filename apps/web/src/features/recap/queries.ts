@@ -4,21 +4,26 @@ import {
     getUserDigestPrivacyOptions,
     userProfileOptions,
 } from '@hikka/api';
+import { nullOn404 } from '@hikka/core';
 
 import { ensureOr404 } from '@/utils/api/ensure-or-404';
 import type { LoaderContext } from '@/utils/api/loader-prefetch';
 
 export const RECAP_NAME = 'year-summary-2026';
 
+// Home uses the account's display casing, while a direct link may use any case.
+export function recapPath(username: string) {
+    return { username: username.toLowerCase(), name: RECAP_NAME };
+}
+
 export function recapOptions(username: string, client?: Client) {
-    return getDigestOptions({ path: { username, name: RECAP_NAME }, client });
+    return getDigestOptions({ path: recapPath(username), client });
 }
 
 export function recapPrivacyOptions(username: string, client?: Client) {
-    return getUserDigestPrivacyOptions({
-        path: { username, name: RECAP_NAME },
-        client,
-    });
+    return nullOn404(
+        getUserDigestPrivacyOptions({ path: recapPath(username), client }),
+    );
 }
 
 export async function loadRecap(

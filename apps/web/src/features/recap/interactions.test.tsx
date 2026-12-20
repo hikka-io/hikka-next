@@ -943,7 +943,11 @@ describe('recap sharing', () => {
             Response.json({ private: true }),
         );
         vi.stubGlobal('fetch', fetcher);
-        await mount(<Share {...share} owner hiddenDigest={false} />);
+        const homeKey = recapPrivacyOptions('Reader').queryKey;
+        client.setQueryData(homeKey, { private: false });
+        await mount(
+            <Share {...share} username="READER" owner hiddenDigest={false} />,
+        );
         const control =
             host.querySelector<HTMLButtonElement>('[role="switch"]');
         expect(control?.getAttribute('aria-checked')).toBe('true');
@@ -958,6 +962,7 @@ describe('recap sharing', () => {
         const req = fetcher.mock.calls[0][0];
         expect(req.method).toBe('POST');
         expect(await req.json()).toEqual({ private: true });
+        expect(client.getQueryData(homeKey)).toEqual({ private: true });
         expect(
             client.getQueryData(recapPrivacyOptions(username).queryKey),
         ).toEqual({ private: true });

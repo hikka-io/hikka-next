@@ -23,7 +23,7 @@ import { CardPager, SaveCardButton } from './card-controls';
 import { type Card, cardNames, recapCards } from './card-list';
 import { clamp } from './format';
 import { CardSkeleton } from './gallery-skeleton';
-import { RECAP_NAME } from './queries';
+import { RECAP_NAME, recapPath } from './queries';
 import { saveCard } from './save-card';
 import { useCardNavigation } from './use-card-navigation';
 import { useProgress } from './use-progress';
@@ -49,7 +49,7 @@ export default function Share({ hiddenDigest, ...source }: Props) {
         ...updateDigestPrivacyMutation(),
         meta: MUTATION_META_SKIP_ERROR_TOAST,
         onSuccess: (result) => {
-            writeDigestPrivacy(client, { username, name: RECAP_NAME }, result);
+            writeDigestPrivacy(client, recapPath(username), result);
             toast.success(
                 result.private
                     ? 'Підсумки бачиш лише ти.'

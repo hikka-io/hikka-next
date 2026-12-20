@@ -2,7 +2,12 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+    dehydrate,
+    hydrate,
+    QueryClient,
+    QueryClientProvider,
+} from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { configureBrowserClient } from '@hikka/api';
@@ -157,6 +162,41 @@ describe('profile recap cards', () => {
         vi.unstubAllGlobals();
     });
 
+    it('reuses a missing recap across server prefetch, home and profile', async () => {
+        session.user = owner;
+        const missing = vi.fn(async () =>
+            Response.json(
+                { message: 'Not found', code: 'digests:not-found' },
+                { status: 404 },
+            ),
+        );
+        vi.stubGlobal('fetch', missing);
+        const options = recapPrivacyOptions(username);
+        client.removeQueries({ queryKey: options.queryKey });
+        const server = new QueryClient({
+            defaultOptions: { queries: QUERY_CLIENT_DEFAULTS },
+        });
+        await server.prefetchQuery(options);
+        hydrate(client, dehydrate(server));
+        server.clear();
+        for (const placement of ['home', 'profile'] as const) {
+            await act(async () =>
+                root.render(
+                    <QueryClientProvider client={client}>
+                        <RecapPreview
+                            key={placement}
+                            username={username}
+                            placement={placement}
+                        />
+                    </QueryClientProvider>,
+                ),
+            );
+            expect(host.textContent).toBe('');
+        }
+        expect(missing).toHaveBeenCalledTimes(1);
+        expect(client.getQueryData(options.queryKey)).toBeNull();
+    });
+
     it('keeps a card-shaped placeholder while waiting for the digest', async () => {
         let respond!: (response: Response) => void;
         fetcher.mockImplementationOnce(
@@ -275,7 +315,9 @@ describe('profile recap cards', () => {
         expect(fetcher).toHaveBeenCalledTimes(1);
         const request = fetcher.mock.calls[0][0];
         expect(request.method).toBe('GET');
-        expect(request.url).toBe(`${api}/digests/${username}/${RECAP_NAME}`);
+        expect(request.url).toBe(
+            `${api}/digests/${username.toLowerCase()}/${RECAP_NAME}`,
+        );
         expect(host.textContent).not.toContain('5 тайтлів');
         expect(host.querySelector('canvas')).toBeNull();
         expect(

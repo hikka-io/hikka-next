@@ -31,7 +31,12 @@ import {
     traitName,
     traitValue,
 } from './ornament';
-import { loadRecap, RECAP_NAME, recapOptions } from './queries';
+import {
+    loadRecap,
+    RECAP_NAME,
+    recapOptions,
+    recapPrivacyOptions,
+} from './queries';
 import { type Persona, recapSchema } from './types';
 import { inlineProgress, revealProgress, storyRange } from './use-progress';
 
@@ -405,7 +410,7 @@ describe('digest transport', () => {
         expect(hashKey(recapOptions(username, apiClient).queryKey)).toEqual(
             hashKey(key),
         );
-        await loadRecap({ apiClient, queryClient }, username);
+        await loadRecap({ apiClient, queryClient }, 'Reader');
         expect(fetcher.mock.calls.map(([req]) => req.url)).toContain(
             'http://backend:8000/digests/reader/year-summary-2026',
         );
@@ -418,6 +423,20 @@ describe('digest transport', () => {
         expect(
             queryClient.getQueryData(getUserDigestPrivacyQueryKey({ path })),
         ).toEqual({ private: false });
+    });
+    it('does not cache a failed visibility check as an absent recap', async () => {
+        configureBrowserClient({ baseUrl });
+        const queryClient = new QueryClient({
+            defaultOptions: { queries: { retry: false } },
+        });
+        const options = recapPrivacyOptions(username);
+        vi.stubGlobal('fetch', async () =>
+            Response.json({ message: 'Unavailable' }, { status: 503 }),
+        );
+        await expect(queryClient.fetchQuery(options)).rejects.toMatchObject({
+            status: 503,
+        });
+        expect(queryClient.getQueryData(options.queryKey)).toBeUndefined();
     });
     it('rejects a private or missing digest without exposing its contents', async () => {
         const apiClient = createRequestClient({ baseUrl });
