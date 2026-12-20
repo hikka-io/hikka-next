@@ -7,6 +7,7 @@ import {
     userWatchStatsOptions,
 } from '@hikka/api';
 
+import { recapPrivacyOptions } from '@/features/recap/queries';
 import {
     UserActivity,
     UserArticles,
@@ -14,6 +15,7 @@ import {
     UserFavorites,
     UserHistory,
     UserListStats,
+    UserRecap,
 } from '@/features/users';
 import {
     userArticlesPreviewOptions,
@@ -27,6 +29,7 @@ export const Route = createFileRoute('/_pages/u/$username/')({
         const path = { username };
 
         await Promise.all([
+            queryClient.prefetchQuery(recapPrivacyOptions(username, apiClient)),
             queryClient.prefetchQuery(
                 userWatchStatsOptions({ path, client: apiClient }),
             ),
@@ -56,8 +59,10 @@ export const Route = createFileRoute('/_pages/u/$username/')({
 });
 
 function UserPage() {
+    const { username } = Route.useParams();
     return (
         <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1fr_25%]">
+            <UserRecap username={username} />
             <div
                 className="contents lg:flex lg:flex-col lg:gap-8"
                 id="profile-left-side"

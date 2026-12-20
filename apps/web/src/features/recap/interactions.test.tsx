@@ -1,0 +1,768 @@
+import { act, type ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { configureBrowserClient, getDigestPrivacyQueryKey } from '@hikka/api';
+
+import { ReviewStatsCard } from '@/features/comments';
+
+import { Calendar, Hours } from './activity';
+import { Community, Contribution } from './community';
+import Gems from './gems';
+import { Together } from './interests';
+import PersonaChapter from './persona';
+import { RECAP_NAME, recapPrivacyOptions } from './queries';
+import { Scores } from './scores';
+import Share from './share';
+import { recapSchema } from './types';
+import Winner from './winner';
+
+vi.mock('@/services/session', () => ({
+    useSessionUI: () => ({ preferences: { title_language: 'title_ua' } }),
+    useTitle: (item: { title_ua: string }) => item.title_ua,
+}));
+
+vi.mock('@/components/content-card/tooltips', () => ({
+    MediaTooltip: ({ children }: { children: ReactNode }) => children,
+    UserTooltip: ({ children }: { children: ReactNode }) => children,
+}));
+
+vi.mock('@/utils/navigation', () => ({
+    Link: ({ children, to }: { children: ReactNode; to: string }) => (
+        <a href={to}>{children}</a>
+    ),
+}));
+
+let host: HTMLElement;
+let root: Root;
+let client: QueryClient;
+const api = 'https://api.example.test';
+const username = 'reader';
+const title = {
+    content_type: 'anime' as const,
+    title_ua: 'Рідкісна знахідка',
+    slug: 'rare',
+};
+const rare = { title, list_count: 1, score: 9 };
+const data = recapSchema.parse({
+    version: 2,
+    status: { anime: { completed: 2 } },
+    activity: { days: Array(365).fill(0) },
+});
+const share = { username, data, updated: 1797804000, comment: false };
+
+beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+            observe() {}
+            disconnect() {}
+        },
+    );
+    configureBrowserClient({ baseUrl: api });
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    client = new QueryClient();
+});
+
+afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+    client.clear();
+    vi.unstubAllGlobals();
+});
+
+function mount(node: ReactNode) {
+    return act(async () =>
+        root.render(
+            <QueryClientProvider client={client}>{node}</QueryClientProvider>,
+        ),
+    );
+}
+
+describe('activity calendar', () => {
+    it('draws partial stitches in both directions and skips empty days', async () => {
+        const values = [1, 0, 3, ...Array(362).fill(0)];
+        const scrub = async (through: number) => {
+            await mount(<Calendar values={values} through={through} />);
+            return Array.from(
+                host.querySelectorAll<HTMLElement>('[data-day]'),
+                (cell) => Number(cell.style.getPropertyValue('--shown')),
+            );
+        };
+        expect(await scrub(0)).toEqual([0, 0]);
+        expect(await scrub(2.25)).toEqual([1, 0.25]);
+        expect(
+            host.querySelector('[data-day="0"]')?.getAttribute('data-hint'),
+        ).toBe('1 січня, 1 зміна у списках');
+        expect(
+            host.querySelector('[data-day="2"]')?.getAttribute('data-hint'),
+        ).toBe('3 січня, 3 зміни у списках');
+        expect(await scrub(365)).toEqual([1, 1]);
+        expect(await scrub(0.75)).toEqual([0.75, 0]);
+    });
+});
+
+describe('watch time', () => {
+    it('distinguishes short sessions from empty months and supports arrow keys', async () => {
+        const watchTime = (february: number) =>
+            recapSchema.parse({
+                ...data,
+                time: { anime_by_month: [21, february, ...Array(10).fill(0)] },
+            });
+        await mount(<Hours data={watchTime(0)} />);
+        expect(host.querySelector('.hr-q')?.textContent).toMatch(/^Якщо /);
+        expect(host.querySelector('figcaption')?.textContent).toContain(
+            'Хвилини за місяцями',
+        );
+        expect(host.querySelector('li b')?.textContent).toBe('21');
+        await mount(<Hours data={watchTime(100)} />);
+        expect(host.querySelector('figcaption')?.textContent).toContain(
+            'Години за місяцями',
+        );
+        const labels = Array.from(
+            host.querySelectorAll('figure b'),
+            (el) => el.textContent,
+        );
+        expect(labels.slice(0, 3)).toEqual(['<1', '2', '0']);
+        const months =
+            host.querySelectorAll<HTMLButtonElement>('figure button');
+        expect(months[0].getAttribute('aria-label')).toContain('21 хв');
+        await act(async () => {
+            months[0].focus();
+            months[0].dispatchEvent(
+                new KeyboardEvent('keydown', {
+                    key: 'ArrowRight',
+                    bubbles: true,
+                }),
+            );
+        });
+        expect(document.activeElement).toBe(months[1]);
+        expect(months[1].getAttribute('aria-label')).toContain('1 год 40 хв');
+    });
+});
+
+describe('community and contributions', () => {
+    it('inflects both the follower count and the mutual subset', async () => {
+        await mount(<Community data={{ follows: { new: 13, mutual: 3 } }} />);
+        expect(host.querySelector('.vt-f')?.textContent).toBe(
+            '13 нових підписників, з них 3 взаємні.',
+        );
+        await mount(<Community data={{ follows: { new: 21, mutual: 1 } }} />);
+        expect(host.querySelector('.vt-f')?.textContent).toBe(
+            '21 новий підписник, з них 1 взаємний.',
+        );
+    });
+
+    it('shows the standard comment count only when the featured comment has replies', async () => {
+        const comment = {
+            text: 'Враження від сезону',
+            votes: 9,
+            replies: 2,
+            created: 1767225600,
+        };
+        await mount(<Community data={{ comment }} />);
+        const replies = host.querySelector('.qt-m .lucide-message-circle');
+        expect(replies?.parentElement?.textContent).toBe('2 відповіді');
+        expect(replies?.closest('button')).toBeNull();
+        await mount(
+            <Community data={{ comment: { ...comment, replies: 0 } }} />,
+        );
+        expect(host.querySelector('.qt-m .lucide-message-circle')).toBeNull();
+    });
+
+    it.each([0, 1, 2])(
+        'marks %i completions without dimming a completely unwatched list',
+        async (watched) => {
+            const top = ['first', 'second'].map((slug, i) => ({
+                title: { ...title, slug },
+                completions: 5 - i,
+                user_completed: i < watched,
+            }));
+            await mount(
+                <Together
+                    data={data}
+                    hikka={{
+                        top,
+                        users: 10,
+                        list_users: 10,
+                        titles_median: 3,
+                        genres: {},
+                        sources: {},
+                    }}
+                />,
+            );
+            expect(host.querySelector('.lead')?.textContent).toContain(
+                `${watched} із 2`,
+            );
+            expect(host.querySelectorAll('.hk8 [data-muted]')).toHaveLength(
+                watched === 1 ? 1 : 0,
+            );
+            expect(host.querySelectorAll('.hk8 .bg-completed')).toHaveLength(
+                watched,
+            );
+            expect(host.querySelector('.hk8')?.textContent).toContain(
+                '5 глядачів',
+            );
+            expect(host.querySelector('.hk8')?.textContent).toContain(
+                '4 глядачі',
+            );
+        },
+    );
+
+    it('uses the themed avatar shape and full, correctly inflected reply counts', async () => {
+        await mount(
+            <Community
+                data={{
+                    partners: [1, 4, 12].map((replies) => ({
+                        username: `reader${replies}`,
+                        replies,
+                    })),
+                }}
+            />,
+        );
+        expect(
+            host.querySelectorAll('[data-slot="avatar"].rounded-lg'),
+        ).toHaveLength(3);
+        expect(
+            host.querySelectorAll('[data-slot="avatar-fallback"].rounded-lg'),
+        ).toHaveLength(3);
+        expect(
+            Array.from(
+                host.querySelectorAll('.pl-n'),
+                (el) => el.lastChild?.textContent,
+            ),
+        ).toEqual(['відповідь', 'відповіді', 'відповідей']);
+    });
+
+    it('preserves spaces across the inline edit reveal and supports newly added descriptions', async () => {
+        const edit = {
+            content: title,
+            field: 'synopsis_ua',
+            after: 'Новий текст опису.',
+        };
+        const edits = { total: 5, accepted: 4, pages: 3, translations: 1 };
+        await mount(
+            <Contribution
+                data={{
+                    edits,
+                    featured_edit: { ...edit, before: 'Старий текст.' },
+                }}
+            />,
+        );
+        expect(host.querySelector('del')?.textContent).toBe('Старий текст.');
+        expect(host.querySelector('ins')?.textContent).toBe(edit.after);
+        expect(host.querySelectorAll('ins span')).toHaveLength(3);
+        await mount(<Contribution data={{ edits, featured_edit: edit }} />);
+        expect(host.querySelector('del')).toBeNull();
+        expect(host.querySelector('ins')?.textContent).toBe(edit.after);
+    });
+});
+
+describe('type of the year', () => {
+    it('separates the two traits in the title from the other top-15% awards', async () => {
+        const canvas = vi
+            .spyOn(HTMLCanvasElement.prototype, 'getContext')
+            .mockReturnValue(null);
+        try {
+            await mount(
+                <PersonaChapter
+                    data={{
+                        type: 'voice',
+                        suffix: 'marathon',
+                        badges: ['maker'],
+                        rarity: 0.0012,
+                        traits: [
+                            {
+                                key: 'maker',
+                                value: 181,
+                                percentile: 0.89,
+                                edits: 177,
+                                favourites: 4,
+                            },
+                            { key: 'marathon', value: 21, percentile: 0.96 },
+                            { key: 'voice', value: 288, percentile: 0.97 },
+                        ],
+                    }}
+                />,
+            );
+            expect(host.querySelector('h2')?.textContent).toMatch(
+                /Голос спільноти\s*× Марафонець/,
+            );
+            expect(host.querySelector('.ty-k')?.textContent).toContain(
+                'баланс голосів та серія оновлень',
+            );
+            const award = host.querySelector('.ty-bd')?.textContent;
+            expect(award).not.toContain('топ 15%');
+            expect(award).toContain('Майстер правок');
+            expect(award).toContain('топ 11%');
+            expect(host.querySelector('.ty-ax')?.textContent).toContain(
+                '21 день',
+            );
+            expect(host.querySelector('.ty-r')?.textContent).toContain('0,12%');
+            const badge =
+                host.querySelector<HTMLButtonElement>('.ty-bd button');
+            if (!badge) throw new Error('Missing award');
+            await act(async () => badge.click());
+            const hint = document.getElementById(
+                badge.getAttribute('aria-describedby') ?? '',
+            );
+            expect(hint?.getAttribute('role')).toBe('tooltip');
+            expect(hint?.textContent).toContain(
+                '«Внесок у Hikka» результат входить у топ 11%',
+            );
+            expect(hint?.textContent).toContain(
+                'Відзнаку даємо за місце в топ 15%',
+            );
+            await act(async () => badge.click());
+            expect(badge.hasAttribute('aria-describedby')).toBe(false);
+        } finally {
+            canvas.mockRestore();
+        }
+    });
+
+    it('explains the actual rank, metric and missing rank on each trait', async () => {
+        const canvas = vi
+            .spyOn(HTMLCanvasElement.prototype, 'getContext')
+            .mockReturnValue(null);
+        try {
+            await mount(
+                <PersonaChapter
+                    data={{
+                        type: 'breadth',
+                        suffix: 'marathon',
+                        badges: ['voice'],
+                        rarity: 0.01,
+                        traits: [
+                            { key: 'breadth', value: 40, percentile: 0.97 },
+                            { key: 'marathon', value: 29, percentile: 0.92 },
+                            { key: 'voice', value: 69, percentile: 0.87 },
+                            { key: 'night', value: 0.22, percentile: 0.51 },
+                        ],
+                    }}
+                />,
+            );
+            const rows =
+                host.querySelectorAll<HTMLButtonElement>('.ty-ax button');
+            expect(rows).toHaveLength(4);
+            // The whole row is interactive, but the arrow points at the label.
+            const label = rows[2].querySelector('b');
+            if (!label) throw new Error('Missing trait label');
+            vi.spyOn(rows[2], 'getBoundingClientRect').mockReturnValue(
+                new DOMRect(24, 240, 608, 34),
+            );
+            vi.spyOn(label, 'getBoundingClientRect').mockReturnValue(
+                new DOMRect(50, 246, 104, 22),
+            );
+            const hint = (row: HTMLButtonElement) =>
+                document.getElementById(
+                    row.getAttribute('aria-describedby') ?? '',
+                )?.textContent;
+            await act(async () => rows[2].focus());
+            const positioner =
+                document.querySelector<HTMLElement>(
+                    '[role="tooltip"]',
+                )?.parentElement;
+            expect(positioner?.style.getPropertyValue('--anchor-width')).toBe(
+                '104px',
+            );
+            expect(hint(rows[2])).toContain('на 69 більше голосів «за»');
+            expect(hint(rows[2])).toContain(
+                'Топ 13% означає, що приблизно у 87%',
+            );
+            await act(async () => {
+                rows[2].dispatchEvent(
+                    new KeyboardEvent('keydown', {
+                        key: 'Escape',
+                        bubbles: true,
+                    }),
+                );
+            });
+            expect(hint(rows[2])).toBeUndefined();
+            await act(async () => rows[3].click());
+            expect(hint(rows[3])).toContain('22% змін у списках');
+            expect(hint(rows[3])).toContain('за межами топ 40%');
+        } finally {
+            canvas.mockRestore();
+        }
+    });
+});
+
+describe('title of the year', () => {
+    const winner = {
+        title,
+        score: 9,
+        native: false,
+        community: 8.5,
+        tens: 0,
+        completed_at: 1767225600,
+    };
+
+    it.each([
+        [false, 8.5, 'MAL'],
+        [true, 8.5, 'Hikka'],
+        [false, null, null],
+    ] as const)(
+        'uses yellow stars for the list score and the available average (native %s, value %s)',
+        async (native, community, source) => {
+            const selected = { ...winner, native, community };
+            await mount(
+                <Winner
+                    winner={selected}
+                    points={[{ ...selected, user: selected.score }]}
+                />,
+            );
+            const labels = Array.from(
+                host.querySelectorAll('.x-in dt'),
+                (dt) => dt.textContent,
+            );
+            expect(labels).toEqual(
+                source
+                    ? ['Оцінка', source, 'Завершено']
+                    : ['Оцінка', 'Завершено'],
+            );
+            expect(
+                host.querySelectorAll('.x-in dd svg.text-yellow-400'),
+            ).toHaveLength(source ? 2 : 1);
+            const button =
+                host.querySelector<HTMLButtonElement>('.tape button');
+            if (!button) throw new Error('Missing score button');
+            await act(async () => button.focus());
+            const caption = host.querySelector('.tape-w .score-caption');
+            expect(caption?.textContent).toContain('Оцінка 9');
+            expect(
+                caption?.querySelectorAll('svg.text-muted-foreground'),
+            ).toHaveLength(source ? 2 : 1);
+            if (source) {
+                expect(caption?.textContent).toContain(`${source} 8,5`);
+                expect(button.getAttribute('aria-label')).toContain(
+                    `${source} 8,5`,
+                );
+            }
+        },
+    );
+
+    it('opens the selection criteria in the same tooltip used for traits', async () => {
+        await mount(<Winner winner={winner} points={[]} />);
+        const button = host.querySelector<HTMLButtonElement>(
+            '[aria-label="Як обираємо тайтл року"]',
+        );
+        if (!button) throw new Error('Missing selection criteria');
+        await act(async () => button.click());
+        const hint = document.getElementById(
+            button.getAttribute('aria-describedby') ?? '',
+        );
+        expect(hint?.getAttribute('role')).toBe('tooltip');
+        expect(hint?.textContent).toContain('щонайменше 7 із 10');
+        expect(hint?.textContent).toContain('За однакових оцінок');
+        await act(async () => button.click());
+        expect(button.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('uses a direct Spotify link or a title-only music search, never a truncated author', async () => {
+        const track = '10:15 Saturday Night (Remastered 2020)';
+        const opening = async (spotify: string | null) => {
+            const { title_of_year } = recapSchema.parse({
+                ...data,
+                title_of_year: {
+                    ...winner,
+                    opening: { author: 'The', title: track, spotify },
+                },
+            });
+            if (!title_of_year) throw new Error('Missing title of the year');
+            await mount(<Winner winner={title_of_year} points={[]} />);
+            return host.querySelector<HTMLAnchorElement>('a.op');
+        };
+        const link = await opening(null);
+        expect(link?.textContent).not.toContain('The');
+        expect(new URL(link?.href ?? '').searchParams.get('q')).toBe(track);
+        const spotify = 'https://open.spotify.com/track/123';
+        expect((await opening(spotify))?.href).toBe(spotify);
+        expect(
+            (await opening('https://open.spotify.com.example.test/track/123'))
+                ?.href,
+        ).toBe(
+            `https://music.youtube.com/search?q=${encodeURIComponent(track)}`,
+        );
+    });
+});
+
+describe('rare titles', () => {
+    it('fills each row left to right before starting the next one', async () => {
+        await mount(
+            <Gems
+                gems={{ count: 1, titles: [{ ...rare, list_count: 82 }] }}
+                users={6400}
+            />,
+        );
+        const dots = host
+            .querySelector('figure path')
+            ?.getAttribute('d')
+            ?.match(/M[^M]+/g);
+        expect(dots).toHaveLength(82);
+        expect(dots?.slice(0, 2)).toEqual(['M0.5 0.5h0', 'M1.5 0.5h0']);
+        expect(dots?.slice(79)).toEqual([
+            'M79.5 0.5h0',
+            'M0.5 1.5h0',
+            'M1.5 1.5h0',
+        ]);
+    });
+
+    it('supports a single listed copy and keeps linked posters outside the selection buttons', async () => {
+        await mount(
+            <Gems
+                gems={{ count: 1, titles: [rare] }}
+                users={150000}
+                popular={{
+                    title: {
+                        ...title,
+                        slug: 'popular',
+                        title_ua: 'Популярний тайтл',
+                    },
+                    list_count: 75000,
+                }}
+            />,
+        );
+        const rows = host.querySelectorAll<HTMLButtonElement>('li button');
+        expect(rows).toHaveLength(2);
+        expect(host.querySelector('li a')?.getAttribute('href')).toBe(
+            '/anime/rare',
+        );
+        expect(host.querySelector('button a, a button')).toBeNull();
+        expect(rows[0].getAttribute('aria-pressed')).toBe('true');
+        expect(host.querySelector('figcaption')?.textContent).toContain(
+            'менш ніж 0,01%',
+        );
+        expect(host.querySelector('figure path')?.getAttribute('d')).toMatch(
+            /^M[^M]+$/,
+        );
+        await act(async () => rows[1].click());
+        expect(rows[1].getAttribute('aria-pressed')).toBe('true');
+        expect(host.querySelector('figcaption')?.textContent).toContain('50%');
+        expect(host.querySelector('figcaption a')?.textContent).toBe(
+            'Популярний тайтл',
+        );
+    });
+
+    it('does not repeat the same title as a popular comparison', async () => {
+        await mount(
+            <Gems
+                gems={{ count: 1, titles: [rare] }}
+                users={5000}
+                popular={rare}
+            />,
+        );
+        expect(host.querySelectorAll('li')).toHaveLength(1);
+    });
+});
+
+describe('scores', () => {
+    it('highlights one author’s verdicts with their shares in the recap', async () => {
+        await mount(
+            <Scores
+                scores={undefined}
+                reviews={{ yes: 18, maybe: 2, no: 3 }}
+            />,
+        );
+        const buttons = host.querySelectorAll<HTMLButtonElement>('.rvw button');
+        expect(Array.from(buttons, (button) => button.textContent)).toEqual([
+            '18',
+            '2',
+            '3',
+        ]);
+        expect(host.textContent).toContain('78% «Рекомендую»');
+        await act(async () => buttons[2].click());
+        expect(buttons[2].getAttribute('aria-pressed')).toBe('true');
+        expect(host.textContent).toContain('13% «Не рекомендую»');
+        await act(async () => buttons[2].click());
+        expect(buttons[2].getAttribute('aria-pressed')).toBe('false');
+        expect(host.textContent).toContain('78% «Рекомендую»');
+    });
+
+    it('opens with the most common verdict even when no titles were recommended', async () => {
+        await mount(
+            <Scores scores={undefined} reviews={{ yes: 0, maybe: 1, no: 4 }} />,
+        );
+        expect(host.textContent).toContain('80% «Не рекомендую»');
+    });
+
+    it('retains the title-level summary and filter in comments', async () => {
+        const onChange = vi.fn();
+        await mount(
+            <ReviewStatsCard
+                stats={{ yes: 18, maybe: 2, no: 3 }}
+                value="yes"
+                onChange={onChange}
+            />,
+        );
+        expect(host.textContent).toContain('Здебільшого радять');
+        const buttons = host.querySelectorAll('button');
+        await act(async () => buttons[0].click());
+        expect(onChange).toHaveBeenLastCalledWith(null);
+        await act(async () => buttons[1].click());
+        expect(onChange).toHaveBeenLastCalledWith('maybe');
+    });
+
+    it('keeps titles without a comparison in the full table but out of the chart', async () => {
+        const { scores } = recapSchema.parse({
+            ...data,
+            scores: {
+                points: [
+                    [8, null],
+                    [7, 8.45],
+                ],
+                compared: 1,
+                below: 1,
+                mean_gap: -1.45,
+            },
+        });
+        await mount(<Scores scores={scores} reviews={undefined} />);
+        expect(host.querySelectorAll('figure button')).toHaveLength(1);
+        expect(host.querySelector('summary')?.textContent).toContain('2');
+        expect(host.querySelector('table')).toBeNull();
+        const details = host.querySelector('details');
+        if (!details) throw new Error('Missing scores disclosure');
+        await act(async () => {
+            details.open = true;
+            details.dispatchEvent(new Event('toggle'));
+        });
+        expect(details.textContent).toContain('Їх не враховано на графіку');
+        const rows = Array.from(details.querySelectorAll('tbody tr'), (row) =>
+            Array.from(row.querySelectorAll('td'), (cell) => cell.textContent),
+        );
+        expect(rows).toEqual([
+            ['№ 1', '8 з 10', '—', '—'],
+            ['№ 2', '7 з 10', '8,45 з 10', '-1,45'],
+        ]);
+        expect(
+            details.querySelectorAll(
+                'tbody td:nth-child(2) svg.text-yellow-400',
+            ),
+        ).toHaveLength(2);
+        expect(
+            details.querySelectorAll(
+                'tbody td:nth-child(3) svg.text-muted-foreground',
+            ),
+        ).toHaveLength(1);
+        expect(details.querySelector('tbody td:nth-child(4) svg')).toBeNull();
+    });
+
+    it('marks both sources with a muted star and shows the source when the star is tapped', async () => {
+        const { scores } = recapSchema.parse({
+            ...data,
+            scores: {
+                points: [false, true].map((native) => ({
+                    title: { ...title, slug: native ? 'second' : 'first' },
+                    user: 8,
+                    community: native ? 7.5 : 8.45,
+                    native,
+                    completed_at: 1767225600,
+                })),
+                compared: 2,
+            },
+        });
+        await mount(<Scores scores={scores} reviews={undefined} />);
+        const details = host.querySelector('details');
+        if (!details) throw new Error('Missing scores disclosure');
+        await act(async () => {
+            details.open = true;
+            details.dispatchEvent(new Event('toggle'));
+        });
+        const buttons = host.querySelectorAll<HTMLButtonElement>(
+            '.score-chart button',
+        );
+        const stars = details.querySelectorAll('tbody td:nth-child(3) svg');
+        expect(stars).toHaveLength(2);
+        for (const [index, source] of ['MAL', 'Hikka'].entries()) {
+            await act(async () => buttons[index].focus());
+            const caption = host.querySelector(
+                'figcaption .score-caption p:last-child',
+            );
+            expect(caption?.textContent).toContain(source);
+            expect(
+                caption?.querySelectorAll('svg.text-muted-foreground'),
+            ).toHaveLength(1);
+            await act(async () => {
+                stars[index].dispatchEvent(
+                    Object.assign(new Event('pointerup', { bubbles: true }), {
+                        pointerType: 'touch',
+                    }),
+                );
+            });
+            expect(
+                document.querySelector('[role="tooltip"]')?.textContent,
+            ).toBe(source);
+        }
+    });
+});
+
+describe('recap sharing', () => {
+    it('provides the filled Hikka vote icon for the comment export', async () => {
+        await mount(
+            <Share {...share} owner={false} hiddenDigest={false} comment />,
+        );
+        const icon = host.querySelector(
+            'canvas[data-card="comment"] svg.lucide-arrow-big-up',
+        );
+        expect(icon?.getAttribute('fill')).toBe('#65efbe');
+        expect(icon?.getAttribute('stroke')).toBe('#65efbe');
+    });
+
+    it('lets a visitor navigate cards with reduced motion and keeps keyboard focus on the selected preview', async () => {
+        await mount(<Share {...share} owner={false} hiddenDigest={false} />);
+        expect(host.querySelector('[role="switch"]')).toBeNull();
+        expect(host.textContent).toContain('Копіювати посилання');
+        const buttons =
+            host.querySelectorAll<HTMLButtonElement>('fieldset button');
+        expect(buttons).toHaveLength(2);
+        await act(async () => {
+            buttons[0].focus();
+            buttons[0].dispatchEvent(
+                new KeyboardEvent('keydown', {
+                    key: 'ArrowRight',
+                    bubbles: true,
+                }),
+            );
+        });
+        expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+        expect(document.activeElement).toBe(buttons[1]);
+        expect(buttons[0].tabIndex).toBe(-1);
+    });
+
+    it('only offers a private link to share after a successful change to public visibility', async () => {
+        const fetcher = vi.fn(async (_request: Request) =>
+            Response.json({ private: false }),
+        );
+        vi.stubGlobal('fetch', fetcher);
+        await mount(<Share {...share} owner hiddenDigest />);
+        const control =
+            host.querySelector<HTMLButtonElement>('[role="switch"]');
+        expect(control?.getAttribute('aria-checked')).toBe('false');
+        expect(host.textContent).not.toContain('Копіювати');
+        await act(async () => control?.click());
+        expect(fetcher).toHaveBeenCalledTimes(1);
+        const req = fetcher.mock.calls[0][0];
+        expect(req.url).toBe(`${api}/digests/${RECAP_NAME}/privacy`);
+        expect(req.method).toBe('POST');
+        expect(await req.json()).toEqual({ private: false });
+        expect(
+            client.getQueryData(recapPrivacyOptions(username).queryKey),
+        ).toEqual({ private: false });
+        expect(
+            client.getQueryData(
+                getDigestPrivacyQueryKey({ path: { name: RECAP_NAME } }),
+            ),
+        ).toEqual({ private: false });
+        await mount(<Share {...share} owner hiddenDigest={false} />);
+        expect(host.textContent).toContain('Копіювати посилання');
+    });
+});

@@ -94,6 +94,8 @@ declare module '@tanstack/react-router' {
     }
 
     interface StaticDataRouteOption {
+        /** Use a fixed palette for this route, including dialogs and other portals. */
+        forcedTheme?: 'dark' | 'light';
         /** Screens that render no mobile page header, so it reserves no space. */
         headerless?: boolean;
         /** Phone screens that hide the tab bar and footer to give the page the whole screen. */

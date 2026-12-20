@@ -5,7 +5,11 @@ import type {
 } from '@tanstack/react-query';
 
 import {
+    type DigestResponse,
+    getDigestPrivacyQueryKey,
+    getDigestQueryKey,
     getEditQueryKey,
+    getUserDigestPrivacyQueryKey,
     type UserCollectionResponse,
     type UserCollectionsListResponse,
 } from '@hikka/api';
@@ -24,6 +28,22 @@ import {
     USER_COLLECTIONS_ID,
     WATCH_EMBED_IDS,
 } from '@hikka/core';
+
+export function writeDigestPrivacy(
+    client: QueryClient,
+    path: { username: string; name: string },
+    privacy: { private: boolean },
+) {
+    client.setQueryData<DigestResponse>(
+        getDigestQueryKey({ path }),
+        (previous) => (previous ? { ...previous, ...privacy } : previous),
+    );
+    client.setQueryData(getUserDigestPrivacyQueryKey({ path }), privacy);
+    client.setQueryData(
+        getDigestPrivacyQueryKey({ path: { name: path.name } }),
+        privacy,
+    );
+}
 
 // Watch/read, follow, favourite, notification, comment and vote cache writers live in @hikka/core, shared with the mobile app.
 export {

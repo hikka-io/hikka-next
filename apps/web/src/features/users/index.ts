@@ -14,6 +14,7 @@ export {
     default as UserListStats,
     ListTabContent,
 } from './profile/user-list-stats';
+export { default as UserRecap } from './profile/user-recap';
 export { default as ActivationAlert } from './profile-header/activation-alert';
 export { default as FollowStats } from './profile-header/follow-stats';
 export { default as UserAvatar } from './profile-header/user-avatar';

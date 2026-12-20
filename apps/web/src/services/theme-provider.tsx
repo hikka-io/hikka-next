@@ -16,6 +16,7 @@ import { isServer } from '@/utils/is-server';
 type Theme = 'light' | 'dark' | 'system';
 
 type ThemeProviderProps = PropsWithChildren & {
+    forcedTheme?: 'light' | 'dark';
     attribute?: string;
     defaultTheme?: Theme;
     enableSystem?: boolean;
@@ -84,6 +85,7 @@ function applyTheme(
 
 const ThemeProvider: FC<ThemeProviderProps> = ({
     children,
+    forcedTheme,
     attribute = 'class',
     defaultTheme = 'dark',
     enableSystem = false,
@@ -97,7 +99,8 @@ const ThemeProvider: FC<ThemeProviderProps> = ({
         getSystemTheme,
     );
 
-    const resolvedTheme = theme === 'system' ? systemTheme : theme;
+    const resolvedTheme =
+        forcedTheme ?? (theme === 'system' ? systemTheme : theme);
 
     const setTheme = useCallback((newTheme: Theme) => {
         setThemeState(newTheme);
