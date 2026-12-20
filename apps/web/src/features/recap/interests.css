@@ -129,6 +129,18 @@
         text-wrap: balance;
         line-height: 1.4;
     }
+    .age-peak {
+        align-items: center;
+    }
+    .age-peak span {
+        flex: 1 1 16ch;
+        max-width: 28ch;
+    }
+    .age-h strong {
+        color: var(--fg);
+        white-space: nowrap;
+        font-weight: 500;
+    }
     .age .lead {
         font-size: 16px;
         margin: 18px 0 30px;

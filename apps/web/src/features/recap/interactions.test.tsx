@@ -234,6 +234,18 @@ describe('genres and franchises', () => {
         );
     });
 
+    it('uses the same year and count as the tallest release column', async () => {
+        const years = [1986, 2016, 2023, 2025, 2026, 2026, 2026];
+        await mount(<Taste taste={{ ...taste, years }} hikka={undefined} />);
+        expect(host.querySelector('.age-h b')?.textContent).toBe('2026');
+        expect(host.querySelector('.age-h strong')?.textContent).toBe('3 із 7');
+        expect(
+            host
+                .querySelector('.age button:last-child')
+                ?.getAttribute('aria-label'),
+        ).toBe('2026, 3 тайтли');
+    });
+
     it('counts titles in the largest franchise', async () => {
         await mount(
             <Franchises

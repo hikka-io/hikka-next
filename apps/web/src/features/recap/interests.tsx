@@ -318,6 +318,48 @@ export function Reading({
 }
 
 type TasteData = NonNullable<Recap['taste']>;
+function ReleaseHeadline({
+    period,
+    total,
+}: {
+    period: NonNullable<ReturnType<typeof releasePeriod>>;
+    total: number;
+}) {
+    if (period.peak && period.count < total)
+        return (
+            <div className="age-h age-peak">
+                <b>{period.start}</b>{' '}
+                <span>
+                    Тоді вийшло найбільше аніме зі списку —{' '}
+                    <strong>
+                        {uk(period.count)} із {uk(total)}
+                    </strong>
+                    .
+                </span>
+            </div>
+        );
+    return (
+        <div className="age-h">
+            <b>
+                {uk(period.count)}
+                {period.count < total && <small> із {uk(total)}</small>}
+            </b>{' '}
+            <span>
+                аніме{' '}
+                {getDeclensionWord(period.count, [
+                    'вийшло',
+                    'вийшли',
+                    'вийшли',
+                ])}{' '}
+                у{' '}
+                {period.start === period.end
+                    ? `${period.start} році`
+                    : `${period.start}–${period.end} роках`}
+            </span>
+        </div>
+    );
+}
+
 export function Taste({
     taste,
     hikka,
@@ -434,26 +476,10 @@ export function Taste({
                 <div className="tst-b">
                     {period && (
                         <figure className="age">
-                            <div className="age-h">
-                                <b>
-                                    {uk(period.count)}
-                                    {period.count < years.length && (
-                                        <small> із {uk(years.length)}</small>
-                                    )}
-                                </b>{' '}
-                                <span>
-                                    аніме{' '}
-                                    {getDeclensionWord(period.count, [
-                                        'вийшло',
-                                        'вийшли',
-                                        'вийшли',
-                                    ])}{' '}
-                                    у{' '}
-                                    {period.start === period.end
-                                        ? `${period.start} році`
-                                        : `${period.start}–${period.end} роках`}
-                                </span>
-                            </div>
+                            <ReleaseHeadline
+                                period={period}
+                                total={years.length}
+                            />
                             {oldest && bins.length > 1 && (
                                 <p className="lead">
                                     Найраніше вийшло аніме «

@@ -170,10 +170,18 @@ export function yearBins(years: number[]) {
     }));
 }
 
-// Prefer the most recent tie. Both ends are actual release years, even
-// when the busiest five-year window includes empty years.
+// Match the tallest column. When several years tie, highlight the busiest
+// stretch of up to five calendar years instead of picking an arbitrary peak.
 export function releasePeriod(bins: ReturnType<typeof yearBins>) {
-    let best: { start: number; end: number; count: number } | undefined;
+    const high = Math.max(...bins.map((bin) => bin.count));
+    const peaks = bins.filter((bin) => bin.count === high);
+    if (peaks.length === 1) {
+        const { year, count } = peaks[0];
+        return { start: year, end: year, count, peak: true };
+    }
+    let best:
+        | { start: number; end: number; count: number; peak: boolean }
+        | undefined;
     let first = 0;
     let count = 0;
     for (const bin of bins) {
@@ -183,7 +191,12 @@ export function releasePeriod(bins: ReturnType<typeof yearBins>) {
             count -= bins[first++].count;
         }
         if (!best || count >= best.count)
-            best = { start: bins[first].year, end: bin.year, count };
+            best = {
+                start: bins[first].year,
+                end: bin.year,
+                count,
+                peak: false,
+            };
     }
     return best;
 }
