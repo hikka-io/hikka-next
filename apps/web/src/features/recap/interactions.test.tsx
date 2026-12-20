@@ -4,25 +4,37 @@ import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { configureBrowserClient, getDigestPrivacyQueryKey } from '@hikka/api';
+import {
+    configureBrowserClient,
+    getDigestPrivacyQueryKey,
+    userProfileOptions,
+} from '@hikka/api';
 
 import { ReviewStatsCard } from '@/features/comments';
+import { QUERY_CLIENT_DEFAULTS } from '@/utils/api/query-defaults';
 
 import { Calendar, Hours } from './activity';
 import { Community, Contribution } from './community';
 import Gems from './gems';
 import { Together } from './interests';
 import PersonaChapter from './persona';
-import { RECAP_NAME, recapPrivacyOptions } from './queries';
+import { RECAP_NAME, recapOptions, recapPrivacyOptions } from './queries';
+import RecapPage from './recap-page';
 import { Scores } from './scores';
 import Share from './share';
 import { recapSchema } from './types';
 import Winner from './winner';
 
+const viewer = vi.hoisted(() => ({
+    user: undefined as { username: string; reference: string } | undefined,
+}));
 vi.mock('@/services/session', () => ({
+    useSession: () => viewer,
     useSessionUI: () => ({ preferences: { title_language: 'title_ua' } }),
     useTitle: (item: { title_ua: string }) => item.title_ua,
 }));
+
+vi.mock('@/components/ui/sonner', () => ({ Toaster: () => null }));
 
 vi.mock('@/components/content-card/tooltips', () => ({
     MediaTooltip: ({ children }: { children: ReactNode }) => children,
@@ -72,13 +84,17 @@ beforeEach(() => {
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
-    client = new QueryClient();
+    client = new QueryClient({
+        defaultOptions: { queries: QUERY_CLIENT_DEFAULTS },
+    });
 });
 
 afterEach(async () => {
     await act(async () => root.unmount());
     host.remove();
     client.clear();
+    viewer.user = undefined;
+    localStorage.clear();
     vi.unstubAllGlobals();
 });
 
@@ -707,6 +723,60 @@ describe('scores', () => {
 });
 
 describe('recap sharing', () => {
+    it('keeps the recap private through the final chapter and withholds cached data from visitors', async ({
+        onTestFinished,
+    }) => {
+        const canvas = vi
+            .spyOn(HTMLCanvasElement.prototype, 'getContext')
+            .mockReturnValue(null);
+        onTestFinished(() => canvas.mockRestore());
+        const fetcher = vi.fn();
+        vi.stubGlobal('fetch', fetcher);
+        client.setQueryData(
+            userProfileOptions({ path: { username } }).queryKey,
+            {
+                username,
+                reference: 'reader-id',
+                created: 1,
+                updated: null,
+                description: null,
+                links: [],
+                cover: null,
+                active: true,
+                avatar: '',
+                role: 'user',
+                is_followed: false,
+            },
+        );
+        client.setQueryData(recapOptions(username).queryKey, {
+            name: RECAP_NAME,
+            private: true,
+            created: 1,
+            updated: 2,
+            data: { version: 2, status: { anime: { completed: 5 } } },
+        });
+        viewer.user = { username: 'Reader', reference: 'reader-id' };
+        // jsdom gives every chapter a top of zero, putting the reader at the end.
+        await mount(<RecapPage username={username} />);
+        expect(
+            host
+                .querySelector('.rail a[aria-current="location"]')
+                ?.getAttribute('href'),
+        ).toBe('#share');
+        expect(localStorage.getItem(`hikka:${RECAP_NAME}:seen:reader-id`)).toBe(
+            '1',
+        );
+        expect(
+            host.querySelector('[role="switch"]')?.getAttribute('aria-checked'),
+        ).toBe('false');
+        expect(host.textContent).not.toContain('Копіювати посилання');
+        viewer.user = { username: 'SomeoneElse', reference: 'other' };
+        await mount(<RecapPage username={username} />);
+        expect(host.querySelector('.recap')).toBeNull();
+        expect(host.textContent).toContain('Підсумки недоступні');
+        expect(fetcher).not.toHaveBeenCalled();
+    });
+
     it('provides the filled Hikka vote icon for the comment export', async () => {
         const community = {
             comment: {
@@ -763,6 +833,7 @@ describe('recap sharing', () => {
             host.querySelector<HTMLButtonElement>('[role="switch"]');
         expect(control?.getAttribute('aria-checked')).toBe('false');
         expect(host.textContent).not.toContain('Копіювати');
+        expect(fetcher).not.toHaveBeenCalled();
         await act(async () => control?.click());
         expect(fetcher).toHaveBeenCalledTimes(1);
         const req = fetcher.mock.calls[0][0];
@@ -779,5 +850,35 @@ describe('recap sharing', () => {
         ).toEqual({ private: false });
         await mount(<Share {...share} owner hiddenDigest={false} />);
         expect(host.textContent).toContain('Копіювати посилання');
+        expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+
+    it('never changes visibility on card navigation or after the owner hides the recap', async () => {
+        const fetcher = vi.fn(async (_request: Request) =>
+            Response.json({ private: true }),
+        );
+        vi.stubGlobal('fetch', fetcher);
+        await mount(<Share {...share} owner hiddenDigest={false} />);
+        const control =
+            host.querySelector<HTMLButtonElement>('[role="switch"]');
+        expect(control?.getAttribute('aria-checked')).toBe('true');
+        await act(async () =>
+            host
+                .querySelectorAll<HTMLButtonElement>('fieldset button')[1]
+                .click(),
+        );
+        expect(fetcher).not.toHaveBeenCalled();
+        await act(async () => control?.click());
+        expect(fetcher).toHaveBeenCalledTimes(1);
+        const req = fetcher.mock.calls[0][0];
+        expect(req.method).toBe('POST');
+        expect(await req.json()).toEqual({ private: true });
+        expect(
+            client.getQueryData(recapPrivacyOptions(username).queryKey),
+        ).toEqual({ private: true });
+        await mount(<Share {...share} owner hiddenDigest />);
+        expect(control?.getAttribute('aria-checked')).toBe('false');
+        expect(host.textContent).not.toContain('Копіювати');
+        expect(fetcher).toHaveBeenCalledTimes(1);
     });
 });

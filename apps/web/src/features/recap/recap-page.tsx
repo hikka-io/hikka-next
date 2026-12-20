@@ -48,12 +48,21 @@ import Winner from './winner';
 import './recap.css';
 
 export default function RecapPage({ username }: { username: string }) {
-    const { data } = useRecap(username);
+    const { data, isError } = useRecap(username);
     const { data: profile } = useQuery(
         userProfileOptions({ path: { username } }),
     );
-    const { user } = useSession();
-    if (!data?.summary.success)
+    const { user, isLoading } = useSession();
+    const ownerReference =
+        user?.username.toLowerCase() === username.toLowerCase()
+            ? user.reference
+            : undefined;
+    if (isLoading && data?.private) return null;
+    if (
+        isError ||
+        !data?.summary.success ||
+        (data.private !== false && !ownerReference)
+    )
         return (
             <main className="p-12 text-center">
                 Підсумки недоступні.{' '}
@@ -65,13 +74,9 @@ export default function RecapPage({ username }: { username: string }) {
             data={data.summary.data}
             username={username}
             avatar={profile?.avatar}
-            ownerReference={
-                user?.username.toLowerCase() === username.toLowerCase()
-                    ? user.reference
-                    : undefined
-            }
+            ownerReference={ownerReference}
             updated={data.updated}
-            hiddenDigest={data.private}
+            hiddenDigest={data.private !== false}
         />
     );
 }
