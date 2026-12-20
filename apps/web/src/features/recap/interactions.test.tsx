@@ -563,6 +563,9 @@ describe('rare titles', () => {
             /^M[^M]+$/,
         );
         await act(async () => rows[1].click());
+        await act(async () => {
+            window.dispatchEvent(new Event('resize'));
+        });
         expect(rows[1].getAttribute('aria-pressed')).toBe('true');
         expect(host.querySelector('figcaption')?.textContent).toContain('50%');
         expect(host.querySelector('figcaption a')?.textContent).toBe(
@@ -672,6 +675,84 @@ describe('scores', () => {
         ).toHaveLength(1);
         expect(details.querySelector('tbody td:nth-child(4) svg')).toBeNull();
     });
+
+    it.each(['mouse', 'click', 'keyboard'])(
+        'keeps the selected link when entering the score caption by %s',
+        async (input) => {
+            const { scores } = recapSchema.parse({
+                ...data,
+                scores: {
+                    compared: 2,
+                    points: ['first', 'second'].map((slug, i) => ({
+                        title: { ...title, slug },
+                        user: i ? 10 : 6,
+                        community: 8,
+                        native: true,
+                        completed_at: 1767225600 + i,
+                    })),
+                },
+            });
+            await mount(<Scores scores={scores} reviews={undefined} />);
+            const point = host.querySelector<HTMLButtonElement>(
+                '.score-chart button',
+            );
+            const link = () =>
+                host.querySelector<HTMLAnchorElement>(
+                    'figcaption .score-caption a',
+                );
+            if (!point) throw new Error('Missing score point');
+            expect(link()?.getAttribute('href')).toBe('/anime/second');
+            await act(async () => {
+                if (input === 'keyboard') point.focus();
+                else if (input === 'click') {
+                    point.click();
+                    point.nextElementSibling?.dispatchEvent(
+                        Object.assign(
+                            new Event('pointermove', { bubbles: true }),
+                            {
+                                pointerType: 'mouse',
+                            },
+                        ),
+                    );
+                } else
+                    point.dispatchEvent(
+                        Object.assign(
+                            new Event('pointermove', { bubbles: true }),
+                            { pointerType: 'mouse' },
+                        ),
+                    );
+            });
+            expect(link()?.getAttribute('href')).toBe('/anime/first');
+            await act(async () => {
+                if (input === 'keyboard') link()?.focus();
+                else
+                    point.dispatchEvent(
+                        Object.assign(
+                            new MouseEvent('pointerout', {
+                                bubbles: true,
+                                relatedTarget: link(),
+                            }),
+                            { pointerType: 'mouse' },
+                        ),
+                    );
+            });
+            expect(link()?.getAttribute('href')).toBe('/anime/first');
+            await act(async () => {
+                if (input === 'keyboard') link()?.blur();
+                else
+                    link()?.dispatchEvent(
+                        Object.assign(
+                            new MouseEvent('pointerout', {
+                                bubbles: true,
+                                relatedTarget: document.body,
+                            }),
+                            { pointerType: 'mouse' },
+                        ),
+                    );
+            });
+            expect(link()?.getAttribute('href')).toBe('/anime/second');
+        },
+    );
 
     it('marks both sources with a muted star and shows the source when the star is tapped', async () => {
         const { scores } = recapSchema.parse({
@@ -817,6 +898,10 @@ describe('recap sharing', () => {
                     bubbles: true,
                 }),
             );
+        });
+        expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+        await act(async () => {
+            window.dispatchEvent(new Event('resize'));
         });
         expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
         expect(document.activeElement).toBe(buttons[1]);

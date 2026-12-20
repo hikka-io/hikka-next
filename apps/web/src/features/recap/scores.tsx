@@ -1,4 +1,10 @@
-import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
+import {
+    type CSSProperties,
+    type ReactNode,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 
 import { getDeclensionWord, getReviewTotal, type Verdict } from '@hikka/core';
 
@@ -104,6 +110,11 @@ function ScoreChart({
 }) {
     const name = useRecapName();
     const [hover, select] = useState<number>();
+    const clicked = useRef(false);
+    function resetSelection() {
+        clicked.current = false;
+        select(undefined);
+    }
     const { sorted, low, offset } = useMemo(
         () => scoreSeries(points),
         [points],
@@ -123,12 +134,15 @@ function ScoreChart({
                         onKeyDown={moveAlongRow}
                         aria-label={scoreLabel(p, i, name)}
                         onPointerMove={(e) => {
-                            if (e.pointerType === 'mouse') select(i);
+                            // A click keeps the link stable while crossing other bars.
+                            if (e.pointerType === 'mouse' && !clicked.current)
+                                select(i);
                         }}
-                        onPointerLeave={() => select(undefined)}
                         onFocus={() => select(i)}
-                        onBlur={() => select(undefined)}
-                        onClick={() => select(i)}
+                        onClick={() => {
+                            clicked.current = true;
+                            select(i);
+                        }}
                         style={
                             {
                                 '--i': i,
@@ -153,7 +167,16 @@ function ScoreChart({
     );
     if (!sorted.length) return null;
     return (
-        <figure data-inline="">
+        <figure
+            data-inline=""
+            onPointerLeave={(event) => {
+                if (event.pointerType === 'mouse') resetSelection();
+            }}
+            onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                    resetSelection();
+            }}
+        >
             <div
                 className="score-chart"
                 style={

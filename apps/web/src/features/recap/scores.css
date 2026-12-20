@@ -226,7 +226,8 @@
     }
     .score-chart button {
         --fill: clamp(0, var(--position) - var(--i), 1);
-        --active-point: max(0, 1 - abs(var(--active) - var(--i)));
+        --distance: max(var(--active) - var(--i), var(--i) - var(--active));
+        --active-point: max(0, 1 - var(--distance));
         --end: calc(var(--from) + var(--travel) * var(--fill));
         --diameter: clamp(5px, calc(64cqw / var(--count)), 12px);
         height: 100%;
@@ -256,8 +257,9 @@
         width: clamp(1px, calc(var(--diameter) * 0.15), 2px);
         background: var(--tone);
         border-radius: 0;
-        top: min(var(--from), var(--end));
-        height: abs(calc(var(--travel) * var(--fill)));
+        --top: min(var(--from), var(--end));
+        top: var(--top);
+        height: calc(max(var(--from), var(--end)) - var(--top));
         transform: translateX(-50%);
     }
     .score-chart i {

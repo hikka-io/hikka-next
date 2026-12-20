@@ -187,7 +187,8 @@ export function useProgress(staticProgress = 1) {
                 !motion.matches &&
                 distance > 0 &&
                 getComputedStyle(stage).position === 'sticky';
-            if (!canPin && (motion.matches || (!target && pinned !== false)))
+            // An unpinned carousel keeps its manual selection across resizes.
+            if (!canPin && (target ? motion.matches : pinned !== false))
                 setProgress(staticProgress);
             pinned = canPin;
             update();
