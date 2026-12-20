@@ -193,6 +193,8 @@ const FeedLayout: FC<{ className?: string }> = ({ className }) => {
     const isCenterRight = hasCenter && hasRight && !hasLeft;
 
     const sidebarWidgets = useMemo(() => [...left, ...right], [left, right]);
+    const hasTabs =
+        layout >= 2 && !isLeftRightOnly && sidebarWidgets.length > 0;
 
     const gridClasses = cn(
         'mx-auto grid w-full grid-cols-1 gap-x-10 gap-y-8',
@@ -210,21 +212,8 @@ const FeedLayout: FC<{ className?: string }> = ({ className }) => {
         layout <= 1 && 'max-w-2xl',
     );
 
-    const settingsFullButton = user ? (
-        <Button
-            variant="outline"
-            className="w-full text-muted-foreground backdrop-blur"
-            size="md"
-            onClick={openSettings}
-        >
-            <Settings2 />
-            Налаштувати макет
-        </Button>
-    ) : null;
-
     return (
         <div className={cn(gridClasses, className)}>
-            {user && <RecapPreview username={user.username} placement="home" />}
             {settingsMounted && (
                 <Suspense fallback={null}>
                     <LayoutSettings
@@ -234,99 +223,72 @@ const FeedLayout: FC<{ className?: string }> = ({ className }) => {
                 </Suspense>
             )}
 
-            {layout >= 2 && !isLeftRightOnly && sidebarWidgets.length > 0 && (
-                <aside
-                    className={cn(
-                        'h-fit min-w-0 lg:hidden',
-                        layout === 3 && 'order-1',
-                    )}
-                >
-                    <SidebarWidgetChips
-                        widgets={sidebarWidgets}
-                        onOpenSettings={user ? openSettings : undefined}
-                    />
-                </aside>
-            )}
+            <aside
+                id="feed-left"
+                className={cn(
+                    'flex h-fit min-w-0 flex-col gap-4',
+                    layout === 3 && 'lg:order-2 xl:order-0',
+                    isCenterRight && 'lg:order-2',
+                )}
+            >
+                {user && (
+                    <>
+                        <Button
+                            variant="outline"
+                            className={cn(
+                                'w-full text-muted-foreground backdrop-blur',
+                                hasTabs && 'hidden lg:inline-flex',
+                            )}
+                            size="md"
+                            onClick={openSettings}
+                        >
+                            <Settings2 />
+                            Налаштувати макет
+                        </Button>
+                        {/* Seasonal, independent of saved widget order and the selected mobile tab. */}
+                        <RecapPreview
+                            username={user.username}
+                            placement="home"
+                        />
+                    </>
+                )}
 
-            {isLeftRightOnly && (
-                <div className="flex flex-col gap-4 lg:hidden">
-                    {settingsFullButton}
-                    <div className="flex flex-col gap-8">
-                        <WidgetColumn widgets={left} />
-                        <WidgetColumn widgets={right} />
-                    </div>
-                </div>
-            )}
+                {hasTabs && (
+                    <>
+                        <div className="lg:hidden">
+                            <SidebarWidgetChips
+                                widgets={sidebarWidgets}
+                                onOpenSettings={user ? openSettings : undefined}
+                            />
+                        </div>
+                        <WidgetColumn
+                            className={cn(
+                                'hidden lg:flex',
+                                layout === 3 && 'xl:hidden',
+                            )}
+                            widgets={sidebarWidgets}
+                        />
+                    </>
+                )}
 
-            {layout === 3 && (
-                <aside
-                    id="feed-left"
-                    className="order-1 hidden h-fit min-w-0 flex-col gap-4 lg:order-2 lg:flex xl:hidden"
-                >
-                    {settingsFullButton}
-                    {sidebarWidgets.length > 0 && (
-                        <WidgetColumn widgets={sidebarWidgets} />
-                    )}
-                </aside>
-            )}
+                {layout === 3 && hasLeft && (
+                    <WidgetColumn className="hidden xl:flex" widgets={left} />
+                )}
+                {(isLeftRightOnly || (layout <= 1 && !hasCenter)) && (
+                    <WidgetColumn widgets={hasLeft ? left : right} />
+                )}
+            </aside>
 
-            {layout === 3 && (
-                <aside
-                    id="feed-left"
-                    className="hidden h-fit min-w-0 flex-col gap-4 xl:flex"
-                >
-                    {settingsFullButton}
-                    {hasLeft && <WidgetColumn widgets={left} />}
-                </aside>
-            )}
-
-            {layout === 3 && (
+            {(layout === 3 || isLeftRightOnly) && hasRight && (
                 <aside
                     id="feed-right"
-                    className="hidden h-fit min-w-0 xl:order-2 xl:block"
-                >
-                    {hasRight && <WidgetColumn widgets={right} />}
-                </aside>
-            )}
-
-            {layout === 2 && !isLeftRightOnly && sidebarWidgets.length > 0 && (
-                <aside
-                    id="feed-left"
                     className={cn(
-                        'hidden h-fit min-w-0 flex-col gap-4 lg:flex',
-                        isCenterRight && 'lg:order-2',
+                        'h-fit min-w-0',
+                        layout === 3 && 'hidden xl:order-2 xl:block',
                     )}
                 >
-                    {settingsFullButton}
-                    <WidgetColumn widgets={sidebarWidgets} />
+                    <WidgetColumn widgets={right} />
                 </aside>
-            )}
-
-            {layout === 2 && isLeftRightOnly && (
-                <>
-                    <aside
-                        id="feed-left"
-                        className="hidden h-fit min-w-0 flex-col gap-4 lg:flex"
-                    >
-                        {settingsFullButton}
-                        <WidgetColumn widgets={left} />
-                    </aside>
-                    <aside
-                        id="feed-right"
-                        className="hidden h-fit min-w-0 lg:block"
-                    >
-                        <WidgetColumn widgets={right} />
-                    </aside>
-                </>
-            )}
-
-            {layout <= 1 && (
-                <div className="flex flex-col gap-4">
-                    {settingsFullButton}
-                    {!hasCenter && (
-                        <WidgetColumn widgets={hasLeft ? left : right} />
-                    )}
-                </div>
             )}
 
             {hasCenter && (
