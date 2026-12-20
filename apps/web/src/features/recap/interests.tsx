@@ -331,7 +331,11 @@ export function Taste({
     const sourceRows = Object.entries(taste.sources).sort(
         (a, b) => b[1] - a[1],
     );
-    const first = genres[0];
+    const visibleGenres = genres.slice(0, 8);
+    const first = visibleGenres[0];
+    const compare = visibleGenres.some(
+        (genre) => hikka?.genres[genre.slug] != null,
+    );
     const bins = yearBins(years);
 
     return (
@@ -340,13 +344,10 @@ export function Taste({
                 <ChapterHead
                     label="Жанри й студії"
                     description={
-                        first && (
-                            <>
-                                Один тайтл може мати кілька жанрів.{' '}
-                                {hikka &&
-                                    'Біла риска показує частку жанру на Hikka. 2× означає, що в цьому списку жанр трапляється вдвічі частіше.'}
-                            </>
-                        )
+                        first &&
+                        (compare
+                            ? 'Смужка показує частку жанру в списку, а біла риска — на Hikka.'
+                            : 'Один тайтл може мати кілька жанрів.')
                     }
                 >
                     {first
@@ -354,16 +355,31 @@ export function Taste({
                         : 'Аніме за роками й студіями'}
                 </ChapterHead>
                 {first && (
-                    <div>
+                    <div className={compare ? undefined : 'gr-solo'}>
                         <div className="gr gr-h">
                             <span />
                             <span className="gr-bar" />
                             <span>Список</span>
-                            <span>Hikka</span>
-                            <span>У разах</span>
+                            {compare && (
+                                <>
+                                    <span>Hikka</span>
+                                    <span>
+                                        <RecapHint
+                                            aria-label="Що означає «У разах»?"
+                                            className="cursor-help underline decoration-dotted underline-offset-4"
+                                            description="2× означає, що в списку цей жанр трапляється вдвічі частіше, ніж на Hikka."
+                                        >
+                                            У разах
+                                        </RecapHint>
+                                    </span>
+                                </>
+                            )}
                         </div>
-                        {genres.slice(0, 8).map((genre, i) => {
+                        {visibleGenres.map((genre, i) => {
                             const other = hikka?.genres[genre.slug];
+                            const multiplier = other
+                                ? `${uk(Math.round((genre.share / other) * 10) / 10)}×`
+                                : '—';
                             return (
                                 <div
                                     className={i ? 'gr' : 'gr top'}
@@ -396,19 +412,18 @@ export function Taste({
                                     <span className="n me">
                                         {percent(genre.share)}
                                     </span>
-                                    <span className="n">
-                                        {other != null ? percent(other) : '—'}
-                                    </span>
-                                    <span className="n xr">
-                                        {other
-                                            ? `${uk(
-                                                  Math.round(
-                                                      (genre.share / other) *
-                                                          10,
-                                                  ) / 10,
-                                              )}×`
-                                            : '—'}
-                                    </span>
+                                    {compare && (
+                                        <>
+                                            <span className="n">
+                                                {other != null
+                                                    ? percent(other)
+                                                    : '—'}
+                                            </span>
+                                            <span className="n xr">
+                                                {multiplier}
+                                            </span>
+                                        </>
+                                    )}
                                 </div>
                             );
                         })}
@@ -511,7 +526,7 @@ export function Franchises({
                     label="Франшизи"
                     description={
                         <>
-                            Найбільше частин у франшизі «
+                            Найбільше тайтлів у франшизі «
                             <b>
                                 <TitleLink item={data.largest.name} />
                             </b>

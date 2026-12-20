@@ -16,7 +16,7 @@ import { QUERY_CLIENT_DEFAULTS } from '@/utils/api/query-defaults';
 import { Calendar, Hours } from './activity';
 import { Community, Contribution } from './community';
 import Gems from './gems';
-import { Together } from './interests';
+import { Franchises, Taste, Together } from './interests';
 import PersonaChapter from './persona';
 import { RECAP_NAME, recapOptions, recapPrivacyOptions } from './queries';
 import RecapPage from './recap-page';
@@ -165,6 +165,61 @@ describe('watch time', () => {
         });
         expect(document.activeElement).toBe(months[1]);
         expect(months[1].getAttribute('aria-label')).toContain('1 год 40 хв');
+    });
+});
+
+describe('genres and franchises', () => {
+    const taste = {
+        genres: [
+            { slug: 'comedy', name_ua: 'Комедія', count: 5, share: 0.556 },
+        ],
+        sources: {},
+        studios: [],
+        years: [],
+    };
+
+    it('keeps the multiplier example in the column hint and hides unavailable comparisons', async () => {
+        const hikka = {
+            users: 10,
+            list_users: 10,
+            titles_median: 3,
+            top: [],
+            genres: { comedy: 0.28 },
+            sources: {},
+        };
+        await mount(<Taste taste={taste} hikka={hikka} />);
+        expect(host.querySelector('.lead')?.textContent).toContain(
+            'біла риска',
+        );
+        expect(host.querySelector('.lead')?.textContent).not.toContain('2×');
+        expect(host.querySelector('.gr.top .xr')?.textContent).toBe('2×');
+        const hint = host.querySelector<HTMLButtonElement>('.gr-h button');
+        if (!hint) throw new Error('Missing genre comparison hint');
+        await act(async () => hint.click());
+        const popup = document.getElementById(
+            hint.getAttribute('aria-describedby') ?? '',
+        );
+        expect(popup?.textContent).toContain('вдвічі частіше, ніж на Hikka');
+        await mount(<Taste taste={taste} hikka={{ ...hikka, genres: {} }} />);
+        expect(host.textContent).not.toContain('Hikka');
+        expect(host.querySelector('.gr-h button')).toBeNull();
+        expect(host.querySelector('.gr.top .me')?.textContent).toBe('55,6%');
+    });
+
+    it('counts titles in the largest franchise', async () => {
+        await mount(
+            <Franchises
+                data={{
+                    total: 1,
+                    new: 1,
+                    list: [],
+                    largest: { name: title, done: 4, parts: 11 },
+                }}
+            />,
+        );
+        expect(host.querySelector('.lead')?.textContent).toBe(
+            'Найбільше тайтлів у франшизі «Рідкісна знахідка». За весь час завершено 4 із 11.',
+        );
     });
 });
 

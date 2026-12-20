@@ -46,7 +46,9 @@ export function RecapHint({
                 aria-label={detail ? undefined : description}
                 {...trigger}
                 render={render ?? <button type="button" disabled={!visible} />}
-                aria-describedby={open && detail ? id : undefined}
+                aria-describedby={
+                    open && (detail || trigger['aria-label']) ? id : undefined
+                }
                 delay={detail ? 250 : 0}
                 closeOnClick={false}
                 onClick={() => setOpen((current) => !current)}
