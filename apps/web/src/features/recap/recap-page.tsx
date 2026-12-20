@@ -43,6 +43,7 @@ import Share from './share';
 import type { Recap } from './types';
 import { useStoryScroll } from './use-progress';
 import { useRecap } from './use-recap';
+import { useMarkRecapSeen } from './use-recap-seen';
 import Winner from './winner';
 import './recap.css';
 
@@ -64,7 +65,11 @@ export default function RecapPage({ username }: { username: string }) {
             data={data.summary.data}
             username={username}
             avatar={profile?.avatar}
-            owner={user?.username.toLowerCase() === username.toLowerCase()}
+            ownerReference={
+                user?.username.toLowerCase() === username.toLowerCase()
+                    ? user.reference
+                    : undefined
+            }
             updated={data.updated}
             hiddenDigest={data.private}
         />
@@ -76,14 +81,14 @@ function Story({
     username,
     avatar,
     updated,
-    owner,
+    ownerReference,
     hiddenDigest,
 }: {
     data: Recap;
     username: string;
     avatar?: string | null;
     updated: number;
-    owner: boolean;
+    ownerReference?: string;
     hiddenDigest: boolean;
 }) {
     const {
@@ -100,6 +105,7 @@ function Story({
         persona,
         title_of_year: winner,
     } = data;
+    const owner = Boolean(ownerReference);
     const minutes = sum(monthly(data));
     const since = data.user?.since;
     const sections: { id: string; label: string; body: ReactNode }[] = [];
@@ -279,7 +285,12 @@ function Story({
     return (
         <div className="recap dark">
             <StitchField />
-            <Navigation main={main} sections={sections} username={username} />
+            <Navigation
+                main={main}
+                sections={sections}
+                username={username}
+                ownerReference={ownerReference}
+            />
             <Toaster theme="dark" position="bottom-right" richColors />
             <main data-immersive ref={main}>
                 {sections.map(({ id, body }, i) => (
@@ -326,15 +337,18 @@ function Navigation({
     main,
     sections,
     username,
+    ownerReference,
 }: {
     main: RefObject<HTMLElement | null>;
     sections: { id: string; label: string }[];
     username: string;
+    ownerReference?: string;
 }) {
     const current = useStoryScroll(
         main,
         sections.map((section) => section.id).join(','),
     );
+    useMarkRecapSeen(ownerReference, sections[current]?.id);
     return (
         <>
             <header className="hd">
