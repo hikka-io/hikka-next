@@ -1,6 +1,6 @@
 import { act, type ReactNode } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 
 import {
     dehydrate,
@@ -14,6 +14,7 @@ import { configureBrowserClient } from '@hikka/api';
 
 import { QUERY_CLIENT_DEFAULTS } from '@/utils/api/query-defaults';
 
+import { drawCard } from './cards';
 import { RECAP_NAME, recapOptions, recapPrivacyOptions } from './queries';
 import RecapPreview from './recap-preview';
 
@@ -124,6 +125,15 @@ describe('profile recap cards', () => {
     const pager = () =>
         document.querySelector('[role="dialog"] [aria-live="polite"]')
             ?.textContent;
+    const nextCard = () =>
+        act(async () => {
+            document.querySelector('[role="dialog"]')?.dispatchEvent(
+                new KeyboardEvent('keydown', {
+                    key: 'ArrowRight',
+                    bubbles: true,
+                }),
+            );
+        });
     const show = async () => {
         await act(async () =>
             root.render(
@@ -197,6 +207,30 @@ describe('profile recap cards', () => {
         expect(client.getQueryData(options.queryKey)).toBeNull();
     });
 
+    it('keeps the public profile layout stable while restoring the owner’s read status', async () => {
+        session.user = owner;
+        localStorage.setItem(
+            `hikka:${RECAP_NAME}:seen:${owner.reference}`,
+            '1',
+        );
+        const tree = (
+            <QueryClientProvider client={client}>
+                <RecapPreview username={username} placement="profile" />
+            </QueryClientProvider>
+        );
+        await act(async () => root.unmount());
+        host.innerHTML = renderToString(tree);
+        const banner = host.querySelector('#profile-recap');
+        expect(trigger()).toBeNull();
+        await act(async () => {
+            root = hydrateRoot(host, tree);
+        });
+        expect(trigger()).toBeTruthy();
+        expect(host.querySelector('#profile-recap')).toBe(banner);
+        expect(banner).toBeTruthy();
+        expect(fetcher).not.toHaveBeenCalled();
+    });
+
     it('keeps a card-shaped placeholder while waiting for the digest', async () => {
         let respond!: (response: Response) => void;
         fetcher.mockImplementationOnce(
@@ -214,6 +248,7 @@ describe('profile recap cards', () => {
             );
         expect(loading()).toBeTruthy();
         expect(card()).toBeUndefined();
+        await nextCard();
         await act(async () => {
             respond(Response.json(digest));
             await vi.waitFor(() =>
@@ -284,6 +319,11 @@ describe('profile recap cards', () => {
     });
 
     it('omits pagination when only a summary is available', async () => {
+        vi.mocked(drawCard).mockClear();
+        const frame = () =>
+            new Promise<void>((resolve) =>
+                requestAnimationFrame(() => resolve()),
+            );
         client.setQueryData(recapOptions(username).queryKey, {
             ...digest,
             data: { version: 2, status: {} },
@@ -293,6 +333,11 @@ describe('profile recap cards', () => {
         await act(async () => vi.dynamicImportSettled());
         expect(card()).toBe('summary');
         expect(pager()).toBe('Підсумок');
+        await act(frame);
+        expect(drawCard).toHaveBeenCalledTimes(1);
+        await nextCard();
+        await act(frame);
+        expect(drawCard).toHaveBeenCalledTimes(1);
         expect(
             document.querySelectorAll('[role="dialog"] canvas'),
         ).toHaveLength(1);
@@ -323,14 +368,7 @@ describe('profile recap cards', () => {
         expect(
             document.querySelectorAll('[role="dialog"] canvas'),
         ).toHaveLength(3);
-        await act(async () => {
-            document.querySelector('[role="dialog"]')?.dispatchEvent(
-                new KeyboardEvent('keydown', {
-                    key: 'ArrowRight',
-                    bubbles: true,
-                }),
-            );
-        });
+        await nextCard();
         expect(card()).toBe('year');
         await act(async () =>
             document

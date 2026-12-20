@@ -1,6 +1,7 @@
 import {
     type CSSProperties,
     useCallback,
+    useEffect,
     useMemo,
     useRef,
     useState,
@@ -22,6 +23,7 @@ type Props = {
     error: boolean;
     position: number;
     select: (index: number) => void;
+    onNavigationChange: (enabled: boolean) => void;
 };
 
 function wrap(index: number, length: number) {
@@ -35,6 +37,7 @@ export default function CardGallery({
     error,
     position,
     select,
+    onNavigationChange,
 }: Props) {
     const recap = useMemo(() => digest && selectRecap(digest), [digest]);
     const stage = useRef<HTMLDivElement>(null);
@@ -50,6 +53,14 @@ export default function CardGallery({
         [position],
     );
 
+    const cards = recap?.summary.success ? recapCards(recap.summary.data) : [];
+    const multiple = !error && cards.length > 1;
+    useEffect(() => {
+        if (!multiple) return;
+        onNavigationChange(true);
+        return () => onNavigationChange(false);
+    }, [multiple, onNavigationChange]);
+
     if (error || recap?.summary.success === false)
         return (
             <p role="alert" className="px-10 py-20 text-center text-white">
@@ -59,14 +70,12 @@ export default function CardGallery({
     if (!recap?.summary.success) return <GallerySkeleton />;
 
     const data = recap.summary.data;
-    const cards = recapCards(data);
     const current = wrap(position, cards.length);
     const selected = cards[current];
     const ready =
         painted?.card === selected && painted.position === position
             ? painted.success
             : undefined;
-    const multiple = cards.length > 1;
 
     return (
         <section

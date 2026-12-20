@@ -18,7 +18,7 @@ export default function RecapPreview({ username, placement }: Props) {
     );
     if (isLoading || isError || typeof data?.private !== 'boolean') return null;
 
-    if (placement === 'home' || data.private || (owner && !seen))
+    if (placement === 'home' || data.private)
         return owner ? (
             <RecapLink
                 username={username}
@@ -29,5 +29,14 @@ export default function RecapPreview({ username, placement }: Props) {
             />
         ) : null;
 
-    return <ProfileBanner key={username} username={username} owner={owner} />;
+    // The server knows a recap is public but only this browser knows it was
+    // read. Change the cover action after hydration without moving the list.
+    return (
+        <ProfileBanner
+            key={username}
+            username={username}
+            owner={owner}
+            canPreview={!owner || seen}
+        />
+    );
 }

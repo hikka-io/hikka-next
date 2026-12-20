@@ -29,19 +29,22 @@ const CardGallery = lazy(() => import('./card-gallery'));
 export default function ProfileBanner({
     username,
     owner,
+    canPreview,
 }: {
     username: string;
     owner: boolean;
+    canPreview: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const [position, setPosition] = useState(0);
+    const [canNavigate, setCanNavigate] = useState(false);
     const navigation = useCardNavigation((delta) =>
         setPosition((value) => value + delta),
     );
     // Opening the gallery is the only action here that needs the full story.
     const { data, isError } = useQuery({
         ...recapOptions(username),
-        enabled: open,
+        enabled: open && canPreview,
     });
     if (data && data.private !== false)
         return owner ? (
@@ -58,7 +61,9 @@ export default function ProfileBanner({
             className="lg:col-start-2 lg:row-start-1"
         >
             <Header>
-                <HeaderTitle>Підсумки року</HeaderTitle>
+                <HeaderTitle>
+                    {owner ? 'Твої підсумки' : 'Підсумки року'}
+                </HeaderTitle>
             </Header>
             <div className="@container relative flex min-h-31 flex-1 items-center justify-between gap-2 md:max-lg:flex-col-reverse md:max-lg:justify-center md:max-lg:gap-5">
                 <StitchBand className="absolute top-1/2 -right-4 -z-10 w-3/5 -translate-y-1/2 opacity-50 md:max-lg:top-2/5 md:max-lg:right-0 md:max-lg:w-full" />
@@ -69,15 +74,19 @@ export default function ProfileBanner({
                     </span>
                 </div>
                 <Dialog
-                    open={open}
+                    open={open && canPreview}
                     onOpenChange={(next) => {
                         if (next) setPosition(0);
                         setOpen(next);
                     }}
                 >
-                    <CardStack />
+                    <CardStack
+                        story={
+                            canPreview ? undefined : `/recap/2026/${username}`
+                        }
+                    />
                     <DialogContent
-                        {...navigation}
+                        {...(canNavigate && navigation)}
                         showCloseButton={false}
                         overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-md"
                         className="dark pointer-events-none top-1/2 max-h-[calc(100dvh-1rem)] w-full max-w-5xl -translate-y-1/2 gap-0 bg-transparent p-0 text-foreground ring-0 md:max-w-5xl"
@@ -104,6 +113,7 @@ export default function ProfileBanner({
                             <CardGallery
                                 position={position}
                                 select={setPosition}
+                                onNavigationChange={setCanNavigate}
                                 username={username}
                                 owner={owner}
                                 digest={data}
