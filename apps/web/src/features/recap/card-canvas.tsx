@@ -4,7 +4,8 @@ import { ArrowBigUp } from 'lucide-react';
 
 import { useSessionUI } from '@/services/session';
 
-import { type Card, cardMint, cardNames, drawCard } from './cards';
+import { type Card, cardMint, cardNames } from './card-list';
+import { drawCard } from './cards';
 import type { Recap } from './types';
 
 export type CardSource = {
@@ -19,7 +20,7 @@ type Props = CardSource & {
     className?: string;
     enabled?: boolean;
     thumbnail?: boolean;
-    onRender: (card: Card, success: boolean) => void;
+    onRender?: (card: Card, success: boolean) => void;
 };
 
 export default function CardCanvas({
@@ -57,9 +58,9 @@ export default function CardCanvas({
                         ? `data:image/svg+xml,${encodeURIComponent(vote.outerHTML)}`
                         : undefined,
                 });
-                if (!signal.aborted) onRender(card, true);
+                if (!signal.aborted) onRender?.(card, true);
             } catch {
-                if (!signal.aborted) onRender(card, false);
+                if (!signal.aborted) onRender?.(card, false);
             }
         });
         return () => {

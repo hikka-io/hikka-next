@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { type Card, drawCard, recapCards } from './cards';
+import { type Card, recapCards } from './card-list';
+import { drawCard } from './cards';
 import { recapSchema } from './types';
 
 vi.mock('./cloth', () => ({ field: vi.fn(), stitch: vi.fn() }));

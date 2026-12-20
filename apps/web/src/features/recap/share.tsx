@@ -19,10 +19,12 @@ import { Switch } from '@/components/ui/switch';
 import { writeDigestPrivacy } from '@/utils/api/invalidate-content-state';
 
 import CardCanvas, { type CardSource } from './card-canvas';
-import { type Card, cardNames, recapCards } from './cards';
+import { type Card, cardNames, recapCards } from './card-list';
 import { Dot } from './elements';
 import { clamp } from './format';
 import { RECAP_NAME } from './queries';
+import { saveCard } from './save-card';
+import { useCardNavigation } from './use-card-navigation';
 import { useProgress } from './use-progress';
 
 type Props = CardSource & { hiddenDigest: boolean };
@@ -62,7 +64,7 @@ export default function Share({ hiddenDigest, ...source }: Props) {
     const index = Math.round(position);
     const selected = cards[index];
     const container = useRef<HTMLFieldSetElement>(null);
-    const touch = useRef<{ x: number; y: number } | undefined>(undefined);
+    const navigation = useCardNavigation((delta) => choose(index + delta));
     function choose(i: number) {
         if (!last || i < 0 || i > last) return;
         seek(0.05 + 0.9 * (i / last));
@@ -78,38 +80,7 @@ export default function Share({ hiddenDigest, ...source }: Props) {
         const canvas = container.current?.querySelector<HTMLCanvasElement>(
             `canvas[data-card="${selected}"]`,
         );
-        canvas?.toBlob(async (blob) => {
-            if (!blob) {
-                toast.error('Не вдалося зберегти картку.');
-                return;
-            }
-            const filename = `hikka-2026-${selected}.png`;
-            const file = new File([blob], filename, { type: 'image/png' });
-            if (
-                matchMedia('(pointer:coarse)').matches &&
-                navigator.canShare?.({ files: [file] })
-            ) {
-                try {
-                    await navigator.share({
-                        files: [file],
-                        title: 'Підсумки 2026 на Hikka',
-                    });
-                    return;
-                } catch (error) {
-                    if (
-                        error instanceof DOMException &&
-                        error.name === 'AbortError'
-                    )
-                        return;
-                }
-            }
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-            link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 30000);
-        });
+        saveCard(canvas, selected);
     }
     async function copy() {
         try {
@@ -135,29 +106,7 @@ export default function Share({ hiddenDigest, ...source }: Props) {
                     className="cf"
                     aria-label="Картки для поширення"
                     ref={container}
-                    onTouchStart={(e) => {
-                        const t = e.touches[0];
-                        touch.current =
-                            e.touches.length === 1
-                                ? { x: t.clientX, y: t.clientY }
-                                : undefined;
-                    }}
-                    onTouchEnd={(e) => {
-                        if (!touch.current) return;
-                        const dx =
-                            e.changedTouches[0].clientX - touch.current.x;
-                        const dy =
-                            e.changedTouches[0].clientY - touch.current.y;
-                        if (Math.abs(dx) > Math.max(45, Math.abs(dy)))
-                            choose(index - Math.sign(dx));
-                        touch.current = undefined;
-                    }}
-                    onKeyDown={(e) => {
-                        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')
-                            return;
-                        e.preventDefault();
-                        choose(index + (e.key === 'ArrowLeft' ? -1 : 1));
-                    }}
+                    {...navigation}
                 >
                     {cards.map((key, i) => {
                         const distance = i - position;

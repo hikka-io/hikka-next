@@ -1,5 +1,6 @@
 import type { NameLanguage, TitleLanguage } from '@hikka/core';
 
+import { type Card, cardMint } from './card-list';
 import { field, stitch } from './cloth';
 import {
     completed,
@@ -8,7 +9,6 @@ import {
     dayOfYear,
     days,
     gap,
-    hasFeaturedComment,
     hours,
     monthly,
     months,
@@ -29,25 +29,6 @@ import {
     traits,
 } from './ornament';
 import type { Content, Recap } from './types';
-
-export const cardNames = {
-    summary: 'Підсумок',
-    persona: 'Тип року',
-    year: 'Полотно',
-    comment: 'Коментар року',
-    scores: 'Оцінки',
-};
-export type Card = keyof typeof cardNames;
-export const cardMint = '#65efbe';
-
-export function recapCards(data: Recap) {
-    const cards: Card[] = ['summary'];
-    if (data.persona?.traits.length) cards.push('persona');
-    if (data.activity?.days) cards.push('year');
-    if (hasFeaturedComment(data.community)) cards.push('comment');
-    if (data.scores?.compared) cards.push('scores');
-    return cards;
-}
 
 const font = (size: number, weight = 600) =>
     `${weight} ${size}px "Geist Variable",sans-serif`;
