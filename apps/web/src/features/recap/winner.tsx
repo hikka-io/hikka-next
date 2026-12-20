@@ -6,10 +6,9 @@ import {
     useState,
 } from 'react';
 
-import { ExternalLink, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 
 import HikkaLogoGradient from '@/components/icons/custom/HikkaLogoGradient';
-import MaterialSymbolsLibraryMusicRounded from '@/components/icons/material-symbols/MaterialSymbolsLibraryMusicRounded';
 import { Button } from '@/components/ui/button';
 
 import { Dot, Folio, moveAlongRow, Poster, Score, TitleLink } from './elements';
@@ -22,6 +21,7 @@ import {
     scoreTitle,
 } from './format';
 import { RecapHint } from './hints';
+import Opening from './opening';
 import type { Point, Recap } from './types';
 import { useProgress } from './use-progress';
 import { useRecapName } from './use-recap-name';
@@ -138,44 +138,6 @@ function WinnerThread({ progress }: { progress: number }) {
                 mask="url(#recap-stitches)"
             />
         </svg>
-    );
-}
-
-function Opening({ opening }: { opening: NonNullable<WinnerData['opening']> }) {
-    const { spotify, title } = opening;
-    if (!title?.trim()) return null;
-    // The aggregator can truncate artist names to the first word.
-    const direct = spotify && /^https:\/\/open\.spotify\.com\//.test(spotify);
-    const music = direct
-        ? spotify
-        : 'https://music.youtube.com/search?q=' +
-          encodeURIComponent(title.trim());
-    return (
-        <a
-            className="op"
-            href={music}
-            aria-label={
-                direct
-                    ? `Відкрити опенінґ «${title}» у Spotify`
-                    : `Знайти опенінґ «${title}» у YouTube Music`
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            <span className="op-b">
-                <MaterialSymbolsLibraryMusicRounded aria-hidden />
-            </span>
-            <span>
-                <b>{title}</b>
-                <small className="flex flex-wrap items-center gap-x-2">
-                    Опенінґ <Dot /> {direct ? 'Spotify' : 'YouTube Music'}
-                </small>
-            </span>
-            <ExternalLink
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden
-            />
-        </a>
     );
 }
 
@@ -351,8 +313,16 @@ export default function Winner({
                                     <dd>{day(winner.completed_at)}</dd>
                                 </div>
                             </dl>
-                            {opening && <Opening opening={opening} />}
                         </div>
+                        {title.content_type === 'anime' &&
+                            opening?.title?.trim() && (
+                                <Opening
+                                    key={title.slug + opening.title}
+                                    slug={title.slug}
+                                    title={opening.title.trim()}
+                                    spotify={opening.spotify}
+                                />
+                            )}
                     </div>
                 </div>
             </div>

@@ -11,6 +11,7 @@ import {
 } from '@hikka/api';
 
 import { ReviewStatsCard } from '@/features/comments';
+import * as animeThemes from '@/utils/api/anime-themes';
 import { QUERY_CLIENT_DEFAULTS } from '@/utils/api/query-defaults';
 
 import { Calendar, Hours } from './activity';
@@ -638,7 +639,7 @@ describe('title of the year', () => {
             });
             if (!title_of_year) throw new Error('Missing title of the year');
             await mount(<Winner winner={title_of_year} points={[]} />);
-            return host.querySelector<HTMLAnchorElement>('a.op');
+            return host.querySelector<HTMLAnchorElement>('.op a');
         };
         const link = await opening(null);
         expect(link?.textContent).not.toContain('The');
@@ -651,6 +652,123 @@ describe('title of the year', () => {
         ).toBe(
             `https://music.youtube.com/search?q=${encodeURIComponent(track)}`,
         );
+    });
+
+    it('waits for Play and reuses the recording after a blocked first play and a pause', async () => {
+        const lookup = vi.spyOn(animeThemes, 'loadOpening').mockResolvedValue({
+            url: 'https://a.animethemes.moe/Example-OP1.ogg',
+            artist: 'The Cure',
+        });
+        try {
+            await mount(
+                <Winner
+                    winner={{
+                        ...winner,
+                        opening: { title: '10:15 Saturday Night' },
+                    }}
+                    points={[]}
+                />,
+            );
+            const button = host.querySelector<HTMLButtonElement>('.op button');
+            const audio = host.querySelector('audio');
+            if (!button || !audio) throw new Error('Missing opening controls');
+            expect(lookup).not.toHaveBeenCalled();
+            expect(audio.hasAttribute('src')).toBe(false);
+            let paused = true;
+            Object.defineProperty(audio, 'paused', { get: () => paused });
+            audio.play = vi
+                .fn(async () => {
+                    paused = false;
+                    audio.dispatchEvent(new Event('playing'));
+                })
+                .mockRejectedValueOnce(
+                    new DOMException('Gesture required', 'NotAllowedError'),
+                );
+            audio.pause = vi.fn(() => {
+                paused = true;
+                audio.dispatchEvent(new Event('pause'));
+            });
+            await act(async () => button.click());
+            expect(host.textContent).toContain('Натисни ще раз');
+            expect(host.textContent).toContain('The Cure');
+            await act(async () => button.click());
+            expect(button.getAttribute('aria-label')).toBe(
+                'Призупинити опенінґ',
+            );
+            await act(async () => button.click());
+            expect(audio.pause).toHaveBeenCalledTimes(1);
+            await act(async () => button.click());
+            expect(audio.play).toHaveBeenCalledTimes(3);
+            expect(lookup).toHaveBeenCalledTimes(1);
+            await mount(null);
+            expect(audio.pause).toHaveBeenCalledTimes(2);
+        } finally {
+            lookup.mockRestore();
+        }
+    });
+
+    it('does not start audio when a cancelled lookup resolves late', async () => {
+        let resolve!: (track: { url: string; artist: string }) => void;
+        const lookup = vi.spyOn(animeThemes, 'loadOpening').mockReturnValue(
+            new Promise((done) => {
+                resolve = done;
+            }),
+        );
+        try {
+            await mount(
+                <Winner
+                    winner={{ ...winner, opening: { title: 'Nirvana' } }}
+                    points={[]}
+                />,
+            );
+            const button = host.querySelector<HTMLButtonElement>('.op button');
+            if (!button) throw new Error('Missing opening controls');
+            await act(async () => button.click());
+            expect(button.getAttribute('aria-label')).toContain('Скасувати');
+            await act(async () => button.click());
+            expect(lookup.mock.calls[0][3].aborted).toBe(true);
+            await act(async () =>
+                resolve({
+                    url: 'https://a.animethemes.moe/Example-OP1.ogg',
+                    artist: 'Artist',
+                }),
+            );
+            expect(host.querySelector('audio')?.hasAttribute('src')).toBe(
+                false,
+            );
+            expect(button.getAttribute('aria-label')).toContain('Слухати');
+        } finally {
+            lookup.mockRestore();
+        }
+    });
+
+    it('keeps Spotify reachable when the exact opening is unavailable', async () => {
+        const lookup = vi
+            .spyOn(animeThemes, 'loadOpening')
+            .mockResolvedValue(null);
+        try {
+            const spotify = 'https://open.spotify.com/track/123';
+            await mount(
+                <Winner
+                    winner={{
+                        ...winner,
+                        opening: { title: 'Nirvana', spotify },
+                    }}
+                    points={[]}
+                />,
+            );
+            const button = host.querySelector<HTMLButtonElement>('.op button');
+            await act(async () => button?.click());
+            expect(button?.disabled).toBe(true);
+            expect(
+                host.querySelector('.op [role="status"]')?.textContent,
+            ).toContain('немає цієї версії');
+            expect(host.querySelector('.op a')?.getAttribute('href')).toBe(
+                spotify,
+            );
+        } finally {
+            lookup.mockRestore();
+        }
     });
 });
 

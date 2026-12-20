@@ -83,21 +83,31 @@
         text-decoration: none;
     }
     .op-b {
-        width: 36px;
-        height: 36px;
+        position: relative;
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
         border: 1px solid var(--line2);
         display: grid;
         place-items: center;
         flex: none;
+        background: transparent;
         transition:
             background 0.2s,
             border-color 0.2s;
         color: var(--mut);
     }
     .op-b svg {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
+    }
+    .op-b .op-progress {
+        position: absolute;
+        inset: -1px;
+        width: 40px;
+        height: 40px;
+        transform: rotate(-90deg);
+        color: var(--pink);
     }
     .op b {
         display: block;
@@ -198,17 +208,15 @@
         padding: 2px;
         background: linear-gradient(140deg, var(--v1), var(--v2));
     }
-    .x-in {
+    .x-in,
+    .op {
         opacity: clamp(0, (var(--reveal) - 0.24) * 1.35, 1);
         transform: translateY(calc((1 - var(--reveal)) * 16px));
     }
-    .op:hover .op-b {
+    .op-b:hover {
         background: var(--fg);
         border-color: var(--fg);
         color: var(--bg);
-    }
-    .op:hover {
-        color: var(--pink);
     }
 
     @media (width < 900px) {
@@ -261,8 +269,11 @@
         .x-in h3 {
             margin-top: 0;
         }
-        .x-in .op {
-            margin-top: 12px;
+        .x-card .op {
+            grid-column: 1 / -1;
+            margin-top: 0;
+            border-top: 1px solid var(--line);
+            padding-top: 16px;
         }
         .x-card h3 {
             font-size: 21px;
