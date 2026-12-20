@@ -32,7 +32,10 @@ const CollectionCardSkeleton: FC<Props> = ({ className }) => (
             <Skeleton className="size-12 shrink-0" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <Skeleton className="h-4.5 w-32 rounded-lg" />
-                <Skeleton className="my-0.5 h-3 w-20 rounded-lg" />
+                <div className="my-0.5 flex items-center gap-3">
+                    <Skeleton className="h-3 w-16 rounded-lg" />
+                    <Skeleton className="h-3 w-16 rounded-lg" />
+                </div>
             </div>
             <Skeleton className="h-10 w-10 shrink-0 md:@xl/collection:w-36" />
         </div>

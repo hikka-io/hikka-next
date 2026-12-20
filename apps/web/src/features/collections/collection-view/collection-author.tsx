@@ -10,10 +10,11 @@ import {
     HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
-import RelativeTime from '@/components/relative-time';
 import Card from '@/components/ui/card';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { useParams } from '@/utils/navigation';
+
+import CollectionDates from '../collection-dates';
 
 const CollectionViewAuthor = () => {
     const params = useParams();
@@ -37,9 +38,14 @@ const CollectionViewAuthor = () => {
                     >
                         {collection?.author.username}
                     </HorizontalCardTitle>
-                    <HorizontalCardDescription>
-                        <RelativeTime value={collection!.updated} />
-                    </HorizontalCardDescription>
+                    {collection && (
+                        <HorizontalCardDescription>
+                            <CollectionDates
+                                created={collection.created}
+                                updated={collection.updated}
+                            />
+                        </HorizontalCardDescription>
+                    )}
                 </HorizontalCardContainer>
                 <FollowButton
                     size={!isDesktop ? 'icon-md' : 'md'}

@@ -10,11 +10,11 @@ import {
     HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
-import RelativeTime from '@/components/relative-time';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
 
+import CollectionDates from '../collection-dates';
 import CollectionBadges from './collection-badges';
 import CollectionPreviewStrip from './collection-preview-strip';
 import {
@@ -51,7 +51,10 @@ const CollectionCard: FC<Props> = ({ collection, className }) => {
                     </HorizontalCardTitle>
                     <HorizontalCardContainer className="flex-row items-center">
                         <HorizontalCardDescription>
-                            <RelativeTime value={collection.updated} />
+                            <CollectionDates
+                                created={collection.created}
+                                updated={collection.updated}
+                            />
                         </HorizontalCardDescription>
                     </HorizontalCardContainer>
                 </HorizontalCardContainer>
