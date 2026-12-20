@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
 import type { MainContentTypeEnum } from '@hikka/api';
-import { getOriginalTitle } from '@hikka/core';
+import { getSecondaryTitle } from '@hikka/core';
 
 import ContentGenres from '@/components/content-genres';
 import { usePageTitleAnchor } from '@/features/app-shell';
-import { useTitle } from '@/services/session';
+import { useSessionUI, useTitle } from '@/services/session';
 import { contentInfoOptions } from '@/utils/api/content-queries';
 import { cn } from '@/utils/cn';
 import { useParams } from '@/utils/navigation';
@@ -21,13 +21,18 @@ const ContentHero = ({ className, content_type }: Props) => {
         contentInfoOptions(content_type, String(params.slug)),
     );
     const title = useTitle(data);
+    const { preferences } = useSessionUI();
     const titleAnchor = usePageTitleAnchor();
 
     if (!data) {
         return null;
     }
 
-    const originalTitle = getOriginalTitle(data);
+    const secondaryTitle = getSecondaryTitle(
+        data,
+        title,
+        preferences.secondary_title_language,
+    );
 
     const titleSizeClass =
         title && title.length > 80
@@ -48,9 +53,9 @@ const ContentHero = ({ className, content_type }: Props) => {
                 >
                     {title}
                 </h1>
-                {originalTitle && (
+                {secondaryTitle && (
                     <p className="text-muted-foreground text-sm">
-                        {originalTitle}
+                        {secondaryTitle}
                     </p>
                 )}
             </div>

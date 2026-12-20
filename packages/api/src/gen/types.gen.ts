@@ -5982,6 +5982,10 @@ export type UiPreferencesInput = {
      */
     title_language?: string | null;
     /**
+     * Secondary Title Language
+     */
+    secondary_title_language?: string | null;
+    /**
      * Name Language
      */
     name_language?: string | null;
@@ -6020,6 +6024,10 @@ export type UiPreferencesOutput = {
      * Title Language
      */
     title_language?: string | null;
+    /**
+     * Secondary Title Language
+     */
+    secondary_title_language?: string | null;
     /**
      * Name Language
      */
