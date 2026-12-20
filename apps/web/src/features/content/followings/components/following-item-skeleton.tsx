@@ -7,7 +7,12 @@ const FollowingItemSkeleton: FC = () => (
     <HorizontalCardSkeleton
         imageClassName="w-10"
         imageRatio={1}
-        action={<Skeleton className="h-5.5 w-11 shrink-0 rounded-sm" />}
+        action={
+            <div className="flex shrink-0 items-center gap-2">
+                <Skeleton className="h-5.5 w-11 shrink-0 rounded-sm" />
+                <Skeleton className="size-5.5 shrink-0 rounded-sm" />
+            </div>
+        }
     />
 );
 

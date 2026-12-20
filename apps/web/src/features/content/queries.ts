@@ -5,12 +5,14 @@ import type {
 } from '@tanstack/react-query';
 
 import {
+    API_LIMITS,
     animeCharactersInfiniteOptions,
     animeStaffInfiniteOptions,
     type Client,
     type CollectionContentTypeEnum,
     ContentTypeEnum,
     contentFranchiseOptions,
+    followingHistoryOptions,
     type GetReadFollowingError,
     type GetReadFollowingResponse,
     type GetWatchFollowingError,
@@ -24,6 +26,7 @@ import {
     novelCharactersInfiniteOptions,
     paginationPageParam,
     type RelatedContentTypeEnum,
+    userHistoryInfiniteOptions,
 } from '@hikka/api';
 import {
     contentArticlesListArgs,
@@ -31,8 +34,10 @@ import {
 } from '@hikka/core';
 
 export const FOLLOWING_PREVIEW_SIZE = 3;
+export const FOLLOWING_SORT_SIZE = API_LIMITS.pageSize.max;
 export const COLLECTIONS_PREVIEW_SIZE = 3;
 export const ARTICLES_PREVIEW_SIZE = 3;
+export const USER_TITLE_HISTORY_MAX_PAGES = 5;
 
 const CONTENT_CHARACTERS = {
     [ContentTypeEnum.ANIME]: animeCharactersInfiniteOptions,
@@ -84,10 +89,12 @@ type FollowingOptions = UseInfiniteQueryOptions<
 export function contentFollowingOptions(
     content_type: MainContentTypeEnum,
     slug: string,
-    { preview = false }: { preview?: boolean } = {},
+    { preview = false, size }: { preview?: boolean; size?: number } = {},
     client?: Client,
 ): FollowingOptions {
-    const query = preview ? { size: FOLLOWING_PREVIEW_SIZE } : undefined;
+    const resolvedSize = size ?? (preview ? FOLLOWING_PREVIEW_SIZE : undefined);
+    const query =
+        resolvedSize !== undefined ? { size: resolvedSize } : undefined;
     const options =
         content_type === ContentTypeEnum.ANIME
             ? getWatchFollowingInfiniteOptions({
@@ -103,6 +110,24 @@ export function contentFollowingOptions(
 
     return {
         ...(options as unknown as FollowingOptions),
+        ...paginationPageParam(),
+    };
+}
+
+export function contentFollowingHistoryOptions(client?: Client) {
+    return followingHistoryOptions({
+        query: { size: API_LIMITS.pageSize.max },
+        client,
+    });
+}
+
+export function userTitleHistoryOptions(username: string, client?: Client) {
+    return {
+        ...userHistoryInfiniteOptions({
+            path: { username },
+            query: { size: API_LIMITS.pageSize.max },
+            client,
+        }),
         ...paginationPageParam(),
     };
 }
