@@ -5,7 +5,7 @@ import type { DigestResponse } from '@hikka/api';
 import { recapOptions } from './queries';
 import { recapSchema } from './types';
 
-function selectRecap(digest: DigestResponse) {
+export function selectRecap(digest: DigestResponse) {
     return {
         updated: digest.updated,
         private: digest.private,

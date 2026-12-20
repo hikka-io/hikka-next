@@ -1,0 +1,83 @@
+.recap-gallery,
+.recap-gallery-loading {
+    --slide-height: max(8rem, min(100dvh - 11rem, 44rem, 140vw));
+    background: radial-gradient(
+        ellipse at 50% 44%,
+        color-mix(in srgb, var(--primary-foreground) 10%, transparent),
+        transparent 66%
+    );
+}
+
+.recap-gallery-loading {
+    display: grid;
+    height: calc(var(--slide-height) + 8.75rem);
+    place-items: center;
+}
+
+.recap-gallery-stage {
+    position: relative;
+    container-type: size;
+    height: var(--slide-height);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    isolation: isolate;
+    overflow: clip;
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        black min(7%, 3.5rem),
+        black max(93%, 100% - 3.5rem),
+        transparent
+    );
+}
+
+.recap-slide {
+    --portrait: min(80cqw, 56.25cqh);
+    --wide: min(80cqw, 80cqh);
+    --center: var(--portrait);
+    --offset: calc(var(--center) * 0.5 + 42% + clamp(8px, 2.5cqw, 20px));
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--portrait);
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: var(--base-radius);
+    background: black;
+    box-shadow:
+        0 0 0 1px #fff2,
+        0 10px 30px #0004;
+    opacity: 0.5;
+    transform: translate(calc(-50% + var(--distance) * var(--offset)), -50%)
+        scale(0.84) rotate(calc(var(--distance) * 4deg));
+    transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
+    cursor: pointer;
+}
+
+.recap-gallery-stage[data-wide="true"] .recap-slide {
+    --center: var(--wide);
+}
+.recap-slide[data-wide="true"] {
+    width: var(--wide);
+    aspect-ratio: 4 / 5;
+}
+.recap-slide:hover {
+    opacity: 0.8;
+}
+.recap-slide[data-active="true"] {
+    z-index: 1;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    cursor: default;
+}
+.recap-slide:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .recap-slide {
+        transition: none;
+    }
+}
