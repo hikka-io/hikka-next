@@ -1,7 +1,9 @@
 import { useId } from 'react';
 
+import HikkaLogoMono from '@/components/icons/custom/HikkaLogoMono';
 import { cn } from '@/utils/cn';
 
+import { stitchRows, threads } from './stitch-pattern';
 import { yearGlyphs } from './year-glyphs';
 
 // One square per stitch, grouped into horizontal runs to keep the SVG small.
@@ -45,21 +47,10 @@ export function StitchedYear({ className }: { className: string }) {
     );
 }
 
-const motif = [
-    'b.....v.....b.....p.....',
-    '.b...v.v...b.....p.p....',
-    '..b.v...v.b...v...p...v.',
-    '...v..p..v...vvv.....vvv',
-    '..v..ppp..v...v...b...v.',
-    '.v..p.p.p..v.....bbb....',
-    'v..ppp.ppp..v...bb.bb...',
-];
-const rows = [...motif, ...motif.slice(0, -1).reverse()];
-const threads = [
-    { color: '#6595ef', path: runs(rows, /b+/g) },
-    { color: '#bd8af3', path: runs(rows, /v+/g) },
-    { color: '#f487b8', path: runs(rows, /p+/g) },
-];
+const band = Object.entries(threads).map(([key, color]) => ({
+    color,
+    path: runs(stitchRows, new RegExp(`${key}+`, 'g')),
+}));
 
 export function StitchBand({ className }: { className?: string }) {
     const id = useId();
@@ -72,7 +63,7 @@ export function StitchBand({ className }: { className?: string }) {
             )}
         >
             <defs>
-                {threads.map(({ color }) => (
+                {band.map(({ color }) => (
                     <Thread
                         key={color}
                         id={id + color.slice(1)}
@@ -85,7 +76,7 @@ export function StitchBand({ className }: { className?: string }) {
                     width="240"
                     height="130"
                 >
-                    {threads.map(({ color, path }) => (
+                    {band.map(({ color, path }) => (
                         <path
                             key={color}
                             d={path}
@@ -95,6 +86,48 @@ export function StitchBand({ className }: { className?: string }) {
                 </pattern>
             </defs>
             <rect width="100%" height="100%" fill={`url(#${id})`} />
+        </svg>
+    );
+}
+
+const border = [
+    'X....X....X',
+    '.X..XXX..X.',
+    '..XX.X.XX..',
+    '..X..X..X..',
+    '.X..X.X..X.',
+    'X..X...X..X',
+    '..X.....X..',
+    '.X.......X.',
+    'X.........X',
+];
+const cover = runs(
+    [...border, '...........', ...border.slice().reverse()],
+    /X+/g,
+);
+
+export function CardCover({ front }: { front: boolean }) {
+    const id = useId();
+    return (
+        <svg
+            aria-hidden
+            viewBox="0 0 110 190"
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 size-full"
+        >
+            <defs>
+                <Thread id={id} color="currentColor" />
+            </defs>
+            <path fill={`url(#${id})`} opacity=".85" d={cover} />
+            {front && (
+                <HikkaLogoMono
+                    x={23}
+                    y={63}
+                    width={64}
+                    height={64}
+                    color="white"
+                />
+            )}
         </svg>
     );
 }

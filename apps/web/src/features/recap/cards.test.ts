@@ -15,13 +15,17 @@ const username = 'a_long_profile_name_for_the_card';
 async function render(
     card: Card,
     fields: Record<string, unknown>,
-    thumbnail = false,
+    { thumbnail, preview }: { thumbnail?: boolean; preview?: boolean } = {},
 ) {
     vi.stubGlobal('document', { fonts: { ready: Promise.resolve() } });
+    const sources: string[] = [];
     vi.stubGlobal(
         'Image',
         class {
-            async decode() {}
+            src = '';
+            async decode() {
+                sources.push(this.src);
+            }
         },
     );
     const text: string[] = [];
@@ -46,6 +50,7 @@ async function render(
         fillRect() {},
         beginPath() {},
         roundRect() {},
+        clip() {},
         setLineDash() {},
         moveTo() {},
         lineTo() {},
@@ -62,12 +67,13 @@ async function render(
     await drawCard(canvas, card, data, username, {
         owner: false,
         updated,
-        upvote: 'upvote.svg',
+        upvote: 'data:image/svg+xml,upvote',
         thumbnail,
+        preview,
     });
     expect(text).toContain(`@${username}`);
     expect(text.join('')).not.toContain('…');
-    return { text, images, canvas, scale: ctx.scale };
+    return { text, images, sources, canvas, scale: ctx.scale };
 }
 
 describe('recap PNGs', () => {
@@ -97,13 +103,60 @@ describe('recap PNGs', () => {
         for (const card of ['summary', 'scores'] as const) {
             const fields = { scores: { points: [[5, 7]], compared: 1 } };
             const full = await render(card, fields);
-            const mini = await render(card, fields, true);
+            const mini = await render(card, fields, { thumbnail: true });
             expect(full.canvas.width).toBe(1080);
             expect(full.canvas.height).toBe(card === 'scores' ? 1350 : 1920);
             expect(mini.canvas.width).toBe(216);
             expect(mini.canvas.height).toBe(full.canvas.height / 5);
             expect(mini.scale).toHaveBeenCalledWith(0.2, 0.2);
             expect(mini.text).toEqual(full.text);
+        }
+    });
+
+    it('uses only inline artwork in the gallery and preserves poster downloads in the story', async () => {
+        const title = {
+            content_type: 'anime',
+            slug: 'test',
+            title_ua: 'Тайтл',
+            image: 'https://cdn.hikka.io/content/anime/test.jpg',
+        };
+        const fields = {
+            title_of_year: {
+                title,
+                score: 10,
+                native: false,
+                community: 7,
+                completed_at: updated,
+                tens: 1,
+            },
+            community: {
+                comment: {
+                    content: title,
+                    text: 'Гарна історія',
+                    votes: 3,
+                    replies: 0,
+                    created: updated,
+                },
+            },
+        };
+        for (const card of ['summary', 'comment'] as const) {
+            for (const thumbnail of [true, false]) {
+                const gallery = await render(card, fields, {
+                    thumbnail,
+                    preview: true,
+                });
+                expect(gallery.sources).toHaveLength(2);
+                expect(
+                    gallery.sources.every((src) =>
+                        src.startsWith('data:image/'),
+                    ),
+                ).toBe(true);
+                expect(gallery.text).toContain('Тайтл');
+            }
+            const story = await render(card, fields);
+            expect(story.images).toContain(
+                '/api/recap-poster?path=%2Fcontent%2Fanime%2Ftest.jpg',
+            );
         }
     });
 
@@ -190,7 +243,7 @@ describe('recap PNGs', () => {
         const { text, images } = await render('comment', {
             community: { comment },
         });
-        expect(images).toContain('upvote.svg');
+        expect(images).toContain('data:image/svg+xml,upvote');
         expect(text).toContain('9');
         expect(text).toContain('2 відповіді');
         expect(text.join('').replaceAll(' ', '')).toContain(

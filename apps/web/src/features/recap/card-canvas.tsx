@@ -20,6 +20,7 @@ type Props = CardSource & {
     className?: string;
     enabled?: boolean;
     thumbnail?: boolean;
+    preview?: boolean;
     onRender?: (card: Card, success: boolean) => void;
 };
 
@@ -32,6 +33,7 @@ export default function CardCanvas({
     updated,
     enabled = true,
     thumbnail = false,
+    preview = false,
     onRender,
 }: Props) {
     const ref = useRef<HTMLCanvasElement>(null);
@@ -53,6 +55,7 @@ export default function CardCanvas({
                     name_language,
                     owner,
                     thumbnail,
+                    preview,
                     signal,
                     upvote: vote
                         ? `data:image/svg+xml,${encodeURIComponent(vote.outerHTML)}`
@@ -77,6 +80,7 @@ export default function CardCanvas({
         updated,
         enabled,
         thumbnail,
+        preview,
         onRender,
     ]);
 

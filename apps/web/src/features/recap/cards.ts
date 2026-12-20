@@ -1,5 +1,7 @@
 import type { NameLanguage, TitleLanguage } from '@hikka/core';
 
+import wordmark from '/public/logo-dark.svg?raw';
+import iconSvg from '/public/logo-icon.svg?raw';
 import { type Card, cardMint } from './card-list';
 import { field, stitch } from './cloth';
 import {
@@ -28,7 +30,12 @@ import {
     traitName,
     traits,
 } from './ornament';
+import { stitchRows, threads } from './stitch-pattern';
 import type { Content, Recap } from './types';
+
+const svgUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+const brand = svgUrl(wordmark);
+const mark = svgUrl(iconSvg);
 
 const font = (size: number, weight = 600) =>
     `${weight} ${size}px "Geist Variable",sans-serif`;
@@ -87,6 +94,7 @@ export async function drawCard(
         owner,
         upvote,
         thumbnail = false,
+        preview = false,
         signal,
     }: {
         updated: number;
@@ -95,6 +103,7 @@ export async function drawCard(
         owner: boolean;
         upvote?: string;
         thumbnail?: boolean;
+        preview?: boolean;
         signal?: AbortSignal;
     },
 ) {
@@ -103,20 +112,16 @@ export async function drawCard(
     const winner = data.title_of_year,
         comment = data.community?.comment;
     const [logo, icon, poster] = await Promise.all([
-        load('/logo-dark.svg'),
+        load(brand),
+        load(card === 'comment' ? upvote : card === 'year' ? undefined : mark),
         load(
-            card === 'comment'
-                ? upvote
+            preview
+                ? null
                 : card === 'summary'
-                  ? '/logo-icon.svg'
-                  : '/logo-icon.png',
-        ),
-        load(
-            card === 'summary'
-                ? winner?.title.image
-                : card === 'comment'
-                  ? comment?.content?.image
-                  : null,
+                  ? winner?.title.image
+                  : card === 'comment'
+                    ? comment?.content?.image
+                    : null,
         ),
         document.fonts.ready,
     ]);
@@ -274,7 +279,21 @@ export async function drawCard(
     };
     if (card === 'summary') {
         if (poster) cover(poster, 378, 202, 324, 462);
-        else if (icon) ctx.drawImage(icon, 380, 273, 320, 320);
+        else {
+            // Echo the stitched profile banner without downloading a cover.
+            stitchRows.forEach((row, y) => {
+                for (let x = 0; x < 15; x++) {
+                    const thread = threads[row[x]];
+                    if (!thread) continue;
+                    const dy = (y - 6) * 23;
+                    const dx = 138 + x * 23;
+                    const size = x > 11 ? (16 - x) * 4 : 21;
+                    stitch(ctx, 540 - dx, 432 + dy, size, thread);
+                    stitch(ctx, 540 + dx, 432 + dy, size, thread);
+                }
+            });
+            if (icon) ctx.drawImage(icon, 442, 334, 196, 196);
+        }
         block(
             winner
                 ? name(winner.title)
