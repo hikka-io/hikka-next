@@ -73,7 +73,6 @@
         animation: recap-note 0.24s var(--e);
     }
     .share-tools,
-    .share-select,
     .share-actions {
         display: flex;
         gap: 12px;
@@ -82,10 +81,6 @@
     }
     .share-tools {
         flex-wrap: wrap;
-        justify-content: space-between;
-    }
-    .share-select {
-        width: 270px;
         justify-content: space-between;
     }
     .share-tools label {
@@ -98,7 +93,6 @@
         .share-tools {
             max-width: 392px;
         }
-        .share-select,
         .share-actions {
             width: 100%;
             gap: 8px;

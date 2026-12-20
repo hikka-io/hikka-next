@@ -7,7 +7,7 @@ import {
 } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Download, Link2 } from 'lucide-react';
+import { Link2 } from 'lucide-react';
 import { useInView } from 'react-intersection-observer';
 import { toast } from 'sonner';
 
@@ -19,8 +19,8 @@ import { Switch } from '@/components/ui/switch';
 import { writeDigestPrivacy } from '@/utils/api/invalidate-content-state';
 
 import CardCanvas, { type CardSource } from './card-canvas';
+import { CardPager, SaveCardButton } from './card-controls';
 import { type Card, cardNames, recapCards } from './card-list';
-import { Dot } from './elements';
 import { clamp } from './format';
 import { RECAP_NAME } from './queries';
 import { saveCard } from './save-card';
@@ -153,51 +153,22 @@ export default function Share({ hiddenDigest, ...source }: Props) {
                     })}
                 </fieldset>
                 <div className="w share-tools">
-                    <div className="share-select">
-                        {last > 0 && (
-                            <Button
-                                variant="outline"
-                                size="icon-md"
-                                aria-label="Попередня картка"
-                                disabled={!index}
-                                onClick={() => choose(index - 1)}
-                            >
-                                <ChevronLeft aria-hidden />
-                            </Button>
-                        )}
-                        <span
-                            aria-live="polite"
-                            className="inline-flex items-center gap-2"
-                        >
-                            {cardNames[selected]} <Dot />
-                            <span className="text-muted-foreground tabular-nums">
-                                {selected === 'scores' ? '4:5' : '9:16'}
-                            </span>
-                        </span>
-                        {last > 0 && (
-                            <Button
-                                variant="outline"
-                                size="icon-md"
-                                aria-label="Наступна картка"
-                                disabled={index === last}
-                                onClick={() => choose(index + 1)}
-                            >
-                                <ChevronRight aria-hidden />
-                            </Button>
-                        )}
-                    </div>
+                    <CardPager
+                        className="max-[720px]:w-full max-[720px]:gap-2"
+                        card={selected}
+                        detail={selected === 'scores' ? '4:5' : '9:16'}
+                        previous={
+                            index > 0 ? () => choose(index - 1) : undefined
+                        }
+                        next={
+                            index < last ? () => choose(index + 1) : undefined
+                        }
+                    />
                     <div className="share-actions">
-                        <Button
-                            size="md"
+                        <SaveCardButton
                             disabled={!rendered[selected]}
                             onClick={save}
-                        >
-                            <Download aria-hidden />
-                            <span>
-                                Зберегти{' '}
-                                <span className="max-[360px]:sr-only">PNG</span>
-                            </span>
-                        </Button>
+                        />
                         {!hiddenDigest && (
                             <Button variant="outline" size="md" onClick={copy}>
                                 <Link2 aria-hidden />

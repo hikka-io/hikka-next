@@ -25,6 +25,8 @@ import { Link } from '@/utils/navigation';
 import { name, uk } from './format';
 import type { Content } from './types';
 
+export { Dot } from './dot';
+
 export const ChapterContext = createContext(0);
 
 // Five columns per digit. Light the stitches in reading order as the
@@ -122,15 +124,6 @@ export function moveAlongRow(event: KeyboardEvent<HTMLButtonElement>) {
         event.preventDefault();
         next.focus();
     }
-}
-
-export function Dot() {
-    return (
-        <span
-            aria-hidden
-            className="inline-block size-1 shrink-0 rounded-full bg-muted-foreground align-middle"
-        />
-    );
 }
 
 export function Score({
