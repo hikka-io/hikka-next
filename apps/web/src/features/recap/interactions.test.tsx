@@ -252,6 +252,52 @@ describe('genres and franchises', () => {
 });
 
 describe('community and contributions', () => {
+    it('shows the entire comment, including its final words and emoji', async () => {
+        const text = `${'Текст довгого коментаря. '.repeat(79)}Кінець 😁`;
+        await mount(
+            <Community
+                data={{
+                    comment: {
+                        text,
+                        votes: 7,
+                        replies: 2,
+                        created: 1767225600,
+                    },
+                }}
+            />,
+        );
+        const quote = host.querySelector('blockquote');
+        expect(quote?.textContent).toBe(text);
+        expect(quote?.querySelectorAll('span:not(.on)')).toHaveLength(0);
+    });
+
+    it.each([
+        [1, 'топ 1%'],
+        [0.99999, 'топ 1%'],
+        [0.875, 'більше, ніж у 87,5%'],
+    ] as const)(
+        'describes the completion percentile %s without claiming to outrank everyone',
+        async (rank, copy) => {
+            await mount(
+                <Together
+                    data={{ ...data, status: { anime: { completed: 1114 } } }}
+                    hikka={{
+                        top: [],
+                        users: 1000,
+                        list_users: 1000,
+                        titles_median: 21,
+                        titles_percentile: rank,
+                        genres: {},
+                        sources: {},
+                    }}
+                />,
+            );
+            const summary = host.querySelector('.vs2-t')?.textContent;
+            expect(summary).toContain(copy);
+            expect(summary).not.toContain('100%');
+        },
+    );
+
     it('inflects both the follower count and the mutual subset', async () => {
         await mount(<Community data={{ follows: { new: 13, mutual: 3 } }} />);
         expect(host.querySelector('.vt-f')?.textContent).toBe(

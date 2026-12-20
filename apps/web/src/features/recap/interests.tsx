@@ -735,9 +735,10 @@ export function Together({
                         <div className="vs2">
                             <div className="vs2-t">
                                 <p>
-                                    <b>Завершено {titles(done)}.</b> Це більше,
-                                    ніж у {percent(hikka.titles_percentile)}{' '}
-                                    активних користувачів Hikka.
+                                    <b>Завершено {titles(done)}.</b>{' '}
+                                    {hikka.titles_percentile >= 0.99
+                                        ? 'Цей результат входить до топ 1% серед активних користувачів Hikka.'
+                                        : `Це більше, ніж у ${percent(hikka.titles_percentile)} активних користувачів Hikka.`}
                                 </p>
                             </div>
                             <div className="vs2-c">
@@ -749,7 +750,7 @@ export function Together({
                                         <span>
                                             {i ? 'Медіана Hikka' : 'Завершено'}
                                         </span>
-                                        <b>{v}</b>
+                                        <b>{uk(v)}</b>
                                         <i
                                             className={i ? 'md' : ''}
                                             style={

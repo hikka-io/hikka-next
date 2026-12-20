@@ -41,6 +41,7 @@
         letter-spacing: -0.03em;
         line-height: 1.14;
         text-wrap: pretty;
+        overflow-wrap: anywhere;
         max-width: 28ch;
     }
     .qt-t span {
@@ -329,5 +330,19 @@
         .vt:only-child {
             grid-column: 1 / -1;
         }
+    }
+    .vo-sc[data-long] {
+        height: auto;
+    }
+    .vo-sc[data-long] .vo-stage {
+        position: static;
+        min-height: auto;
+    }
+    .vo-sc[data-long] .qt-t {
+        max-width: 60ch;
+        font-size: clamp(1.0625rem, 2.1vw, 1.625rem);
+        font-weight: 450;
+        letter-spacing: -0.015em;
+        line-height: 1.45;
     }
 }

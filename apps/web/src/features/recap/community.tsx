@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useMemo } from 'react';
 
 import { ArrowBigUp, MessageCircle } from 'lucide-react';
 
@@ -30,15 +30,20 @@ function Comment({
     comment: NonNullable<CommunityData['comment']>;
 }) {
     const { ref, progress } = useProgress();
-    const excerpt = Array.from(
-        (truncateText(comment.text, 165, true) ?? '').matchAll(/\S+/g),
+    const words = useMemo(
+        () => Array.from(comment.text.matchAll(/\S+\s*/g)),
+        [comment.text],
     );
-    const through = clamp((progress - 0.02) / 0.56) * excerpt.length;
+    const through = clamp((progress - 0.02) / 0.56) * words.length;
     const count = clamp((progress - 0.56) / 0.22);
     const votes = Math.round(comment.votes * count);
     const replies = Math.round(comment.replies * count);
     return (
-        <article ref={ref} className="vo-sc">
+        <article
+            ref={ref}
+            className="vo-sc"
+            data-long={comment.text.length > 200 || undefined}
+        >
             <div className="stage vo-stage">
                 <div className="w">
                     <Folio>Спільнота</Folio>
@@ -57,12 +62,12 @@ function Comment({
                             </div>
                         </figcaption>
                         <blockquote className="qt-t" data-inline="">
-                            {excerpt.map(({ 0: word, index }, i) => (
+                            {words.map(({ 0: word, index }, i) => (
                                 <span
                                     key={index}
                                     className={i < through ? 'on' : ''}
                                 >
-                                    {word}{' '}
+                                    {word}
                                 </span>
                             ))}
                         </blockquote>
