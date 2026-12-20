@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { type Card, drawCard } from './cards';
+import { type Card, drawCard, recapCards } from './cards';
 import { recapSchema } from './types';
 
 vi.mock('./cloth', () => ({ field: vi.fn(), stitch: vi.fn() }));
@@ -11,7 +11,11 @@ const updated = 1797804000;
 const username = 'a_long_profile_name_for_the_card';
 
 // Deliberately wide glyphs expose a clipped number even without browser fonts.
-async function render(card: Card, fields: Record<string, unknown>) {
+async function render(
+    card: Card,
+    fields: Record<string, unknown>,
+    thumbnail = false,
+) {
     vi.stubGlobal('document', { fonts: { ready: Promise.resolve() } });
     vi.stubGlobal(
         'Image',
@@ -37,6 +41,7 @@ async function render(card: Card, fields: Record<string, unknown>) {
         restore() {},
         translate() {},
         rotate() {},
+        scale: vi.fn(),
         fillRect() {},
         beginPath() {},
         roundRect() {},
@@ -57,13 +62,82 @@ async function render(card: Card, fields: Record<string, unknown>) {
         owner: false,
         updated,
         upvote: 'upvote.svg',
+        thumbnail,
     });
     expect(text).toContain(`@${username}`);
     expect(text.join('')).not.toContain('…');
-    return { text, images };
+    return { text, images, canvas, scale: ctx.scale };
 }
 
 describe('recap PNGs', () => {
+    it('never paints stale artwork after a profile or card switch', async () => {
+        vi.stubGlobal('document', { fonts: { ready: Promise.resolve() } });
+        vi.stubGlobal(
+            'Image',
+            class {
+                async decode() {}
+            },
+        );
+        const controller = new AbortController();
+        const getContext = vi.fn();
+        const pending = drawCard(
+            { getContext } as unknown as HTMLCanvasElement,
+            'summary',
+            recapSchema.parse({ version: 2, status: {} }),
+            username,
+            { owner: false, updated, signal: controller.signal },
+        );
+        controller.abort();
+        await pending;
+        expect(getContext).not.toHaveBeenCalled();
+    });
+
+    it('scales thumbnails without changing the artwork or export dimensions', async () => {
+        for (const card of ['summary', 'scores'] as const) {
+            const fields = { scores: { points: [[5, 7]], compared: 1 } };
+            const full = await render(card, fields);
+            const mini = await render(card, fields, true);
+            expect(full.canvas.width).toBe(1080);
+            expect(full.canvas.height).toBe(card === 'scores' ? 1350 : 1920);
+            expect(mini.canvas.width).toBe(216);
+            expect(mini.canvas.height).toBe(full.canvas.height / 5);
+            expect(mini.scale).toHaveBeenCalledWith(0.2, 0.2);
+            expect(mini.text).toEqual(full.text);
+        }
+    });
+
+    it('uses the same eligible chapters for profiles and sharing', () => {
+        const data = recapSchema.parse({ version: 2, status: {} });
+        expect(recapCards(data)).toEqual(['summary']);
+        const community = {
+            comment: {
+                text: 'Враження',
+                votes: 3,
+                replies: 2,
+                created: 1767225600,
+            },
+        };
+        expect(recapCards({ ...data, community })).toEqual(['summary']);
+        expect(
+            recapCards(
+                recapSchema.parse({
+                    version: 2,
+                    status: {},
+                    community: { ...community, follows: { new: 3, mutual: 1 } },
+                    activity: { days: Array(365).fill(0) },
+                    scores: { points: [[5, 7]], compared: 1 },
+                    persona: {
+                        type: 'voice',
+                        suffix: null,
+                        badges: [],
+                        rarity: 0.03,
+                        traits: [{ key: 'voice', value: 10, percentile: 0.8 }],
+                    },
+                }),
+            ),
+        ).toEqual(['summary', 'persona', 'year', 'comment', 'scores']);
+    });
+
     it('keeps the complete counts separate from score labels', async () => {
         const { text } = await render('scores', {
             scores: {

@@ -51,7 +51,7 @@ const data = recapSchema.parse({
     status: { anime: { completed: 2 } },
     activity: { days: Array(365).fill(0) },
 });
-const share = { username, data, updated: 1797804000, comment: false };
+const share = { username, data, updated: 1797804000 };
 
 beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -64,6 +64,7 @@ beforeEach(() => {
         'IntersectionObserver',
         class {
             observe() {}
+            unobserve() {}
             disconnect() {}
         },
     );
@@ -707,8 +708,22 @@ describe('scores', () => {
 
 describe('recap sharing', () => {
     it('provides the filled Hikka vote icon for the comment export', async () => {
+        const community = {
+            comment: {
+                text: 'Враження',
+                votes: 9,
+                replies: 2,
+                created: 1767225600,
+            },
+            follows: { new: 3, mutual: 1 },
+        };
         await mount(
-            <Share {...share} owner={false} hiddenDigest={false} comment />,
+            <Share
+                {...share}
+                data={{ ...data, community }}
+                owner={false}
+                hiddenDigest={false}
+            />,
         );
         const icon = host.querySelector(
             'canvas[data-card="comment"] svg.lucide-arrow-big-up',

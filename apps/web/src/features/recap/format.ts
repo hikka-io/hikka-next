@@ -102,6 +102,15 @@ export const hours = (minutes: number) =>
         : quantity(Math.round(minutes / 60), 'година', 'години', 'годин');
 export const completed = (data: Recap) =>
     sum(Object.values(data.status).map((s) => s.completed));
+export function hasFeaturedComment(community: Recap['community']) {
+    if (!community?.comment || community.comment.votes < 3) return false;
+    return (
+        Boolean(community.partners?.length) ||
+        (community.follows?.new ?? 0) >= 3 ||
+        (community.votes?.given ?? 0) >= 10 ||
+        (community.votes?.received ?? 0) >= 5
+    );
+}
 export function monthly(data: Recap) {
     const time = data.time;
     return months.map(

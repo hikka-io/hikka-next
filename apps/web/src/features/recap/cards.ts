@@ -8,6 +8,7 @@ import {
     dayOfYear,
     days,
     gap,
+    hasFeaturedComment,
     hours,
     monthly,
     months,
@@ -38,6 +39,15 @@ export const cardNames = {
 };
 export type Card = keyof typeof cardNames;
 export const cardMint = '#65efbe';
+
+export function recapCards(data: Recap) {
+    const cards: Card[] = ['summary'];
+    if (data.persona?.traits.length) cards.push('persona');
+    if (data.activity?.days) cards.push('year');
+    if (hasFeaturedComment(data.community)) cards.push('comment');
+    if (data.scores?.compared) cards.push('scores');
+    return cards;
+}
 
 const font = (size: number, weight = 600) =>
     `${weight} ${size}px "Geist Variable",sans-serif`;
@@ -95,12 +105,16 @@ export async function drawCard(
         name_language,
         owner,
         upvote,
+        thumbnail = false,
+        signal,
     }: {
         updated: number;
         title_language?: TitleLanguage;
         name_language?: NameLanguage;
         owner: boolean;
         upvote?: string;
+        thumbnail?: boolean;
+        signal?: AbortSignal;
     },
 ) {
     const name = (item: Content) =>
@@ -125,12 +139,16 @@ export async function drawCard(
         ),
         document.fonts.ready,
     ]);
+    // The user may have switched cards or profiles while the poster decoded.
+    if (signal?.aborted) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas unavailable');
     const w = 1080,
         h = card === 'scores' ? 1350 : 1920;
-    canvas.width = w;
-    canvas.height = h;
+    const scale = thumbnail ? 0.2 : 1;
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    ctx.scale(scale, scale);
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, w, h);
     const pink = '#f47aae',
@@ -249,7 +267,7 @@ export async function drawCard(
     ctx.restore();
     ctx.save();
     ctx.shadowColor = '#000';
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 18 * scale;
     if (logo) ctx.drawImage(logo, 80, 80, 200, 60);
     text('2026', 1000, 130, 46, '#fff', 200, 'right');
     text(`@${username}`, 80, h - 74, 38, '#fff', 680);

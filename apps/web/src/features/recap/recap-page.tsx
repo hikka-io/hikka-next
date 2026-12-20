@@ -3,7 +3,7 @@ import { type ReactNode, type RefObject, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, List } from 'lucide-react';
 
-import { type DigestResponse, userProfileOptions } from '@hikka/api';
+import { userProfileOptions } from '@hikka/api';
 import { getReviewTotal } from '@hikka/core';
 
 import { Button } from '@/components/ui/button';
@@ -26,31 +26,28 @@ import { Calendar, Hours, Rhythm, Year } from './activity';
 import Cloth, { StitchField } from './cloth';
 import { Community, Contribution } from './community';
 import { ChapterContext, Dot, Folio, ProfileLink } from './elements';
-import { completed, days, hours, monthly, sum, titles } from './format';
+import {
+    completed,
+    days,
+    hasFeaturedComment,
+    hours,
+    monthly,
+    sum,
+    titles,
+} from './format';
 import Gems from './gems';
 import { Franchises, Reading, Taste, Together } from './interests';
 import PersonaChapter from './persona';
-import { recapOptions } from './queries';
 import { Scores } from './scores';
 import Share from './share';
-import { type Recap, recapSchema } from './types';
+import type { Recap } from './types';
 import { useStoryScroll } from './use-progress';
+import { useRecap } from './use-recap';
 import Winner from './winner';
 import './recap.css';
 
-function selectRecap(digest: DigestResponse) {
-    return {
-        updated: digest.updated,
-        private: digest.private,
-        summary: recapSchema.safeParse(digest.data),
-    };
-}
-
 export default function RecapPage({ username }: { username: string }) {
-    const { data } = useQuery({
-        ...recapOptions(username),
-        select: selectRecap,
-    });
+    const { data } = useRecap(username);
     const { data: profile } = useQuery(
         userProfileOptions({ path: { username } }),
     );
@@ -206,14 +203,7 @@ function Story({
         );
     if (hikka?.top.length)
         add('hikka', 'Hikka', <Together data={data} hikka={hikka} />);
-    const featured =
-        community?.comment &&
-        community.comment.votes >= 3 &&
-        (community.partners?.length ||
-            (community.follows?.new ?? 0) >= 3 ||
-            (community.votes?.given ?? 0) >= 10 ||
-            (community.votes?.received ?? 0) >= 5);
-    if (community && featured)
+    if (community && hasFeaturedComment(community))
         add('community', 'Спільнота', <Community data={community} />);
     if (contrib && contrib.edits.accepted >= 3)
         add('contribution', 'Внесок', <Contribution data={contrib} />);
@@ -283,7 +273,6 @@ function Story({
             owner={owner}
             hiddenDigest={hiddenDigest}
             updated={updated}
-            comment={!!featured}
         />,
     );
     const main = useRef<HTMLElement>(null);

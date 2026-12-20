@@ -1,13 +1,14 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import {
+    type CSSProperties,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-    ArrowBigUp,
-    ChevronLeft,
-    ChevronRight,
-    Download,
-    Link2,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Link2 } from 'lucide-react';
+import { useInView } from 'react-intersection-observer';
 import { toast } from 'sonner';
 
 import { updateDigestPrivacyMutation } from '@hikka/api';
@@ -15,38 +16,31 @@ import { MUTATION_META_SKIP_ERROR_TOAST } from '@hikka/core';
 
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { useSessionUI } from '@/services/session';
 import { writeDigestPrivacy } from '@/utils/api/invalidate-content-state';
 
-import { type Card, cardMint, cardNames, drawCard } from './cards';
+import CardCanvas, { type CardSource } from './card-canvas';
+import { type Card, cardNames, recapCards } from './cards';
 import { Dot } from './elements';
 import { clamp } from './format';
 import { RECAP_NAME } from './queries';
-import type { Recap } from './types';
 import { useProgress } from './use-progress';
 
-type Props = {
-    username: string;
-    data: Recap;
-    hiddenDigest: boolean;
-    owner: boolean;
-    updated: number;
-    comment: boolean;
-};
+type Props = CardSource & { hiddenDigest: boolean };
 
-export default function Share({
-    username,
-    data,
-    hiddenDigest,
-    owner,
-    updated,
-    comment,
-}: Props) {
+export default function Share({ hiddenDigest, ...source }: Props) {
+    const { username, data, owner } = source;
     const { ref, progress, seek } = useProgress(0);
-    const {
-        preferences: { title_language, name_language },
-    } = useSessionUI();
-    const [ready, setReady] = useState<Card[]>([]);
+    const { ref: observe, inView } = useInView({
+        rootMargin: '1000px',
+        triggerOnce: true,
+    });
+    const [rendered, setRendered] = useState<Partial<Record<Card, boolean>>>(
+        {},
+    );
+    const onRender = useCallback((card: Card, success: boolean) => {
+        setRendered((previous) => ({ ...previous, [card]: success }));
+        if (!success) toast.error('Не вдалося створити картку.');
+    }, []);
     const client = useQueryClient();
     const privacy = useMutation({
         ...updateDigestPrivacyMutation(),
@@ -62,11 +56,7 @@ export default function Share({
         onError: () =>
             toast.error('Не вдалося змінити видимість. Спробуй ще раз.'),
     });
-    const cards: Card[] = ['summary'];
-    if (data.persona?.traits.length) cards.push('persona');
-    if (data.activity?.days) cards.push('year');
-    if (comment) cards.push('comment');
-    if (data.scores?.compared) cards.push('scores');
+    const cards = recapCards(data);
     const last = cards.length - 1;
     const position = clamp((progress - 0.05) / 0.9) * last;
     const index = Math.round(position);
@@ -83,55 +73,6 @@ export default function Share({
         if (!host?.contains(document.activeElement)) return;
         host.querySelectorAll('button')[index]?.focus({ preventScroll: true });
     }, [index]);
-
-    // Pre-render close to the story, yielding between exports to keep scroll smooth.
-    useEffect(() => {
-        const host = container.current;
-        if (!host) return;
-        let cancelled = false;
-        async function renderCards() {
-            if (!host) return;
-            setReady([]);
-            for (const canvas of host.querySelectorAll('canvas')) {
-                const key = canvas.dataset.card as Card;
-                await new Promise((resolve) => requestAnimationFrame(resolve));
-                if (cancelled) return;
-                try {
-                    const buffer = document.createElement('canvas');
-                    const vote = canvas.querySelector('svg');
-                    await drawCard(buffer, key, data, username, {
-                        updated,
-                        title_language,
-                        name_language,
-                        owner,
-                        upvote: vote
-                            ? `data:image/svg+xml,${encodeURIComponent(vote.outerHTML)}`
-                            : undefined,
-                    });
-                    if (cancelled) return;
-                    canvas.width = buffer.width;
-                    canvas.height = buffer.height;
-                    canvas.getContext('2d')?.drawImage(buffer, 0, 0);
-                    setReady((current) => [...current, key]);
-                } catch {
-                    if (!cancelled) toast.error('Не вдалося створити картку.');
-                }
-            }
-        }
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (!entries.at(-1)?.isIntersecting) return;
-                observer.disconnect();
-                void renderCards();
-            },
-            { rootMargin: '1000px' },
-        );
-        observer.observe(host);
-        return () => {
-            cancelled = true;
-            observer.disconnect();
-        };
-    }, [data, username, title_language, name_language, owner, updated]);
 
     function save() {
         const canvas = container.current?.querySelector<HTMLCanvasElement>(
@@ -182,7 +123,7 @@ export default function Share({
     }
     return (
         <section className="sh" ref={ref}>
-            <div className="stage sh-stage">
+            <div ref={observe} className="stage sh-stage">
                 <div className="w sh-top">
                     <h2>
                         {owner
@@ -245,16 +186,18 @@ export default function Share({
                                             : 'card c-st'
                                     }
                                 >
-                                    <canvas data-card={key}>
-                                        {key === 'comment' && (
-                                            <ArrowBigUp
-                                                aria-hidden
-                                                size={128}
-                                                color={cardMint}
-                                                fill={cardMint}
-                                            />
-                                        )}
-                                    </canvas>
+                                    {/* Render one at a time near the end of the story. */}
+                                    <CardCanvas
+                                        {...source}
+                                        card={key}
+                                        enabled={
+                                            inView &&
+                                            (i === 0 ||
+                                                rendered[cards[i - 1]] !==
+                                                    undefined)
+                                        }
+                                        onRender={onRender}
+                                    />
                                 </span>
                             </button>
                         );
@@ -297,7 +240,7 @@ export default function Share({
                     <div className="share-actions">
                         <Button
                             size="md"
-                            disabled={!ready.includes(selected)}
+                            disabled={!rendered[selected]}
                             onClick={save}
                         >
                             <Download aria-hidden />
