@@ -107,9 +107,9 @@ export type AnimeInfoResponse = {
     end_date: number | null;
     review_stats: ReviewStatsResponse;
     /**
-     * Updated
+     * Favourites Count
      */
-    updated: number | null;
+    favourites_count: number;
     /**
      * Comments Count
      */
@@ -202,6 +202,10 @@ export type AnimeInfoResponse = {
      * Created
      */
     created: number | null;
+    /**
+     * Updated
+     */
+    updated: number | null;
     /**
      * Season
      */
@@ -1375,6 +1379,10 @@ export type CharacterCountResponse = {
      */
     description_ua: string | null;
     /**
+     * Favourites Count
+     */
+    favourites_count: number;
+    /**
      * Comments Count
      */
     comments_count: number;
@@ -1796,6 +1804,79 @@ export const CollectionContentTypeEnum = {
  */
 export type CollectionContentTypeEnum =
     (typeof CollectionContentTypeEnum)[keyof typeof CollectionContentTypeEnum];
+
+/**
+ * CollectionInfoResponse
+ */
+export type CollectionInfoResponse = {
+    /**
+     * Data Type
+     */
+    data_type: 'collection';
+    content_type: CollectionContentTypeEnum;
+    visibility: CollectionVisibilityEnum;
+    author: FollowUserResponse;
+    /**
+     * Labels Order
+     */
+    labels_order: Array<string>;
+    /**
+     * Created
+     */
+    created: number;
+    /**
+     * Updated
+     */
+    updated: number;
+    /**
+     * Comments Count
+     */
+    comments_count: number;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Vote Score
+     */
+    vote_score: number;
+    /**
+     * Tags
+     */
+    tags: Array<string>;
+    /**
+     * Reference
+     */
+    reference: string;
+    /**
+     * My Score
+     */
+    my_score: number;
+    /**
+     * Spoiler
+     */
+    spoiler: boolean;
+    /**
+     * Entries
+     */
+    entries: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Nsfw
+     */
+    nsfw: boolean;
+    /**
+     * Collection
+     */
+    collection: Array<CollectionContentResponse>;
+    /**
+     * Favourites Count
+     */
+    favourites_count: number;
+};
 
 /**
  * CollectionResponse
@@ -2509,8 +2590,14 @@ export type EditSearchArgs = {
     moderator?: string | null;
     /**
      * Author
+     *
+     * @deprecated
      */
     author?: string | null;
+    /**
+     * Authors
+     */
+    authors?: Array<string>;
     /**
      * Slug
      */
@@ -3959,6 +4046,10 @@ export type MangaInfoResponse = {
      */
     synonyms: Array<string>;
     /**
+     * Favourites Count
+     */
+    favourites_count: number;
+    /**
      * Comments Count
      */
     comments_count: number;
@@ -4513,6 +4604,10 @@ export type NovelInfoResponse = {
      */
     synonyms: Array<string>;
     /**
+     * Favourites Count
+     */
+    favourites_count: number;
+    /**
      * Comments Count
      */
     comments_count: number;
@@ -5042,6 +5137,10 @@ export type PersonCountResponse = {
      * Characters Count
      */
     characters_count: number;
+    /**
+     * Favourites Count
+     */
+    favourites_count: number;
     /**
      * Comments Count
      */
@@ -5974,17 +6073,21 @@ export type UiPreferencesInput = {
     effects?: Array<'snowfall' | 'sakura'> | null;
     feed?: UiFeedSettingsInput;
     /**
+     * Secondary Title Language
+     */
+    secondary_title_language?: 'title_ua' | 'title_en' | 'title_ja' | null;
+    /**
      * Score
      */
     score?: 'mal' | 'native' | null;
     /**
      * Title Language
      */
-    title_language?: string | null;
+    title_language?: 'title_ua' | 'title_en' | 'title_ja' | null;
     /**
      * Name Language
      */
-    name_language?: string | null;
+    name_language?: 'name_ua' | 'name_en' | 'name_native' | null;
     /**
      * Effect
      */
@@ -6013,17 +6116,21 @@ export type UiPreferencesOutput = {
     effects?: Array<'snowfall' | 'sakura'> | null;
     feed?: UiFeedSettingsOutput;
     /**
+     * Secondary Title Language
+     */
+    secondary_title_language?: 'title_ua' | 'title_en' | 'title_ja' | null;
+    /**
      * Score
      */
     score?: 'mal' | 'native' | null;
     /**
      * Title Language
      */
-    title_language?: string | null;
+    title_language?: 'title_ua' | 'title_en' | 'title_ja' | null;
     /**
      * Name Language
      */
-    name_language?: string | null;
+    name_language?: 'name_ua' | 'name_en' | 'name_native' | null;
     /**
      * Effect
      */
@@ -6681,7 +6788,7 @@ export type UserResponseWithWatch = {
  * UserStatsResponse
  */
 export type UserStatsResponse = {
-    favourites_count: FavouriteStatsResponse;
+    favourites_count?: FavouriteStatsResponse;
     /**
      * Comments Count
      */
@@ -7551,7 +7658,7 @@ export type GetCollectionResponses = {
     /**
      * Successful Response
      */
-    200: CollectionResponse;
+    200: CollectionInfoResponse;
 };
 
 export type GetCollectionResponse =

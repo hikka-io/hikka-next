@@ -363,6 +363,7 @@ export {
     type CollectionContentArgs,
     type CollectionContentResponse,
     CollectionContentTypeEnum,
+    type CollectionInfoResponse,
     type CollectionResponse,
     type CollectionsListArgs,
     type CollectionsListResponse,

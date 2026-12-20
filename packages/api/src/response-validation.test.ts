@@ -184,6 +184,7 @@ describe('sdk response validation', () => {
         title: 'Колекція',
         nsfw: false,
         comments_count: 0,
+        favourites_count: 0,
         vote_score: 0,
         my_score: 0,
         collection: content.map(entry),
