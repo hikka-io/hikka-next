@@ -106,7 +106,8 @@
     .age-h {
         display: flex;
         align-items: baseline;
-        gap: 18px;
+        flex-wrap: wrap;
+        gap: 8px 18px;
         margin-bottom: 6px;
     }
     .age-h b {
@@ -114,12 +115,19 @@
         line-height: 0.9;
         letter-spacing: -0.055em;
         font-weight: 600;
+        white-space: nowrap;
+    }
+    .age-h small {
+        margin-left: 0.18em;
+        font-size: 0.5em;
+        letter-spacing: -0.035em;
+        font-weight: 500;
     }
     .age-h span {
         font-size: 14px;
         color: var(--mut);
-        max-width: 20ch;
-        line-height: 1.3;
+        text-wrap: balance;
+        line-height: 1.4;
     }
     .age .lead {
         font-size: 16px;
@@ -456,6 +464,9 @@
     .stitch-chart {
         container-type: inline-size;
         background: var(--bg);
+    }
+    .age-h + .stitch-chart {
+        margin-top: 30px;
     }
     .stitch-columns {
         --pitch: min(

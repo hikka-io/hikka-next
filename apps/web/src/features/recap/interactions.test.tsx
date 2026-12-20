@@ -206,6 +206,34 @@ describe('genres and franchises', () => {
         expect(host.querySelector('.gr.top .me')?.textContent).toBe('55,6%');
     });
 
+    it('highlights the release period without losing older anime or undated counts', async () => {
+        const years = [2002, 2006, 2019, 2022, 2022, 2023, 2025, 2026, 2026];
+        await mount(
+            <Taste
+                taste={{ ...taste, years, oldest: { ...title, year: 2002 } }}
+                hikka={undefined}
+                completedAnime={10}
+            />,
+        );
+        expect(host.querySelector('.age-h')?.textContent).toBe(
+            '6 із 9 аніме вийшли у 2022–2026 роках',
+        );
+        expect(host.querySelector('.age .lead')?.textContent).toContain('2002');
+        expect(
+            host.querySelectorAll('.age .stitch-columns button'),
+        ).toHaveLength(25);
+        expect(host.querySelectorAll('.age .stitch')).toHaveLength(9);
+        expect(host.querySelector('.age figcaption')?.textContent).toContain(
+            '1 аніме без року виходу',
+        );
+        await mount(
+            <Taste taste={{ ...taste, years: [2002] }} hikka={undefined} />,
+        );
+        expect(host.querySelector('.age-h')?.textContent).toBe(
+            '1 аніме вийшло у 2002 році',
+        );
+    });
+
     it('counts titles in the largest franchise', async () => {
         await mount(
             <Franchises

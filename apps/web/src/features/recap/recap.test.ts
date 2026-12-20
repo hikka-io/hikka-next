@@ -19,6 +19,7 @@ import {
     duration,
     monthFills,
     monthly,
+    releasePeriod,
     scoreSeries,
     scoreSource,
     sum,
@@ -174,6 +175,21 @@ describe('recap content', () => {
             { year: 2026, count: 2 },
         ]);
         expect(yearBins([])).toEqual([]);
+    });
+    it('finds the busiest five calendar years, keeping gaps and preferring the latest tie', () => {
+        const period = (years: number[]) => releasePeriod(yearBins(years));
+        expect(period([])).toBeUndefined();
+        expect(period([1992])).toEqual({ start: 1992, end: 1992, count: 1 });
+        expect(period([1988, 1992, 1988, 2025, 2026])).toEqual({
+            start: 1988,
+            end: 1992,
+            count: 3,
+        });
+        expect(period([2016, 2016, 2021, 2021])).toEqual({
+            start: 2021,
+            end: 2021,
+            count: 2,
+        });
     });
     it('renders community excerpts and edits without spoilers or Markdown', () => {
         const data = recapSchema.parse({

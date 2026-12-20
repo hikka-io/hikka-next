@@ -1,6 +1,6 @@
 import { type CSSProperties, useState } from 'react';
 
-import { CHAPTER_FORMS, VOLUME_FORMS } from '@hikka/core';
+import { CHAPTER_FORMS, getDeclensionWord, VOLUME_FORMS } from '@hikka/core';
 
 import { ChipTabs } from '@/components/ui/chip-tabs';
 import SegmentedBar from '@/components/ui/segmented-bar';
@@ -18,6 +18,7 @@ import {
     day,
     percent,
     quantity,
+    releasePeriod,
     sum,
     titles,
     uk,
@@ -36,7 +37,7 @@ const sources: Record<string, string> = {
     other: 'Інше',
 };
 
-type Column = { key: string; value: number; label: string; blue?: boolean };
+type Column = { key: string; value: number; label: string; color: string };
 
 // The grid fits the available width even when the oldest title is decades
 // away from its neighbours. Keep empty columns so time remains proportional.
@@ -64,17 +65,13 @@ function StitchChart({
                     } as CSSProperties
                 }
             >
-                {columns.map(({ key, value, label, blue }, i) => (
+                {columns.map(({ key, value, label, color }, i) => (
                     <RecapHint
                         key={key}
                         description={label}
                         tabIndex={i ? -1 : 0}
                         onKeyDown={moveAlongRow}
-                        style={
-                            {
-                                color: blue ? 'var(--blue)' : 'var(--pink)',
-                            } as CSSProperties
-                        }
+                        style={{ color }}
                     >
                         <span aria-hidden>
                             {Array.from(
@@ -140,7 +137,8 @@ export function Reading({
         ]
             .filter(Boolean)
             .join(', '),
-        blue: row.title.content_type === 'novel',
+        color:
+            row.title.content_type === 'novel' ? 'var(--blue)' : 'var(--pink)',
     }));
     return (
         <section className="ch rd">
@@ -323,9 +321,11 @@ type TasteData = NonNullable<Recap['taste']>;
 export function Taste({
     taste,
     hikka,
+    completedAnime,
 }: {
     taste: TasteData;
     hikka: Recap['hikka'];
+    completedAnime?: number;
 }) {
     const { genres, years, studios, oldest } = taste;
     const sourceRows = Object.entries(taste.sources).sort(
@@ -337,6 +337,8 @@ export function Taste({
         (genre) => hikka?.genres[genre.slug] != null,
     );
     const bins = yearBins(years);
+    const period = releasePeriod(bins);
+    const undated = (completedAnime ?? years.length) - years.length;
 
     return (
         <section className="ch">
@@ -430,13 +432,29 @@ export function Taste({
                     </div>
                 )}
                 <div className="tst-b">
-                    {!!years.length && (
+                    {period && (
                         <figure className="age">
                             <div className="age-h">
-                                <b>{Math.round(sum(years) / years.length)}</b>
-                                <span>середній рік виходу аніме</span>
+                                <b>
+                                    {uk(period.count)}
+                                    {period.count < years.length && (
+                                        <small> із {uk(years.length)}</small>
+                                    )}
+                                </b>{' '}
+                                <span>
+                                    аніме{' '}
+                                    {getDeclensionWord(period.count, [
+                                        'вийшло',
+                                        'вийшли',
+                                        'вийшли',
+                                    ])}{' '}
+                                    у{' '}
+                                    {period.start === period.end
+                                        ? `${period.start} році`
+                                        : `${period.start}–${period.end} роках`}
+                                </span>
                             </div>
-                            {oldest && (
+                            {oldest && bins.length > 1 && (
                                 <p className="lead">
                                     Найраніше вийшло аніме «
                                     <TitleLink item={oldest} />»
@@ -449,9 +467,20 @@ export function Taste({
                                     key: String(year),
                                     value: count,
                                     label: `${year}, ${titles(count)}`,
+                                    color:
+                                        year >= period.start &&
+                                        year <= period.end
+                                            ? 'var(--pink)'
+                                            : 'var(--mut)',
                                 }))}
                                 showRange
                             />
+                            {undated > 0 && (
+                                <figcaption className="how mt-2">
+                                    Не враховано {uk(undated)} аніме без року
+                                    виходу.
+                                </figcaption>
+                            )}
                         </figure>
                     )}
                     <div className="src">

@@ -169,3 +169,21 @@ export function yearBins(years: number[]) {
         count: counts.get(first + i) ?? 0,
     }));
 }
+
+// Prefer the most recent tie. Both ends are actual release years, even
+// when the busiest five-year window includes empty years.
+export function releasePeriod(bins: ReturnType<typeof yearBins>) {
+    let best: { start: number; end: number; count: number } | undefined;
+    let first = 0;
+    let count = 0;
+    for (const bin of bins) {
+        if (!bin.count) continue;
+        count += bin.count;
+        while (bin.year - bins[first].year >= 5 || !bins[first].count) {
+            count -= bins[first++].count;
+        }
+        if (!best || count >= best.count)
+            best = { start: bins[first].year, end: bin.year, count };
+    }
+    return best;
+}

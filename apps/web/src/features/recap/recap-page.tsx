@@ -199,7 +199,15 @@ function Story({
             taste.studios.length ||
             Object.keys(taste.sources).length)
     )
-        add('taste', 'Жанри й студії', <Taste taste={taste} hikka={hikka} />);
+        add(
+            'taste',
+            'Жанри й студії',
+            <Taste
+                taste={taste}
+                hikka={hikka}
+                completedAnime={data.status.anime?.completed}
+            />,
+        );
     if (taste?.franchises?.list.length)
         add('franchises', 'Франшизи', <Franchises data={taste.franchises} />);
     if (gems?.titles.length && hikka?.list_users)
