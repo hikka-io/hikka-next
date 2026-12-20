@@ -6,20 +6,14 @@ import {
     useState,
 } from 'react';
 
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
-
 import type { DigestResponse } from '@hikka/api';
 
-import { Button } from '@/components/ui/button';
-import { cn } from '@/utils/cn';
-
 import CardCanvas from './card-canvas';
+import { CardPager, SaveCardButton } from './card-controls';
 import { type Card, cardNames, recapCards } from './card-list';
-import { Dot } from './elements';
+import GallerySkeleton, { CardSkeleton } from './gallery-skeleton';
 import { saveCard } from './save-card';
-import { CardCover } from './stitches';
 import { selectRecap } from './use-recap';
-import './card-gallery.css';
 
 type Props = {
     username: string;
@@ -28,14 +22,6 @@ type Props = {
     error: boolean;
     position: number;
     select: (index: number) => void;
-};
-
-const colors = {
-    summary: 'text-violet-400',
-    persona: 'text-fuchsia-400',
-    year: 'text-pink-400',
-    comment: 'text-emerald-400',
-    scores: 'text-blue-400',
 };
 
 function wrap(index: number, length: number) {
@@ -66,22 +52,11 @@ export default function CardGallery({
 
     if (error || recap?.summary.success === false)
         return (
-            <p
-                role="alert"
-                className="px-10 py-16 text-center text-muted-foreground"
-            >
+            <p role="alert" className="px-10 py-20 text-center text-white">
                 Не вдалося завантажити картки. Спробуй ще раз.
             </p>
         );
-    if (!recap?.summary.success)
-        return (
-            <div role="status" className="recap-gallery-loading">
-                <span className="sr-only">Завантаження карток…</span>
-                <div className="relative aspect-9/16 h-4/5 overflow-hidden rounded-xl bg-black text-violet-400 motion-safe:animate-pulse">
-                    <CardCover front />
-                </div>
-            </div>
-        );
+    if (!recap?.summary.success) return <GallerySkeleton />;
 
     const data = recap.summary.data;
     const cards = recapCards(data);
@@ -99,24 +74,26 @@ export default function CardGallery({
             aria-label="Картки підсумків"
             className="recap-gallery"
         >
-            <div
-                className="flex h-12 items-center gap-2 px-4 pr-12 text-muted-foreground text-sm"
-                aria-live="polite"
-                aria-atomic="true"
-            >
-                <span className="shrink-0 font-semibold text-foreground">
-                    {cardNames[selected]}
-                </span>
-                <Dot />
-                <span className="truncate">@{username}</span>
-                <span className="sr-only">
-                    {current + 1} з {cards.length}
-                </span>
+            <div className="flex h-10 justify-end pr-17">
+                <div className="pointer-events-auto">
+                    <SaveCardButton
+                        disabled={!ready}
+                        onClick={() =>
+                            saveCard(
+                                stage.current?.querySelector(
+                                    '[data-active="true"] canvas',
+                                ),
+                                selected,
+                            )
+                        }
+                    />
+                </div>
             </div>
             <div
                 ref={stage}
                 className="recap-gallery-stage"
                 data-wide={selected === 'scores'}
+                aria-busy={ready === undefined}
             >
                 {cards.map((card, i) => {
                     const half = Math.floor(cards.length / 2);
@@ -130,7 +107,7 @@ export default function CardGallery({
                         <button
                             type="button"
                             key={card}
-                            className={cn('recap-slide', colors[card])}
+                            className="recap-slide"
                             style={{ '--distance': distance } as CSSProperties}
                             data-active={active}
                             data-wide={card === 'scores'}
@@ -143,111 +120,46 @@ export default function CardGallery({
                                 !active && select(position + distance)
                             }
                         >
-                            <CardCover front />
-                            {nearby && (
-                                <CardCanvas
-                                    data={data}
-                                    owner={owner}
-                                    username={username}
-                                    updated={recap.updated}
-                                    card={card}
-                                    preview
-                                    thumbnail={!active}
-                                    onRender={active ? onRender : undefined}
-                                    className="absolute inset-0 size-full"
-                                />
+                            {active && ready === false ? (
+                                <span
+                                    role="alert"
+                                    className="block px-6 text-center text-muted-foreground"
+                                >
+                                    Не вдалося створити картку.
+                                </span>
+                            ) : (
+                                nearby && (
+                                    <>
+                                        <CardSkeleton />
+                                        <CardCanvas
+                                            data={data}
+                                            owner={owner}
+                                            username={username}
+                                            updated={recap.updated}
+                                            card={card}
+                                            preview
+                                            thumbnail={!active}
+                                            onRender={
+                                                active ? onRender : undefined
+                                            }
+                                            className="absolute inset-0 size-full"
+                                        />
+                                    </>
+                                )
                             )}
                         </button>
                     );
                 })}
             </div>
-            {multiple && (
-                <fieldset
-                    className="flex h-9 items-center justify-center"
-                    aria-label="Обрати картку"
-                >
-                    {cards.map((card, i) => (
-                        <button
-                            type="button"
-                            key={card}
-                            aria-label={cardNames[card]}
-                            aria-pressed={current === i}
-                            onClick={() => {
-                                if (current !== i) select(i);
-                            }}
-                            className={cn(
-                                'group grid size-8 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                colors[card],
-                            )}
-                        >
-                            <svg
-                                aria-hidden
-                                viewBox="0 0 16 16"
-                                className="size-3.5 scale-50 opacity-40 transition-all group-hover:scale-90 group-hover:opacity-90 group-aria-pressed:scale-100 group-aria-pressed:opacity-100 motion-reduce:transition-none"
-                                stroke="currentColor"
-                                strokeWidth="3.5"
-                                strokeLinecap="round"
-                            >
-                                <path d="M3 13L13 3" opacity=".6" />
-                                <path d="M3 3L13 13" />
-                            </svg>
-                        </button>
-                    ))}
-                </fieldset>
-            )}
-            <div
-                className={cn(
-                    'flex items-center justify-center gap-2 px-3 pb-4 sm:gap-4',
-                    !multiple && 'pt-4',
-                )}
-            >
-                {multiple && (
-                    <Button
-                        variant="outline"
-                        size="icon-md"
-                        aria-label="Попередня картка"
-                        onClick={() => select(position - 1)}
-                    >
-                        <ChevronLeft aria-hidden />
-                    </Button>
-                )}
-                <Button
-                    size="md"
-                    disabled={!ready}
-                    onClick={() =>
-                        saveCard(
-                            stage.current?.querySelector(
-                                '[data-active="true"] canvas',
-                            ),
-                            selected,
-                        )
-                    }
-                >
-                    <Download aria-hidden />
-                    <span>
-                        Зберегти{' '}
-                        <span className="max-[360px]:sr-only">PNG</span>
-                    </span>
-                </Button>
-                {multiple && (
-                    <Button
-                        variant="outline"
-                        size="icon-md"
-                        aria-label="Наступна картка"
-                        onClick={() => select(position + 1)}
-                    >
-                        <ChevronRight aria-hidden />
-                    </Button>
-                )}
-            </div>
-            {ready === false && (
-                <span
-                    role="alert"
-                    className="pb-3 text-center text-muted-foreground"
-                >
-                    Не вдалося створити картку.
-                </span>
-            )}
+            <CardPager
+                className="pointer-events-auto mx-auto h-10 w-[clamp(13.5rem,100%-6.5rem,17rem)] max-w-[calc(100%-2rem)] max-[380px]:gap-1"
+                card={selected}
+                detail={
+                    multiple ? `${current + 1} з ${cards.length}` : undefined
+                }
+                previous={multiple ? () => select(position - 1) : undefined}
+                next={multiple ? () => select(position + 1) : undefined}
+            />
         </section>
     );
 }

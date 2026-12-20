@@ -24,7 +24,7 @@ export default function RecapPreview({ username, placement }: Props) {
                 username={username}
                 hiddenDigest={data.private}
                 className={
-                    placement === 'profile' ? 'order-2 lg:order-0' : undefined
+                    placement === 'profile' ? 'md:max-lg:order-2' : undefined
                 }
             />
         ) : null;

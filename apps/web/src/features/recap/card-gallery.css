@@ -1,23 +1,13 @@
-.recap-gallery,
-.recap-gallery-loading {
-    --slide-height: max(8rem, min(100dvh - 11rem, 44rem, 140vw));
-    background: radial-gradient(
-        ellipse at 50% 44%,
-        color-mix(in srgb, var(--primary-foreground) 10%, transparent),
-        transparent 66%
-    );
-}
-
-.recap-gallery-loading {
-    display: grid;
-    height: calc(var(--slide-height) + 8.75rem);
-    place-items: center;
+.recap-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 .recap-gallery-stage {
     position: relative;
     container-type: size;
-    height: var(--slide-height);
+    height: max(7rem, min(100dvh - 10rem, 46rem, 151vw));
     touch-action: pan-y pinch-zoom;
     user-select: none;
     isolation: isolate;
@@ -32,8 +22,8 @@
 }
 
 .recap-slide {
-    --portrait: min(80cqw, 56.25cqh);
-    --wide: min(80cqw, 80cqh);
+    --portrait: min(84cqw, 56.25cqh);
+    --wide: min(84cqw, 80cqh);
     --center: var(--portrait);
     --offset: calc(var(--center) * 0.5 + 42% + clamp(8px, 2.5cqw, 20px));
     position: absolute;
@@ -44,10 +34,9 @@
     overflow: hidden;
     border-radius: var(--base-radius);
     background: black;
-    box-shadow:
-        0 0 0 1px #fff2,
-        0 10px 30px #0004;
-    opacity: 0.5;
+    border: 1px solid rgb(255 255 255 / 22%);
+    pointer-events: auto;
+    opacity: 0.48;
     transform: translate(calc(-50% + var(--distance) * var(--offset)), -50%)
         scale(0.84) rotate(calc(var(--distance) * 4deg));
     transition:
@@ -63,14 +52,20 @@
     width: var(--wide);
     aspect-ratio: 4 / 5;
 }
+.recap-slide:has(canvas[width]) .recap-card-skeleton {
+    display: none;
+}
+
 .recap-slide:hover {
     opacity: 0.8;
 }
 .recap-slide[data-active="true"] {
     z-index: 1;
+    border-color: rgb(255 255 255 / 30%);
     opacity: 1;
     transform: translate(-50%, -50%) scale(1) rotate(0deg);
     cursor: default;
+    box-shadow: 0 0 22px #0003;
 }
 .recap-slide:disabled {
     opacity: 0;

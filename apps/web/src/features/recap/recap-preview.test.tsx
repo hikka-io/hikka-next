@@ -116,6 +116,9 @@ describe('profile recap cards', () => {
         document.querySelector<HTMLCanvasElement>(
             '[role="dialog"] [data-active="true"] canvas',
         )?.dataset.card;
+    const pager = () =>
+        document.querySelector('[role="dialog"] [aria-live="polite"]')
+            ?.textContent;
     const show = async () => {
         await act(async () =>
             root.render(
@@ -152,6 +155,113 @@ describe('profile recap cards', () => {
         client.clear();
         localStorage.clear();
         vi.unstubAllGlobals();
+    });
+
+    it('keeps a card-shaped placeholder while waiting for the digest', async () => {
+        let respond!: (response: Response) => void;
+        fetcher.mockImplementationOnce(
+            () =>
+                new Promise<Response>((resolve) => {
+                    respond = resolve;
+                }),
+        );
+        await show();
+        await act(async () => trigger()?.click());
+        await act(async () => vi.dynamicImportSettled());
+        const loading = () =>
+            document.querySelector(
+                '[role="dialog"] [role="status"] .recap-card-skeleton',
+            );
+        expect(loading()).toBeTruthy();
+        expect(card()).toBeUndefined();
+        await act(async () => {
+            respond(Response.json(digest));
+            await vi.waitFor(() =>
+                expect(
+                    client.getQueryData(recapOptions(username).queryKey),
+                ).toEqual(digest),
+            );
+        });
+        expect(loading()).toBeNull();
+        expect(card()).toBe('summary');
+        expect(pager()).toContain('1 з 3');
+        expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps only the selected card and its neighbors while wrapping with buttons and swipes', async () => {
+        client.setQueryData(recapOptions(username).queryKey, {
+            ...digest,
+            data: {
+                ...digest.data,
+                community: {
+                    follows: { new: 3, mutual: 1 },
+                    comment: { text: 'Тест', created: 1, votes: 9, replies: 2 },
+                },
+            },
+        });
+        const visibleCards = () =>
+            Array.from(
+                document.querySelectorAll<HTMLCanvasElement>(
+                    '[role="dialog"] canvas',
+                ),
+                (node) => node.dataset.card,
+            );
+        await show();
+        await act(async () => trigger()?.click());
+        await act(async () => vi.dynamicImportSettled());
+        expect(visibleCards()).toEqual(['summary', 'year', 'scores']);
+        await act(async () =>
+            document
+                .querySelector<HTMLButtonElement>(
+                    'button[aria-label="Попередня картка"]',
+                )
+                ?.click(),
+        );
+        expect(card()).toBe('scores');
+        expect(pager()).toContain('Оцінки');
+        expect(pager()).toContain('4 з 4');
+        expect(visibleCards()).toEqual(['summary', 'comment', 'scores']);
+        const active = document.querySelector(
+            '[role="dialog"] [data-active="true"] canvas',
+        );
+        await act(async () => {
+            active?.dispatchEvent(
+                Object.assign(new Event('touchstart', { bubbles: true }), {
+                    touches: [{ clientX: 240, clientY: 180 }],
+                }),
+            );
+            active?.dispatchEvent(
+                Object.assign(new Event('touchend', { bubbles: true }), {
+                    changedTouches: [{ clientX: 90, clientY: 175 }],
+                }),
+            );
+        });
+        expect(card()).toBe('summary');
+        expect(pager()).toContain('Підсумок');
+        expect(pager()).toContain('1 з 4');
+        expect(visibleCards()).toEqual(['summary', 'year', 'scores']);
+        expect(fetcher).not.toHaveBeenCalled();
+    });
+
+    it('omits pagination when only a summary is available', async () => {
+        client.setQueryData(recapOptions(username).queryKey, {
+            ...digest,
+            data: { version: 2, status: {} },
+        });
+        await show();
+        await act(async () => trigger()?.click());
+        await act(async () => vi.dynamicImportSettled());
+        expect(card()).toBe('summary');
+        expect(pager()).toBe('Підсумок');
+        expect(
+            document.querySelectorAll('[role="dialog"] canvas'),
+        ).toHaveLength(1);
+        expect(
+            document.querySelector('[aria-label="Попередня картка"]'),
+        ).toBeNull();
+        expect(
+            document.querySelector('[aria-label="Наступна картка"]'),
+        ).toBeNull();
     });
 
     it('makes one read on demand, reuses it for navigation and restores focus on close', async () => {

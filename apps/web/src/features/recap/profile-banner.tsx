@@ -1,12 +1,14 @@
 import { lazy, Suspense, useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 
 import Block from '@/components/ui/block';
 import BlockFooter from '@/components/ui/block-footer';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogDescription,
     DialogTitle,
@@ -15,10 +17,12 @@ import { Header, HeaderTitle } from '@/components/ui/header';
 import { Link } from '@/utils/navigation';
 
 import CardStack from './card-stack';
+import GallerySkeleton from './gallery-skeleton';
 import { recapOptions } from './queries';
 import RecapLink from './recap-link';
 import { StitchBand, StitchedYear } from './stitches';
 import { useCardNavigation } from './use-card-navigation';
+import './card-gallery.css';
 
 const CardGallery = lazy(() => import('./card-gallery'));
 
@@ -44,14 +48,14 @@ export default function ProfileBanner({
             <RecapLink
                 username={username}
                 hiddenDigest
-                className="order-2 lg:order-0"
+                className="md:max-lg:order-2"
             />
         ) : null;
     return (
         <Block
             variant="card"
             id="profile-recap"
-            className="order-2 lg:order-0 lg:col-start-2 lg:row-start-1"
+            className="lg:col-start-2 lg:row-start-1"
         >
             <Header>
                 <HeaderTitle>Підсумки року</HeaderTitle>
@@ -74,7 +78,9 @@ export default function ProfileBanner({
                     <CardStack />
                     <DialogContent
                         {...navigation}
-                        className="top-1/2 max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-3xl -translate-y-1/2 gap-0 overflow-hidden rounded-xl p-0 md:max-w-3xl"
+                        showCloseButton={false}
+                        overlayClassName="bg-black/80 supports-backdrop-filter:backdrop-blur-md"
+                        className="dark pointer-events-none top-1/2 max-h-[calc(100dvh-1rem)] w-full max-w-5xl -translate-y-1/2 gap-0 bg-transparent p-0 text-foreground ring-0 md:max-w-5xl"
                     >
                         <DialogTitle className="sr-only">
                             Картки підсумків 2026
@@ -82,16 +88,19 @@ export default function ProfileBanner({
                         <DialogDescription className="sr-only">
                             Рік на Hikka у профілі @{username}
                         </DialogDescription>
-                        <Suspense
-                            fallback={
-                                <div
-                                    role="status"
-                                    className="flex h-[70dvh] items-center justify-center text-muted-foreground"
-                                >
-                                    Завантаження карток…
-                                </div>
+                        <DialogClose
+                            render={
+                                <Button
+                                    className="pointer-events-auto absolute top-0 right-4 z-10"
+                                    size="icon-md"
+                                    variant="outline"
+                                />
                             }
+                            aria-label="Закрити"
                         >
+                            <X aria-hidden />
+                        </DialogClose>
+                        <Suspense fallback={<GallerySkeleton />}>
                             <CardGallery
                                 position={position}
                                 select={setPosition}
