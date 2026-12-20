@@ -22,6 +22,7 @@ import CardCanvas, { type CardSource } from './card-canvas';
 import { CardPager, SaveCardButton } from './card-controls';
 import { type Card, cardNames, recapCards } from './card-list';
 import { clamp } from './format';
+import { CardSkeleton } from './gallery-skeleton';
 import { RECAP_NAME } from './queries';
 import { saveCard } from './save-card';
 import { useCardNavigation } from './use-card-navigation';
@@ -135,6 +136,9 @@ export default function Share({ hiddenDigest, ...source }: Props) {
                                             : 'card c-st'
                                     }
                                 >
+                                    {inView && rendered[key] === undefined && (
+                                        <CardSkeleton />
+                                    )}
                                     {/* Render one at a time near the end of the story. */}
                                     <CardCanvas
                                         {...source}
