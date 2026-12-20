@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { CHIP_IDLE, SELECTED_TINT } from '@/components/ui/selected-tint';
 import { FIRST_BLOCK_BLUR_CLASS_NAME } from '@/components/ui/surface';
+import { RecapPreview } from '@/features/recap';
 import { useSession } from '@/services/session';
 import { cn } from '@/utils/cn';
 
@@ -223,6 +224,7 @@ const FeedLayout: FC<{ className?: string }> = ({ className }) => {
 
     return (
         <div className={cn(gridClasses, className)}>
+            {user && <RecapPreview username={user.username} placement="home" />}
             {settingsMounted && (
                 <Suspense fallback={null}>
                     <LayoutSettings

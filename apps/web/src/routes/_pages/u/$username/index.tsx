@@ -7,6 +7,7 @@ import {
     userWatchStatsOptions,
 } from '@hikka/api';
 
+import { RecapPreview } from '@/features/recap';
 import { recapPrivacyOptions } from '@/features/recap/queries';
 import {
     UserActivity,
@@ -15,7 +16,6 @@ import {
     UserFavorites,
     UserHistory,
     UserListStats,
-    UserRecap,
 } from '@/features/users';
 import {
     userArticlesPreviewOptions,
@@ -62,7 +62,7 @@ function UserPage() {
     const { username } = Route.useParams();
     return (
         <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1fr_25%]">
-            <UserRecap username={username} />
+            <RecapPreview username={username} placement="profile" />
             <div
                 className="contents lg:flex lg:flex-col lg:gap-8"
                 id="profile-left-side"

@@ -1,51 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 import { clamp } from './format';
+import { yearGlyphs } from './year-glyphs';
 
-const glyphs = {
-    2: [
-        '..XXXX..',
-        '.XXXXXX.',
-        'XXX..XXX',
-        'XX....XX',
-        '......XX',
-        '.....XXX',
-        '....XXX.',
-        '...XXX..',
-        '..XXX...',
-        '.XXX....',
-        'XXXXXXXX',
-        'XXXXXXXX',
-    ],
-    0: [
-        '..XXXX..',
-        '.XXXXXX.',
-        'XXX..XXX',
-        'XX....XX',
-        'XX....XX',
-        'XX....XX',
-        'XX....XX',
-        'XX....XX',
-        'XX....XX',
-        'XXX..XXX',
-        '.XXXXXX.',
-        '..XXXX..',
-    ],
-    6: [
-        '..XXXX..',
-        '.XXXXXX.',
-        'XXX..XXX',
-        'XX......',
-        'XX......',
-        'XXXXXX..',
-        'XXXXXXX.',
-        'XXX..XXX',
-        'XX....XX',
-        'XXX..XXX',
-        '.XXXXXX.',
-        '..XXXX..',
-    ],
-};
 const palette = [
     '#1f4f8f',
     '#2f74c6',
@@ -167,12 +124,7 @@ export function field(
     });
     if (!hero) return;
     let index = 0;
-    for (const [digit, shape] of [
-        glyphs[2],
-        glyphs[0],
-        glyphs[2],
-        glyphs[6],
-    ].entries()) {
+    for (const [digit, shape] of yearGlyphs.entries()) {
         const x0 = (mobile ? digit % 2 : digit) * 10,
             y0 = mobile && digit > 1 ? 14 : 0;
         shape.forEach((row, y) => {
