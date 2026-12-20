@@ -1,0 +1,313 @@
+.recap {
+    /* type of the year — the ornament stitches out ring by ring, one ring per trait */
+    .ty {
+        position: relative;
+        height: 320svh;
+    }
+    .ty-in {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+        align-items: center;
+    }
+    .ty-t {
+        grid-column: 1 / 7;
+    }
+    .ty-n {
+        margin-top: clamp(18px, 3.5vh, 36px);
+        font-size: clamp(2rem, 3.65vw, 3.5rem);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+    }
+    .ty-n span,
+    .ty-n em,
+    .ty-k,
+    .ty-bd,
+    .ty-r {
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+            opacity 0.32s var(--e),
+            transform 0.42s var(--e);
+    }
+    .ty-n span,
+    .ty-n em {
+        display: block;
+        font-style: normal;
+    }
+    .ty-n em {
+        letter-spacing: -0.025em;
+        font-size: 0.78em;
+        margin-top: 4px;
+    }
+    .ty-k,
+    .ty-r {
+        margin-top: 16px;
+        color: var(--mut);
+        font-size: 14px;
+        text-wrap: pretty;
+    }
+    .ty-bd {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin-top: 16px;
+        color: var(--mut);
+        font-size: 14px;
+    }
+    .ty-bd button {
+        color: var(--c);
+        gap: 8px;
+        background: color-mix(in oklab, var(--c) 12%, var(--bg));
+        border-color: color-mix(in oklab, var(--c) 30%, var(--bg));
+    }
+    .ty-ax {
+        margin-top: clamp(16px, 3.4vh, 32px);
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+    }
+    .ty-ax li {
+        border-top: 1px solid var(--line);
+        opacity: 0.36;
+        transition: opacity 0.24s;
+    }
+    .ty-ax button {
+        display: grid;
+        width: 100%;
+        text-align: left;
+        grid-template-columns: 14px minmax(142px, auto) minmax(20px, 1fr) 64px 64px;
+        gap: 12px;
+        align-items: center;
+        padding-block: 6px;
+    }
+    .ty-ax :where(button:enabled) b {
+        text-decoration: underline dotted var(--line2);
+        text-underline-offset: 4px;
+    }
+    .ty-ax :where(button:hover, button:focus-visible, [data-popup-open]) b {
+        text-decoration-color: var(--c);
+    }
+    .ty-ax li:last-child {
+        border-bottom: 1px solid var(--line);
+    }
+    .ty-ax li.on {
+        opacity: 1;
+    }
+    .ty-ax .stitch {
+        color: var(--c);
+        --thread: 0;
+    }
+    .ty-ax li.on .stitch {
+        --thread: 1;
+    }
+    .ty-ax .stitch::before,
+    .ty-ax .stitch::after {
+        transition: transform 0.13s;
+    }
+    .ty-ax .stitch::after {
+        transition-delay: 0.12s;
+    }
+    .ty-intro {
+        display: grid;
+        align-items: center;
+    }
+    .ty-intro > * {
+        grid-area: 1 / 1;
+    }
+    .ty-prompt {
+        font-size: clamp(18px, 2.4vw, 32px);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        max-width: 24ch;
+        text-wrap: balance;
+        transition: opacity 0.18s;
+    }
+    .ty.s1 .ty-prompt {
+        opacity: 0;
+    }
+    .ty-ax li:not(.on) :is(span:not(.br), em) {
+        opacity: 0;
+    }
+
+    .ty-k b,
+    .ty-ax b,
+    .ty-r b {
+        font-weight: 500;
+        color: var(--fg);
+    }
+    .ty-ax span:not(.br),
+    .ty-ax em {
+        white-space: nowrap;
+        text-align: right;
+    }
+    .ty-ax em {
+        font-style: normal;
+        color: var(--mut);
+    }
+    .ty-ax .br {
+        height: 6px;
+        border-radius: var(--r-xs);
+        background: var(--line);
+        overflow: hidden;
+    }
+    .ty-ax .br i {
+        display: block;
+        height: 100%;
+        width: var(--p);
+        background: var(--c);
+        border-radius: inherit;
+        transform-origin: left;
+        transform: scaleX(0);
+        transition: transform 0.42s var(--e);
+    }
+    .ty-ax li.on .br i {
+        transform: none;
+    }
+    .ty-f {
+        grid-column: 7 / 13;
+        justify-self: center;
+        width: min(100%, 74svh, 600px);
+    }
+    .pattern {
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+    }
+    .pattern > * {
+        grid-area: 1 / 1;
+    }
+    .pattern svg {
+        height: auto;
+    }
+    .ty-how {
+        margin-top: -1px;
+    }
+    .ty-how details {
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+    }
+    .ty-how summary {
+        cursor: pointer;
+        padding: 14px 0;
+        font-size: 14px;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--fg);
+    }
+    .ty-how summary::-webkit-details-marker {
+        display: none;
+    }
+    .ty-how summary::after {
+        content: "+";
+        color: var(--dim);
+    }
+    .ty-how details[open] summary::after {
+        content: "−";
+    }
+    .ty-how details[open] {
+        padding-bottom: 24px;
+    }
+    .ty-how p,
+    .ty-how li {
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--mut);
+        text-wrap: pretty;
+    }
+    .ty-how p {
+        max-width: 88ch;
+        margin-bottom: 10px;
+    }
+    .ty-how ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(435px, 100%), 1fr));
+        gap: 24px 40px;
+        margin-top: 32px;
+    }
+    .ty-how li {
+        display: grid;
+        grid-template-columns: clamp(68px, 20vw, 112px) minmax(0, 1fr);
+        align-items: center;
+        gap: 16px;
+    }
+    .ty-how b {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+    .ty.s1 .ty-n span,
+    .ty.s2 .ty-k,
+    .ty.s1 .ty-intro:not(:has(em)) .ty-k,
+    .ty.s2 .ty-n em,
+    .ty.s3 .ty-bd,
+    .ty.sall .ty-r {
+        opacity: 1;
+        transform: none;
+    }
+
+    @media (width < 900px) {
+        .ty-in {
+            grid-template-columns: minmax(0, 1fr);
+            max-width: 620px;
+        }
+        .ty-t,
+        .ty-f {
+            grid-column: 1;
+        }
+        .ty-f {
+            grid-row: 1;
+            width: min(67vw, 29svh);
+            margin-bottom: 16px;
+        }
+        .ty-n {
+            font-size: clamp(26px, 7.75vw, 36px);
+            margin-top: 12px;
+        }
+        .ty-k,
+        .ty-bd,
+        .ty-r {
+            margin-top: 10px;
+        }
+        .ty-ax {
+            margin-top: 14px;
+        }
+        .ty-ax button {
+            grid-template-columns: 12px 142px minmax(16px, 1fr) 48px 56px;
+            gap: 8px;
+            padding-block: 4px;
+        }
+        .ty-ax span:not(.br),
+        .ty-ax em {
+            font-size: 12px;
+        }
+    }
+
+    @media (max-width: 379px) {
+        .ty-ax button {
+            grid-template-columns: 10px 123px minmax(5px, 1fr) 43px 48px;
+            gap: 5px;
+            font-size: 12px;
+        }
+    }
+
+    @media (width < 900px) and (max-height: 740px) {
+        .ty-f {
+            width: min(62vw, 24svh);
+            margin-bottom: 12px;
+        }
+        .ty-n {
+            margin-top: 10px;
+        }
+        .ty-ax button {
+            padding-block: 3px;
+        }
+        .ty-bd {
+            margin-top: 8px;
+        }
+    }
+}

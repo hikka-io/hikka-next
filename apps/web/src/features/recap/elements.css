@@ -1,0 +1,272 @@
+.recap {
+    color-scheme: dark;
+    --bg: var(--background);
+    --fg: var(--foreground);
+    --mut: var(--muted-foreground);
+    --dim: color-mix(in oklab, var(--mut) 92%, var(--bg));
+    --sec: var(--secondary);
+    --line: var(--border);
+    --line2: color-mix(in oklab, var(--fg) 18%, var(--line));
+    --pink: var(--primary-foreground);
+    --v1: #d691f7;
+    --v2: #226cbb;
+    --mint: var(--success-foreground);
+    --rose: var(--destructive-foreground);
+    --blue: var(--info-foreground);
+    --r-lg: var(--radius);
+    --r-md: var(--radius-md);
+    --r-sm: var(--radius-sm);
+    --r-xs: var(--radius-xs);
+    --gut: clamp(20px, 5.5vw, 80px);
+    --e: cubic-bezier(0.2, 0.7, 0.2, 1);
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 1rem / 1.5 var(--font-geist);
+    -webkit-font-smoothing: antialiased;
+    isolation: isolate;
+    overflow-x: clip;
+    overflow-wrap: anywhere;
+    canvas {
+        display: block;
+        width: 100%;
+    }
+    button:enabled {
+        cursor: pointer;
+    }
+    :is(a, button, summary):focus-visible {
+        outline: 2px solid var(--pink);
+        outline-offset: 3px;
+    }
+    .recap-link,
+    .top-u,
+    .hero-id,
+    .pl-profile {
+        transition: color 0.18s;
+    }
+    :is(.recap-link, .top-u, .hero-id, .pl-profile):hover {
+        color: var(--pink);
+    }
+    .calendar,
+    .mo-in,
+    .score-chart,
+    .rt-f,
+    .ty-f,
+    .fr-s,
+    .gm-r,
+    .quilt {
+        position: relative;
+        isolation: isolate;
+    }
+    :is(
+            .calendar,
+            .mo-in,
+            .score-chart,
+            .rt-f,
+            .ty-f,
+            .fr-s,
+            .gm-r,
+            .quilt
+        )::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -8px 0;
+        background: var(--bg);
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            black 16px,
+            black calc(100% - 16px),
+            transparent
+        );
+        pointer-events: none;
+    }
+    .mo-in::before {
+        inset-block: 0;
+    }
+    .n {
+        font-variant-numeric: tabular-nums;
+    }
+    .w {
+        width: min(1240px, calc(100% - 2 * var(--gut)));
+        margin-inline: auto;
+    }
+
+    /* The ordinal fills progressively from top left to bottom right. */
+    .folio {
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        font-size: 1.125rem;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        font-weight: 500;
+    }
+    .f-dm {
+        flex: none;
+        fill: var(--line2);
+    }
+    .f-dm .lit {
+        fill: var(--pink);
+        opacity: clamp(0, (var(--k, 1) - var(--at)) * 25, 1);
+        transition: opacity 0.12s;
+    }
+    .h {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        font-weight: 600;
+        text-wrap: balance;
+    }
+    .lead {
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--mut);
+        max-width: 44ch;
+        text-wrap: pretty;
+    }
+    .lead b,
+    .lead strong {
+        color: var(--fg);
+        font-weight: 500;
+    }
+    .how {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--dim);
+        max-width: 52ch;
+    }
+    .how b {
+        font-weight: 500;
+        color: var(--mut);
+    }
+    .cap {
+        font-size: 14px;
+        line-height: 1.4;
+        font-weight: 400;
+        color: var(--dim);
+    }
+
+    .stage {
+        min-height: 100svh;
+        padding-block: 80px 36px;
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+    }
+    .ch {
+        padding: clamp(64px, 7vw, 104px) 0;
+    }
+    .chapter-head {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+        row-gap: 20px;
+        align-items: end;
+        margin-bottom: clamp(32px, 4vw, 56px);
+    }
+    .chapter-head .folio {
+        grid-column: 1 / -1;
+        margin-bottom: 8px;
+    }
+    .chapter-head .h {
+        grid-column: 1 / 9;
+    }
+    .chapter-head .lead {
+        grid-column: 9 / 13;
+        font-size: 16px;
+    }
+
+    /* One stitch uses the same 17% inset and 23% thread as the canvas.
+       Draw the shaded under-stitch first, then cross it from top left. */
+    .chapter-head .h:only-child,
+    .chapter-head .h:last-child {
+        grid-column: 1 / -1;
+        max-width: 30ch;
+    }
+    .chapter-head :is(.h, .lead) {
+        opacity: calc(0.3 + 0.7 * var(--k, 1));
+        transform: translateY(calc((1 - var(--k, 1)) * 12px));
+    }
+    .stitch {
+        display: inline-block;
+        width: 1em;
+        flex: none;
+        aspect-ratio: 1;
+        position: relative;
+        vertical-align: middle;
+        overflow: clip;
+    }
+    .stitch::before,
+    .stitch::after {
+        content: "";
+        position: absolute;
+        /* Radius of each round cap is 11.5% of a cell. Include both
+           caps in the length and pivot around the first cap's centre. */
+        left: 5.5%;
+        top: 71.5%;
+        height: 23%;
+        width: 116.34%;
+        border-radius: 999px;
+        background: currentColor;
+        transform-origin: 9.885% 50%;
+        transform: rotate(-45deg) scaleX(clamp(0, 2 * var(--thread, 1), 1));
+        opacity: 0.62;
+    }
+    .stitch::after {
+        top: 5.5%;
+        opacity: 1;
+        transform: rotate(45deg) scaleX(clamp(0, 2 * var(--thread, 1) - 1, 1));
+    }
+    .stitch.half::after,
+    .quilt .other::after {
+        content: none;
+    }
+
+    .fill-bar {
+        clip-path: inset(0 calc((1 - var(--k, 1)) * 100%) 0 0);
+    }
+
+    .reveal-row:not(:focus-within) {
+        opacity: calc(0.35 + 0.65 * var(--k, 1));
+        transform: translateY(calc((1 - var(--k, 1)) * 10px));
+    }
+
+    .sv-h {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--dim);
+        margin-bottom: 18px;
+    }
+
+    .score-caption {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 74px;
+        font-size: 15px;
+        color: var(--mut);
+    }
+    .score-caption .po {
+        width: 44px;
+    }
+
+    @media (width < 900px) {
+        .chapter-head .h,
+        .chapter-head .lead {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 540px) {
+        .f-dm {
+            height: 34px;
+            width: auto;
+        }
+        .folio {
+            gap: 12px;
+            font-size: 1rem;
+        }
+    }
+}

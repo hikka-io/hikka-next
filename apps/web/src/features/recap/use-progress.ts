@@ -1,0 +1,223 @@
+import { type RefObject, useEffect, useRef, useState } from 'react';
+
+import { clamp } from './format';
+
+const reducedMotion = '(prefers-reduced-motion: reduce)';
+
+// Small targets finish a little before their bottom reaches the viewport.
+// Taller charts finish once their leading edge reaches the lower third.
+export function revealProgress(top: number, height: number, viewport: number) {
+    const distance = Math.min(viewport * 0.3, height + viewport * 0.1);
+    return clamp((viewport - top) / distance);
+}
+
+// When a chapter is too tall to pin, time its reveal to the chart itself.
+// Leave the top of long charts in view even when their captions wrap.
+export function inlineProgress(top: number, height: number, viewport: number) {
+    const start = viewport * 0.96;
+    const end = Math.max(viewport * 0.58, viewport * 0.88 - height);
+    return clamp((start - top) / (start - end));
+}
+
+// Keep a reading interval at the end of every pinned scene. Navigation and
+// scroll use the same range so selecting a card cannot land on its neighbour.
+export function storyRange(distance: number, viewport: number) {
+    const start = -0.08 * viewport;
+    const end = distance - Math.min(0.32 * distance, 0.44 * viewport);
+    return { start, length: end - start };
+}
+
+// The rail and the small, reversible effects all read layout together.
+// Only visible targets need a CSS update. No React renders per stitch.
+export function useStoryScroll(
+    main: RefObject<HTMLElement | null>,
+    chapters: string,
+) {
+    const [current, setCurrent] = useState(0);
+    useEffect(() => {
+        const root = main.current;
+        if (!root) return;
+        const pages = chapters
+            .split(',')
+            .map((id) => root.querySelector(`#${id}`));
+        const backdrop =
+            root.parentElement?.querySelector<HTMLElement>('.story-field');
+        const targets = Array.from(
+            root.querySelectorAll<HTMLElement>('[data-scrub]'),
+        );
+        const visible = new Set<HTMLElement>();
+        const motion = matchMedia(reducedMotion);
+        let frame = 0;
+        function update() {
+            frame = 0;
+            const height = innerHeight;
+            const index = pages.reduce(
+                (current, page, i) =>
+                    page && page.getBoundingClientRect().top <= height * 0.48
+                        ? i
+                        : current,
+                0,
+            );
+            const values = Array.from(visible, (el) => {
+                const rect = el.getBoundingClientRect();
+                return [
+                    el,
+                    motion.matches
+                        ? 1
+                        : revealProgress(rect.top, rect.height, height),
+                ] as const;
+            });
+            setCurrent(Math.max(0, index));
+            root?.parentElement?.classList.toggle('scrolled', scrollY > 24);
+            if (backdrop && !motion.matches)
+                backdrop.style.setProperty('--scroll', String(scrollY));
+            for (const [el, k] of values) {
+                const value = k.toFixed(3);
+                if (el.style.getPropertyValue('--k') !== value)
+                    el.style.setProperty('--k', value);
+            }
+        }
+        function schedule() {
+            if (!frame) frame = requestAnimationFrame(update);
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    const target = entry.target as HTMLElement;
+                    if (entry.isIntersecting) visible.add(target);
+                    else {
+                        visible.delete(target);
+                        target.style.setProperty(
+                            '--k',
+                            entry.boundingClientRect.top < 0 ? '1' : '0',
+                        );
+                    }
+                }
+                schedule();
+            },
+            { rootMargin: '96px 0px' },
+        );
+        for (const el of targets) observer.observe(el);
+        const resize = new ResizeObserver(schedule);
+        resize.observe(root);
+        update();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        motion.addEventListener('change', schedule);
+        return () => {
+            observer.disconnect();
+            resize.disconnect();
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+            motion.removeEventListener('change', schedule);
+            cancelAnimationFrame(frame);
+        };
+    }, [main, chapters]);
+    return current;
+}
+
+// A pinned chapter cannot be read if its stage is taller than the screen.
+// On shorter screens, run the same reveal as its chart enters the
+// viewport. Carousels without such a target use their manual controls.
+export function useProgress(staticProgress = 1) {
+    const ref = useRef<HTMLElement>(null);
+    // Pinned reveals start empty even before hydration or a hash jump.
+    const [progress, setProgress] = useState(0);
+    function seek(fraction: number) {
+        const section = ref.current;
+        const stage = section?.firstElementChild;
+        if (!section || !stage) return;
+        const distance = section.offsetHeight - stage.clientHeight;
+        if (distance <= 0 || getComputedStyle(stage).position !== 'sticky') {
+            setProgress(clamp(fraction));
+            return;
+        }
+        const { start, length } = storyRange(distance, innerHeight);
+        window.scrollTo({
+            top:
+                scrollY +
+                section.getBoundingClientRect().top +
+                start +
+                clamp(fraction) * length,
+            behavior: 'smooth',
+        });
+    }
+    useEffect(() => {
+        const section = ref.current;
+        const stage = section?.firstElementChild;
+        if (!section || !stage) return;
+        const motion = matchMedia(reducedMotion);
+        const target = stage.querySelector('[data-inline]');
+        let frame = 0;
+        let pinned: boolean | undefined;
+        let width = innerWidth;
+        let height = innerHeight;
+        let distance = 0;
+        function update() {
+            frame = 0;
+            if (!section) return;
+            if (!pinned) {
+                if (target && !motion.matches) {
+                    const rect = target.getBoundingClientRect();
+                    setProgress(
+                        inlineProgress(rect.top, rect.height, innerHeight),
+                    );
+                }
+                return;
+            }
+            const { start, length } = storyRange(distance, innerHeight);
+            setProgress(
+                clamp((-section.getBoundingClientRect().top - start) / length),
+            );
+        }
+        function schedule() {
+            if (!frame) frame = requestAnimationFrame(update);
+        }
+        function measure() {
+            if (!section || !stage) return;
+            if (width !== innerWidth || height !== innerHeight) {
+                width = innerWidth;
+                height = innerHeight;
+                section.removeAttribute('data-unpinned');
+            }
+            if (stage.clientHeight > innerHeight + 1)
+                section.setAttribute('data-unpinned', '');
+            distance = section.offsetHeight - stage.clientHeight;
+            const canPin =
+                !motion.matches &&
+                distance > 0 &&
+                getComputedStyle(stage).position === 'sticky';
+            if (!canPin && (motion.matches || (!target && pinned !== false)))
+                setProgress(staticProgress);
+            pinned = canPin;
+            update();
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                window.removeEventListener('scroll', schedule);
+                if (entries.at(-1)?.isIntersecting)
+                    window.addEventListener('scroll', schedule, {
+                        passive: true,
+                    });
+                schedule();
+            },
+            { rootMargin: '160px 0px' },
+        );
+        const resize = new ResizeObserver(measure);
+        observer.observe(section);
+        resize.observe(section);
+        resize.observe(stage);
+        window.addEventListener('resize', measure);
+        motion.addEventListener('change', measure);
+        measure();
+        return () => {
+            observer.disconnect();
+            resize.disconnect();
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', measure);
+            motion.removeEventListener('change', measure);
+            cancelAnimationFrame(frame);
+        };
+    }, [staticProgress]);
+    return { ref, progress, seek };
+}

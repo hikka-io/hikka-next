@@ -1,0 +1,514 @@
+.recap {
+    /* year cloth — sticky */
+    .yr {
+        position: relative;
+        height: 350svh;
+    }
+    .yr-in {
+        display: grid;
+        grid-template-rows: auto auto auto;
+        row-gap: clamp(20px, 3.4vh, 40px);
+    }
+    .yr-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+    }
+    .yr-date {
+        font-size: clamp(44px, 6.4vw, 96px);
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+        font-weight: 600;
+        margin-top: 18px;
+        white-space: nowrap;
+    }
+    .yr-cnt {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        font-size: 14px;
+        color: var(--mut);
+        line-height: 1.3;
+        padding-bottom: 6px;
+    }
+    .yr-cnt b {
+        display: block;
+        font-size: clamp(24px, 2.6vw, 36px);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+        color: var(--pink);
+    }
+    .yr-notes {
+        position: relative;
+        height: 150px;
+    }
+    .note {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: min(560px, 100%);
+        padding-top: 22px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 16px;
+        animation: recap-note 0.32s var(--e);
+    }
+    .note::before {
+        content: "";
+        position: absolute;
+        top: -10px;
+        left: 0;
+        height: 24px;
+        border-left: 1px solid var(--pink);
+    }
+    .note .po {
+        width: 52px;
+        grid-row: 1 / 4;
+        align-self: start;
+    }
+    .note h3 {
+        font-size: clamp(20px, 1.7vw, 24px);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        font-weight: 600;
+        grid-column: 2;
+    }
+    .note p {
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--mut);
+        margin-top: 4px;
+        grid-column: 2;
+        text-wrap: pretty;
+    }
+    .note h3:first-child,
+    .note h3:first-child ~ p {
+        grid-column: 1 / -1;
+    }
+
+    /* hours — the scroll runs a clock from 1 January 00:00 */
+    .hrs {
+        position: relative;
+        height: 250svh;
+    }
+    .hrs .w {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+        row-gap: clamp(20px, 3.4vh, 40px);
+    }
+    .hrs .folio {
+        grid-column: 1 / -1;
+    }
+    .hr-q {
+        grid-column: 1 / 8;
+        font-size: clamp(20px, 1.7vw, 24px);
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+        color: var(--mut);
+        text-wrap: pretty;
+    }
+    .hr-clock {
+        grid-column: 1 / -1;
+        font-size: clamp(44px, 9vw, 140px);
+        line-height: 0.88;
+        letter-spacing: -0.055em;
+        font-weight: 600;
+        white-space: nowrap;
+        margin: -4px 0 clamp(8px, 2vh, 24px);
+        transition: color 0.25s;
+    }
+    .hrs.done .hr-clock {
+        color: var(--pink);
+    }
+    .mo {
+        grid-column: 1 / 9;
+    }
+    .mo-b button {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: end;
+        justify-content: center;
+    }
+    .month-bar {
+        width: 62%;
+        height: max(2px, var(--size));
+        display: block;
+        overflow: hidden;
+        background: var(--tone);
+        border-radius: var(--r-xs) var(--r-xs) 0 0;
+        transform-origin: bottom;
+        transform: scaleY(var(--fill, var(--k, 1)));
+        transition: filter 0.18s;
+    }
+    .month-bar i {
+        display: block;
+        background: var(--blue);
+    }
+    .mo-b button:is(:hover, :focus-visible) .month-bar {
+        filter: brightness(1.35);
+    }
+    .mo-ax {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        margin-top: 10px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+    }
+    .mo-ax span {
+        font-size: 12px;
+        color: var(--dim);
+        line-height: 1.25;
+        padding: 0;
+        text-align: center;
+    }
+    .mo-ax b {
+        display: block;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--mut);
+        font-variant-numeric: tabular-nums;
+    }
+    .mo .cap {
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+    }
+    .mo-b {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: end;
+        height: clamp(120px, 22vh, 220px);
+    }
+
+    .led {
+        grid-column: 10 / 13;
+        align-self: end;
+    }
+    .led li {
+        display: grid;
+        gap: 2px;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+        align-content: start;
+    }
+    .led li:last-child {
+        border-bottom: 1px solid var(--line);
+    }
+    .led span {
+        font-size: 12px;
+        color: var(--dim);
+    }
+    .led b {
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+    }
+    .led i {
+        font-style: normal;
+        color: var(--mut);
+        font-weight: 400;
+        display: block;
+        font-size: 14px;
+    }
+    .led b.n {
+        font-size: 28px;
+        letter-spacing: -0.03em;
+        font-weight: 600;
+    }
+
+    .rt {
+        position: relative;
+        height: 240svh;
+    }
+    .rt-in {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+        align-items: center;
+    }
+    .rt-t {
+        grid-column: 1 / 6;
+    }
+    .rt-t .folio {
+        margin-bottom: 24px;
+    }
+    .rt-t .lead {
+        margin-top: 22px;
+    }
+    .rt-t .lead b {
+        color: var(--v1);
+    }
+    .rt-l {
+        margin-top: 34px;
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        justify-content: start;
+        gap: 28px;
+    }
+    .rt-l li {
+        display: grid;
+        gap: 3px;
+    }
+    .rt-l span {
+        font-size: 12px;
+        color: var(--dim);
+    }
+    .rt-l b {
+        font-weight: 500;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+    }
+    .rt-t .how {
+        margin-top: 28px;
+    }
+    .rt-f {
+        grid-column: 7 / 13;
+        position: relative;
+        justify-self: center;
+        width: min(100%, 76svh, 620px);
+        aspect-ratio: 1;
+    }
+    .rt-c {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        pointer-events: none;
+    }
+    .rt-c b {
+        font-size: clamp(24px, 2.6vw, 36px);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+    .rt-c span {
+        font-size: 14px;
+        color: var(--mut);
+        margin-top: 6px;
+        font-variant-numeric: tabular-nums;
+    }
+    .rt.done .rt-c b {
+        color: var(--v1);
+    }
+
+    .calendar {
+        display: grid;
+        grid-template-columns: repeat(53, minmax(0, 1fr));
+        row-gap: 0;
+    }
+    .calendar > span {
+        font-size: 12px;
+        white-space: nowrap;
+        color: var(--dim);
+        padding-bottom: 6px;
+    }
+    .calendar i {
+        display: grid;
+        place-items: center;
+        position: relative;
+        aspect-ratio: 1;
+        --shown: 0;
+    }
+    .calendar i:not(.cursor-day)::before {
+        content: "";
+        width: 16%;
+        aspect-ratio: 1;
+        border-radius: 100%;
+        background: color-mix(in oklab, var(--fg) 32%, var(--bg));
+    }
+    .calendar .activity-day::before {
+        opacity: calc(1 - var(--shown));
+    }
+    .calendar .stitch {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        --thread: var(--shown);
+        color: var(--pink);
+        opacity: var(--intensity);
+    }
+    .calendar .stitch::before,
+    .calendar .stitch::after {
+        transition: transform 0.075s linear;
+    }
+    .calendar .stitch::after {
+        transition-delay: 0.06s;
+    }
+    .calendar .cursor-day {
+        pointer-events: none;
+        outline: 1px solid var(--pink);
+        outline-offset: -1px;
+        border-radius: 2px;
+    }
+    .calendar [data-streak] {
+        outline: 1px solid
+            color-mix(in srgb, var(--fg) calc(var(--shown) * 78%), transparent);
+        outline-offset: -0.5px;
+    }
+    #next .calendar i:first-of-type {
+        --shown: clamp(0, (var(--k, 1) - 0.6) * 2.5, 1);
+        --intensity: 1;
+    }
+    .rt-f svg {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .note h3:not(:first-child),
+    .led b:not(.n) {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+    }
+    .calendar > * {
+        grid-row: calc(var(--row, -1) + 2);
+        grid-column: calc(var(--column) + 1);
+    }
+
+    @media (width >= 900px) and (max-height: 800px) {
+        .hrs .w {
+            row-gap: 18px;
+        }
+        .led li {
+            padding-block: 10px;
+        }
+    }
+
+    @media (width < 900px) {
+        .hr-q,
+        .mo,
+        .led {
+            grid-column: 1 / -1;
+        }
+        .led {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 16px;
+        }
+        .led li,
+        .led li:last-child {
+            border-bottom: 0;
+            padding: 8px 0;
+        }
+        .led b.n {
+            font-size: 24px;
+        }
+        .led b {
+            font-size: 14px;
+        }
+        .rt-in {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 18px;
+            padding-top: 0;
+        }
+        .rt-t,
+        .rt-f {
+            grid-column: 1;
+        }
+        .rt-f {
+            grid-row: 1;
+            width: min(100%, 46svh);
+        }
+        .rt-t .lead {
+            margin-top: 12px;
+            font-size: 16px;
+        }
+        .rt-l {
+            margin-top: 18px;
+            gap: 18px;
+        }
+        .rt-l b {
+            font-size: 14px;
+        }
+        .hrs .w {
+            row-gap: 18px;
+        }
+        .hrs .mo-b {
+            height: 16svh;
+        }
+        .hrs .led li:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+        .hrs .led i {
+            margin-top: 2px;
+            font-size: 12px;
+        }
+        .rt-c span {
+            display: none;
+        }
+        .hr-clock {
+            font-size: 9vw;
+        }
+        .mo-ax span,
+        .mo-ax b {
+            font-size: 10px;
+            padding-left: 0;
+        }
+        .rt-t .folio {
+            margin-bottom: 16px;
+        }
+        .rt-t .how {
+            margin-top: 12px;
+        }
+    }
+
+    @media (width < 720px) {
+        .yr-in {
+            row-gap: 18px;
+        }
+        .yr-cnt b {
+            font-size: 28px;
+        }
+        .yr-notes {
+            height: 180px;
+        }
+        .calendar {
+            grid-template-columns: repeat(27, minmax(0, 1fr));
+        }
+
+        .calendar > span {
+            font-size: 10px;
+        }
+        .yr-date {
+            font-size: 9vw;
+        }
+        .yr-head {
+            gap: 8px;
+        }
+        .yr-cnt {
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .hr-clock {
+            white-space: normal;
+        }
+        .calendar > * {
+            grid-row: calc(
+                var(--row, -1) +
+                2 +
+                round(down, var(--column) / 27, 1) *
+                8
+            );
+            grid-column: calc(mod(var(--column), 27) + 1);
+        }
+    }
+
+    @media (width < 900px) and (max-height: 740px) {
+        .rt-f {
+            width: min(100%, 43svh);
+        }
+        .hrs .w {
+            row-gap: 16px;
+        }
+    }
+}
