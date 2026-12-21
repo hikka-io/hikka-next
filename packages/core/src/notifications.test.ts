@@ -47,11 +47,59 @@ describe('convertNotification', () => {
         });
     });
 
-    it('falls back to the initiator when a downvote hides the user', () => {
+    it('falls back to the initiator on the envelope', () => {
         const item = convertNotification(
             response(
                 NotificationTypeEnum.COLLECTION_VOTE,
-                { slug: 'col', user_score: -1 },
+                { slug: 'col', user_score: 1 },
+                {
+                    initiator_user: {
+                        username: 'uv',
+                        avatar: 'u.png',
+                    } as NotificationResponse['initiator_user'],
+                },
+            ),
+        );
+
+        expect(item).toMatchObject({
+            accent: 'success',
+            scoreSign: 1,
+            href: '/collections/col',
+            actor: { username: 'uv' },
+        });
+    });
+
+    it("shows the account's current handle after a rename", () => {
+        const item = convertNotification(
+            response(
+                NotificationTypeEnum.FOLLOW,
+                { username: 'old', avatar: 'old.png' },
+                {
+                    initiator_user: {
+                        username: 'new',
+                        avatar: 'new.png',
+                    } as NotificationResponse['initiator_user'],
+                },
+            ),
+        );
+
+        expect(item?.actor).toStrictEqual({
+            username: 'new',
+            avatar: 'new.png',
+            href: '/u/new',
+        });
+    });
+
+    it('never names a downvoter, even on rows that still store one', () => {
+        const item = convertNotification(
+            response(
+                NotificationTypeEnum.COLLECTION_VOTE,
+                {
+                    slug: 'col',
+                    user_score: -1,
+                    username: 'dv',
+                    avatar: 'd.png',
+                },
                 {
                     initiator_user: {
                         username: 'dv',
@@ -64,9 +112,9 @@ describe('convertNotification', () => {
         expect(item).toMatchObject({
             accent: 'destructive',
             scoreSign: -1,
-            href: '/collections/col',
-            actor: { username: 'dv' },
+            description: 'Хтось оцінив Вашу колекцію',
         });
+        expect(item?.actor).toBeUndefined();
     });
 
     it('uses the anonymous copy without an actor', () => {
@@ -95,6 +143,21 @@ describe('convertNotification', () => {
             href: '/anime/frieren',
             contentImage: 'p.jpg',
         });
+    });
+
+    it('describes a status-only schedule update', () => {
+        const item = convertNotification(
+            response(NotificationTypeEnum.SCHEDULE_ANIME, {
+                slug: 'frieren',
+                title_ua: 'Фрірен',
+                image: 'p.jpg',
+                after: { status: 'finished' },
+                before: { status: 'ongoing' },
+            }),
+        );
+
+        expect(item?.description).toBe('Завершився показ аніме');
+        expect(item?.episode).toBeUndefined();
     });
 
     it('keeps a Hikka update link and falls back to the default title', () => {

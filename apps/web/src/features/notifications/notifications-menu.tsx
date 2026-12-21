@@ -3,13 +3,16 @@ import { type FC, type ReactNode, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
-    type NotificationResponse,
+    type NotificationGroupResponse,
+    notificationGroupsInfiniteOptions,
     notificationSeenMutation,
-    notificationsInfiniteOptions,
     paginationPageParam,
     unseenNotificationsCountOptions,
 } from '@hikka/api';
-import { groupNotificationsByDay } from '@hikka/core';
+import {
+    convertNotificationGroup,
+    groupNotificationGroupsByDay,
+} from '@hikka/core';
 
 import MaterialSymbolsNotificationsRounded from '@/components/icons/material-symbols/MaterialSymbolsNotificationsRounded';
 import { Button } from '@/components/ui/button';
@@ -34,7 +37,7 @@ import NotificationsContent from './components/notifications-content';
 import NotificationsHeader from './components/notifications-header';
 import { convertNotification } from './convert-notification';
 import NotificationCountBadge from './notification-count-badge';
-import type { Notification } from './types';
+import type { NotificationGroup } from './types';
 
 type Props = {
     trigger?: (unseenCount: number) => ReactNode;
@@ -49,44 +52,69 @@ const NotificationsMenu: FC<Props> = ({ trigger }) => {
 
     const { data: countData } = useQuery(unseenNotificationsCountOptions());
 
-    const { list, hasNextPage, isFetchingNextPage, fetchNextPage, ref } =
-        useInfiniteList(notificationsInfiniteOptions(), { enabled: isOpen });
+    const {
+        list,
+        data,
+        hasNextPage,
+        isFetchingNextPage,
+        fetchNextPage,
+        refetch,
+        ref,
+    } = useInfiniteList(notificationGroupsInfiniteOptions(), {
+        enabled: isOpen,
+    });
+
+    // A reopen refetch realigns drifted pages; loading more must not cancel it.
+    const loadMore = () => void fetchNextPage({ cancelRefetch: false });
 
     const { mutateAsync: markSeen } = useMutation(notificationSeenMutation());
+
+    // Offset pages drift as groups gain members, so a group can slip between two loaded
+    // pages. Opening refetches them all (a refetch runs while the list is still disabled),
+    // cancelling a pending next page so it cannot land on the stale ones. A single page is
+    // left to the usual staleness.
+    const handleOpenChange = (open: boolean) => {
+        if (open && (data?.pages.length ?? 0) > 1)
+            void refetch({ cancelRefetch: true });
+        setIsOpen(open);
+    };
 
     const warmList = () => {
         if (isOpen) return;
         void queryClient.prefetchInfiniteQuery({
-            ...notificationsInfiniteOptions(),
+            ...notificationGroupsInfiniteOptions(),
             ...paginationPageParam(),
         });
     };
 
-    const { normalized, grouped } = useMemo(() => {
-        const items = (list as NotificationResponse[] | undefined)
-            ?.map((n) => convertNotification(n))
-            .filter((n): n is Notification => n !== null);
+    const { groups, grouped } = useMemo(() => {
+        // Offset pages shift when a group gains a member between loads, so a group can repeat.
+        const references = new Set<string>();
+        const converted = (list as NotificationGroupResponse[] | undefined)
+            ?.filter(
+                (g) =>
+                    !references.has(g.reference) && references.add(g.reference),
+            )
+            .map((g) => convertNotificationGroup(g, convertNotification))
+            .filter((g): g is NotificationGroup => g !== null);
         return {
-            normalized: items,
-            grouped: groupNotificationsByDay(items ?? []),
+            groups: converted,
+            grouped: groupNotificationGroupsByDay(converted ?? []),
         };
     }, [list]);
 
     const unseenCount = countData?.unseen ?? 0;
 
+    // The per-notification endpoint also flips everything older, so marking the newest
+    // covers members beyond the ones each group returns.
     const handleMarkAllSeen = async () => {
-        if (!normalized) return;
-        const unseen = normalized.filter((n) => !n.seen);
-        if (unseen.length === 0) return;
+        const newest = groups?.[0]?.items[0];
+        if (!newest) return;
         setIsBulkMarking(true);
         try {
-            await Promise.allSettled(
-                unseen.map((n) =>
-                    markSeen({
-                        path: { notification_reference: n.reference },
-                    }),
-                ),
-            );
+            await markSeen({
+                path: { notification_reference: newest.reference },
+            }).catch(() => undefined);
             await invalidateNotifications(queryClient);
         } finally {
             setIsBulkMarking(false);
@@ -113,7 +141,7 @@ const NotificationsMenu: FC<Props> = ({ trigger }) => {
 
     if (isDesktop) {
         return (
-            <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+            <DropdownMenu open={isOpen} onOpenChange={handleOpenChange}>
                 <DropdownMenuTrigger
                     render={triggerButton as React.ReactElement}
                     onPointerEnter={warmList}
@@ -131,11 +159,11 @@ const NotificationsMenu: FC<Props> = ({ trigger }) => {
                     />
                     <DropdownMenuSeparator className="m-0" />
                     <NotificationsContent
-                        normalized={normalized}
+                        groups={groups}
                         grouped={grouped}
                         hasNextPage={hasNextPage}
                         isFetchingNextPage={isFetchingNextPage}
-                        fetchNextPage={fetchNextPage}
+                        fetchNextPage={loadMore}
                         loadMoreRef={ref}
                         onNavigate={() => setIsOpen(false)}
                     />
@@ -145,7 +173,7 @@ const NotificationsMenu: FC<Props> = ({ trigger }) => {
     }
 
     return (
-        <Drawer open={isOpen} onOpenChange={setIsOpen}>
+        <Drawer open={isOpen} onOpenChange={handleOpenChange}>
             <DrawerTrigger
                 render={triggerButton as React.ReactElement}
                 onPointerEnter={warmList}
@@ -163,11 +191,11 @@ const NotificationsMenu: FC<Props> = ({ trigger }) => {
                     />
                 </DrawerHeader>
                 <NotificationsContent
-                    normalized={normalized}
+                    groups={groups}
                     grouped={grouped}
                     hasNextPage={hasNextPage}
                     isFetchingNextPage={isFetchingNextPage}
-                    fetchNextPage={fetchNextPage}
+                    fetchNextPage={loadMore}
                     loadMoreRef={ref}
                     onNavigate={() => setIsOpen(false)}
                 />

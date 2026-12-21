@@ -71,16 +71,13 @@ export function useInfiniteList<TPage extends PaginatedPage>(
         | TPage['pagination']
         | undefined;
 
+    // Waits out a refetch, including one paused offline (`isFetching` is false then):
+    // starting the next page would cancel it and append to stale pages.
     useEffect(() => {
-        if (inView && query.hasNextPage && !query.isFetchingNextPage) {
-            query.fetchNextPage();
+        if (inView && query.hasNextPage && query.fetchStatus === 'idle') {
+            query.fetchNextPage({ cancelRefetch: false });
         }
-    }, [
-        inView,
-        query.hasNextPage,
-        query.isFetchingNextPage,
-        query.fetchNextPage,
-    ]);
+    }, [inView, query.hasNextPage, query.fetchStatus, query.fetchNextPage]);
 
     return { ...query, list, pagination, ref };
 }

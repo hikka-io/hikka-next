@@ -16,6 +16,7 @@ import {
     getCollectionOptions,
     getCollectionsInfiniteOptions,
     getFeedInfiniteOptions,
+    notificationGroupsInfiniteOptions,
     notificationsInfiniteOptions,
     profileOptions,
     providerUrlOptions,
@@ -131,6 +132,7 @@ describe('query defaults', () => {
 
         expect(focusOn(keyOf(unseenNotificationsCountOptions()))).toBe(true);
         expect(focusOn(keyOf(getFeedInfiniteOptions({ body: {} })))).toBe(true);
+        expect(focusOn(keyOf(notificationGroupsInfiniteOptions()))).toBe(true);
         expect(focusOn(keyOf(animeSlugOptions({ path: { slug: 'x' } })))).toBe(
             false,
         );

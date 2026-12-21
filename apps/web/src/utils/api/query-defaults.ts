@@ -58,7 +58,9 @@ export const QUERY_DEFAULT_TIERS = [
         options: { staleTime: 30 * 1000, refetchOnWindowFocus: true },
     },
     {
-        ids: ['getFeed'],
+        // Grouped notifications page by offset, which drifts as groups gain members; a
+        // refetch realigns the loaded pages.
+        ids: ['getFeed', 'notificationGroups'],
         options: { refetchOnWindowFocus: true },
     },
 ] as const satisfies readonly QueryDefaultTier[];

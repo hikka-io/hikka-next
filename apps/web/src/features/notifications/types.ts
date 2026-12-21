@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
 
-import type { NotificationItem } from '@hikka/core';
+import type {
+    NotificationGroup as CoreNotificationGroup,
+    NotificationItem,
+} from '@hikka/core';
 
 export type Notification = NotificationItem & {
     typeIcon: ReactNode;
 };
+
+export type NotificationGroup = CoreNotificationGroup<Notification>;
