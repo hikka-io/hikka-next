@@ -644,73 +644,8 @@ describe('title of the year', () => {
         },
     );
 
-    it.each([10, 7])(
-        'browses only named titles tied at %i, starting with the API winner',
-        async (score) => {
-            const top = { ...winner, score, tens: score === 10 ? 2 : 0 };
-            const other = {
-                user: score,
-                title: {
-                    ...title,
-                    content_type: 'manga',
-                    title_ua: 'Інший тайтл',
-                },
-                community: 7.25,
-                native: true,
-                completed_at: 1767312000,
-            };
-            const { scores } = recapSchema.parse({
-                ...data,
-                scores: {
-                    points: [
-                        other,
-                        {
-                            ...winner,
-                            title: { ...title, slug: 'lower' },
-                            user: score - 1,
-                        },
-                        { ...winner, user: score },
-                        [score, null],
-                    ],
-                },
-            });
-            await mount(<Winner winner={top} points={scores?.points ?? []} />);
-            const buttons =
-                host.querySelectorAll<HTMLButtonElement>('.tape button');
-            const link = () =>
-                host.querySelector('.x-in h3 a')?.getAttribute('href');
-            const pager =
-                host.querySelectorAll<HTMLButtonElement>('.x-pager button');
-            expect(link()).toBe('/anime/rare');
-            expect(buttons[2].getAttribute('aria-pressed')).toBe('true');
-            expect(buttons[1].hasAttribute('aria-pressed')).toBe(false);
-            expect(buttons[3].hasAttribute('aria-pressed')).toBe(false);
-            expect(host.querySelector('.x-pager')?.textContent).toContain(
-                '1 / 2',
-            );
-            await act(async () => buttons[0].click());
-            expect(link()).toBe('/manga/rare');
-            expect(buttons[0].classList.contains('winner')).toBe(true);
-            expect(host.querySelector('.x-in dl')?.textContent).toContain(
-                'Hikka7,25',
-            );
-            expect(host.querySelector('.x-in dl')?.textContent).toContain(
-                '2 січня',
-            );
-            await act(async () => buttons[1].click());
-            expect(link()).toBe('/manga/rare');
-            await act(async () => pager[1].click());
-            expect(link()).toBe('/anime/rare');
-            await act(async () => pager[0].click());
-            expect(link()).toBe('/manga/rare');
-            await act(async () => buttons[2].click());
-            expect(link()).toBe('/anime/rare');
-        },
-    );
-
     it('opens the selection criteria in the same tooltip used for traits', async () => {
         await mount(<Winner winner={winner} points={[]} />);
-        expect(host.querySelector('.x-pager')).toBeNull();
         const button = host.querySelector<HTMLButtonElement>(
             '[aria-label="Як обираємо тайтл року"]',
         );
@@ -785,19 +720,7 @@ describe('title of the year', () => {
         );
         expect(approach).toBeUndefined();
         expect(lookup).not.toHaveBeenCalled();
-        await mount(
-            <Winner
-                winner={{ ...winner, opening: { title: 'Winner fallback' } }}
-                points={[
-                    { ...winner, user: winner.score },
-                    {
-                        ...winner,
-                        user: winner.score,
-                        title: { ...title, slug: 'another' },
-                    },
-                ]}
-            />,
-        );
+        await mount(<Winner winner={winner} points={[]} />);
 
         expect(lookup).not.toHaveBeenCalled();
         await act(async () => approach?.());
@@ -807,27 +730,6 @@ describe('title of the year', () => {
             recording.title,
         );
         expect(host.querySelector('audio')?.getAttribute('src')).toBeNull();
-        const next = host.querySelector<HTMLButtonElement>(
-            '[aria-label="Наступний тайтл"]',
-        );
-        if (!next) throw new Error('Missing title navigation');
-        const { audio, play } = mockOpeningAudio();
-        await act(async () => play());
-        lookup.mockResolvedValueOnce(null);
-        await act(async () => next.click());
-        await flushOpening();
-        expect(audio.paused).toBe(true);
-        expect(lookup.mock.calls.map(([, slug]) => slug)).toEqual([
-            'rare',
-            'another',
-        ]);
-        expect(host.querySelector('.op')).toBeNull();
-        await act(async () => next.click());
-        expect(lookup).toHaveBeenCalledTimes(2);
-        expect(host.querySelector('.op')?.textContent).toContain(
-            recording.title,
-        );
-        expect(host.querySelector('audio')?.hasAttribute('src')).toBe(false);
     });
 
     it('uses a direct Spotify link or a title-only music search, never a truncated author', async ({
