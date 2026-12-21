@@ -13,14 +13,6 @@
         background-position: 0 9px;
     }
 }
-/* Individual translate keeps the scroll-driven transform intact. */
-@keyframes recap-wave {
-    42% {
-        translate: var(--sway) 0;
-        opacity: 0.32;
-        filter: hue-rotate(var(--tint));
-    }
-}
 @keyframes recap-enter {
     from {
         opacity: 0;
@@ -60,8 +52,6 @@
     }
     .story-field .left {
         left: -12px;
-        --sway: 6px;
-        --tint: 24deg;
         color: var(--v1);
         opacity: 0.14;
         transform: translate3d(
@@ -72,8 +62,6 @@
     }
     .story-field .right {
         right: -6px;
-        --sway: -6px;
-        --tint: 30deg;
         color: var(--blue);
         opacity: 0.16;
         transform: translate3d(
@@ -224,22 +212,6 @@
         z-index: 1;
     }
     @media (prefers-reduced-motion: no-preference) {
-        /* Keep the same phase through pauses, buffering and the mini player. */
-        &:has(
-                [data-playback="playing"],
-                [data-playback="paused"],
-                [data-playback="loading"]
-            )
-            .story-field
-            svg {
-            animation: recap-wave 4.8s ease-in-out infinite paused;
-            &.right {
-                animation-delay: 1.4s;
-            }
-        }
-        &:has([data-playback="playing"]) .story-field svg {
-            animation-play-state: running;
-        }
         .hero-id,
         .hero h1,
         .hero-b {
