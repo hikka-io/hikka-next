@@ -1364,6 +1364,74 @@ describe('scores', () => {
     });
 });
 
+function seedRecapPage(isPrivate: boolean) {
+    client.setQueryData(userProfileOptions({ path: { username } }).queryKey, {
+        username,
+        reference: 'reader-id',
+        created: 1,
+        updated: null,
+        description: null,
+        links: [],
+        cover: null,
+        active: true,
+        avatar: '',
+        role: 'user',
+        is_followed: false,
+    });
+    client.setQueryData(recapOptions(username).queryKey, {
+        name: RECAP_NAME,
+        private: isPrivate,
+        created: 1,
+        updated: 2,
+        data: { version: 2, status: { anime: { completed: 5 } } },
+    });
+}
+
+describe('recap navigation', () => {
+    it('keeps the section menu and rail available as the header hides and returns', async ({
+        onTestFinished,
+    }) => {
+        const canvas = vi
+            .spyOn(HTMLCanvasElement.prototype, 'getContext')
+            .mockReturnValue(null);
+        onTestFinished(() => canvas.mockRestore());
+        const height = vi
+            .spyOn(document.documentElement, 'scrollHeight', 'get')
+            .mockReturnValue(innerHeight + 600);
+        onTestFinished(() => height.mockRestore());
+        vi.stubGlobal('scrollY', 0);
+        seedRecapPage(false);
+        await mount(<RecapPage username={username} />);
+        const recap = host.querySelector('.recap');
+        if (!recap) throw new Error('Missing recap');
+        const scroll = async (y: number) => {
+            vi.stubGlobal('scrollY', y);
+            await act(async () => {
+                window.dispatchEvent(new Event('scroll'));
+                await new Promise<void>((done) =>
+                    requestAnimationFrame(() => done()),
+                );
+            });
+            return recap.classList.contains('header-hidden');
+        };
+        expect(recap.classList.contains('scrolled')).toBe(false);
+        expect(await scroll(42)).toBe(false);
+        expect(await scroll(100)).toBe(true);
+        expect(recap.querySelector('.hd-menu')).toBeTruthy();
+        expect(recap.querySelector('.hd-bar .hd-menu')).toBeNull();
+        expect(recap.querySelector('.rail a[href="#share"]')).toBeTruthy();
+        expect(await scroll(95)).toBe(true);
+        expect(await scroll(86)).toBe(false);
+        expect(recap.classList.contains('scrolled')).toBe(true);
+        expect(await scroll(90)).toBe(false);
+        expect(await scroll(105)).toBe(true);
+        expect(await scroll(670)).toBe(true);
+        expect(await scroll(600)).toBe(true);
+        expect(await scroll(0)).toBe(false);
+        expect(recap.classList.contains('scrolled')).toBe(false);
+    });
+});
+
 describe('recap sharing', () => {
     it('keeps the recap private through the final chapter and withholds cached data from visitors', async ({
         onTestFinished,
@@ -1374,29 +1442,7 @@ describe('recap sharing', () => {
         onTestFinished(() => canvas.mockRestore());
         const fetcher = vi.fn();
         vi.stubGlobal('fetch', fetcher);
-        client.setQueryData(
-            userProfileOptions({ path: { username } }).queryKey,
-            {
-                username,
-                reference: 'reader-id',
-                created: 1,
-                updated: null,
-                description: null,
-                links: [],
-                cover: null,
-                active: true,
-                avatar: '',
-                role: 'user',
-                is_followed: false,
-            },
-        );
-        client.setQueryData(recapOptions(username).queryKey, {
-            name: RECAP_NAME,
-            private: true,
-            created: 1,
-            updated: 2,
-            data: { version: 2, status: { anime: { completed: 5 } } },
-        });
+        seedRecapPage(true);
         viewer.user = { username: 'Reader', reference: 'reader-id' };
         // jsdom gives every chapter a top of zero, putting the reader at the end.
         await mount(<RecapPage username={username} />);

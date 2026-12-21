@@ -81,34 +81,54 @@
         position: fixed;
         inset: 0 0 auto;
         z-index: 30;
-        height: 64px;
-        padding-inline: var(--gut);
-        display: flex;
-        align-items: center;
-        gap: 16px;
         pointer-events: none;
     }
     .hd::before {
         content: "";
         position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.92);
-        -webkit-backdrop-filter: blur(12px);
-        backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--line);
+        inset: 0 0 -24px;
+        background: linear-gradient(
+            to bottom,
+            rgb(0 0 0 / 94%),
+            rgb(0 0 0 / 76%) 48%,
+            transparent
+        );
         opacity: 0;
-        transition: opacity 0.4s;
+        transition: opacity 0.25s;
         z-index: -1;
     }
-    &.scrolled .hd::before {
+    &.scrolled:not(.header-hidden) .hd::before,
+    &.scrolled .hd:has(.hd-bar:focus-within)::before {
         opacity: 1;
     }
-    .hd > * {
+    .hd-bar a,
+    .hd-menu {
         pointer-events: auto;
     }
-    .hd img {
-        width: 74px;
-        height: 22px;
+    .hd-bar {
+        transition:
+            transform 0.25s var(--e),
+            opacity 0.25s;
+    }
+    .hd-bar:focus-within {
+        transition: none;
+    }
+    &.header-hidden .hd-bar:not(:focus-within) {
+        transform: translateY(calc(-64px - env(safe-area-inset-top)));
+        opacity: 0;
+    }
+    .hd-label {
+        max-width: min(48vw, 14rem);
+        margin-right: 8px;
+        transition:
+            max-width 0.25s var(--e),
+            margin-right 0.25s var(--e),
+            opacity 0.2s;
+    }
+    &.header-hidden .hd-label {
+        max-width: 0;
+        margin-right: 0;
+        opacity: 0;
     }
     .top-t {
         font-size: 14px;

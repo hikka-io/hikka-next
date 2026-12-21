@@ -47,10 +47,24 @@ export function useStoryScroll(
         );
         const visible = new Set<HTMLElement>();
         const motion = matchMedia(reducedMotion);
+        let anchor = 0;
+        let hidden = false;
         let frame = 0;
         function update() {
             frame = 0;
             const height = innerHeight;
+            // Ignore rubber-band scrolling and measure from the last turn so
+            // slow deliberate scrolling counts, but tiny reversals don't.
+            const y = Math.max(
+                0,
+                Math.min(
+                    scrollY,
+                    document.documentElement.scrollHeight - height,
+                ),
+            );
+            if (y <= 24 || anchor - y >= 12) hidden = false;
+            else if (y > 64 && y - anchor >= 16) hidden = true;
+            anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
             const index = pages.reduce(
                 (current, page, i) =>
                     page && page.getBoundingClientRect().top <= height * 0.48
@@ -68,7 +82,8 @@ export function useStoryScroll(
                 ] as const;
             });
             setCurrent(Math.max(0, index));
-            root?.parentElement?.classList.toggle('scrolled', scrollY > 24);
+            root?.parentElement?.classList.toggle('scrolled', y > 24);
+            root?.parentElement?.classList.toggle('header-hidden', hidden);
             if (backdrop && !motion.matches)
                 backdrop.style.setProperty('--scroll', String(scrollY));
             for (const [el, k] of values) {

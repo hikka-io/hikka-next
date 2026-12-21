@@ -364,46 +364,54 @@ function Navigation({
     useMarkRecapSeen(ownerReference, sections[current]?.id);
     return (
         <>
-            <header className="hd">
-                <Link to="/">
-                    <img src="/logo-dark.svg" alt="Hikka" />
-                </Link>
-                <span className="top-t">Підсумки 2026</span>
-                <Link className="top-u" to={`/u/${username}`}>
-                    @{username}
-                </Link>
-                <DropdownMenu>
-                    <DropdownMenuTrigger
-                        aria-label="Перейти до розділу"
-                        render={
-                            <Button
-                                variant="outline"
-                                size="md"
-                                className="ml-auto min-[1100px]:hidden"
-                            />
-                        }
-                    >
-                        <span>{sections[current]?.label}</span>
-                        <List aria-hidden />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                        {sections.map(({ id, label }, i) => (
-                            <DropdownMenuLinkItem
-                                key={id}
-                                href={`#${id}`}
-                                aria-current={
-                                    i === current ? 'location' : undefined
-                                }
-                                className="min-h-10 aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground"
-                            >
-                                <span className="w-5 text-muted-foreground text-xs tabular-nums">
-                                    {id === 'share' ? '' : i || ''}
-                                </span>
-                                {label}
-                            </DropdownMenuLinkItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+            <header className="hd pt-[env(safe-area-inset-top)]">
+                <div className="relative mx-auto flex min-h-14 w-full max-w-350 items-center gap-4 pr-2 pl-4 md:min-h-16 md:pr-4">
+                    <div className="hd-bar flex min-w-0 flex-1 items-center gap-4">
+                        <Link
+                            to="/"
+                            className="logo-full h-6 w-20 shrink-0"
+                            aria-label="Hikka"
+                        />
+                        <span className="top-t">Підсумки 2026</span>
+                        <Link className="top-u" to={`/u/${username}`}>
+                            @{username}
+                        </Link>
+                    </div>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger
+                            aria-label="Перейти до розділу"
+                            render={
+                                <Button
+                                    variant="outline"
+                                    size="md"
+                                    className="hd-menu gap-0 min-[1100px]:hidden dark:bg-background dark:hover:bg-accent"
+                                />
+                            }
+                        >
+                            <span className="hd-label truncate">
+                                {sections[current]?.label}
+                            </span>
+                            <List aria-hidden />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                            {sections.map(({ id, label }, i) => (
+                                <DropdownMenuLinkItem
+                                    key={id}
+                                    href={`#${id}`}
+                                    aria-current={
+                                        i === current ? 'location' : undefined
+                                    }
+                                    className="min-h-10 aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground"
+                                >
+                                    <span className="w-5 text-muted-foreground text-xs tabular-nums">
+                                        {id === 'share' ? '' : i || ''}
+                                    </span>
+                                    {label}
+                                </DropdownMenuLinkItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             </header>
             <nav className="rail" aria-label="Розділи">
                 {sections.map(({ id, label }, i) => (
