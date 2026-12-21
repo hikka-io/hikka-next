@@ -46,18 +46,8 @@ const response = z.object({
     }),
 });
 
-// Hikka may append the Japanese title in parentheses. Keep edition names
-// (e.g. "Remastered 2020") to avoid playing a different recording.
-const normalize = (value: string) =>
-    value
-        .normalize('NFKC')
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]/gu, '');
-
-export function matchOpening(payload: unknown, title: string) {
+export function selectOpening(payload: unknown) {
     const { data } = response.parse(payload);
-    const wanted = normalize(title);
-    if (!wanted) return null;
     const openings = data.filterAnimeByExternalSite
         .flatMap((anime) => anime.themes)
         .filter((item) => item.type === 'OP')
@@ -65,8 +55,8 @@ export function matchOpening(payload: unknown, title: string) {
     for (const { song, entries } of openings) {
         if (!song) continue;
         const { romaji, native } = song.title;
-        const names = [romaji, native, [romaji, native].join(' ')];
-        if (!names.some((name) => name && normalize(name) === wanted)) continue;
+        const title = romaji?.trim() || native?.trim();
+        if (!title) continue;
         const url = entries
             .flatMap((entry) => entry.videos.nodes)
             .map(({ audio }) => audio?.link)
@@ -75,7 +65,7 @@ export function matchOpening(payload: unknown, title: string) {
         const artists = song.staff
             .filter(({ role }) => role === 'Performance')
             .map(({ artist }) => artist.name.main);
-        return { url, artist: [...new Set(artists)].join(', ') };
+        return { title, url, artist: [...new Set(artists)].join(', ') };
     }
     return null;
 }
@@ -83,7 +73,6 @@ export function matchOpening(payload: unknown, title: string) {
 export async function loadOpening(
     client: QueryClient,
     slug: string,
-    title: string,
     signal: AbortSignal,
 ) {
     // Reuse the detail page or poster tooltip cache. Only the public MAL id
@@ -92,7 +81,7 @@ export async function loadOpening(
         contentInfoOptions('anime', slug),
     );
     signal.throwIfAborted();
-    if (!mal_id) return null;
+    if (!mal_id || mal_id < 0) return null;
     const result = await fetch('https://rs.animethemes.moe/graphql', {
         method: 'POST',
         credentials: 'omit',
@@ -102,5 +91,8 @@ export async function loadOpening(
         signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
     });
     if (!result.ok) throw new Error('AnimeThemes request failed');
-    return matchOpening(await result.json(), title);
+    return selectOpening(await result.json());
 }
+
+export const openingQueryKey = (slug: string) =>
+    ['anime-themes', 'opening', slug] as const;

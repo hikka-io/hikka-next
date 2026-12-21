@@ -10,6 +10,7 @@ import { Info } from 'lucide-react';
 
 import HikkaLogoGradient from '@/components/icons/custom/HikkaLogoGradient';
 import { Button } from '@/components/ui/button';
+import { useVisibleOnce } from '@/services/hooks/use-visible-once';
 
 import { Dot, Folio, moveAlongRow, Poster, Score, TitleLink } from './elements';
 import {
@@ -153,6 +154,7 @@ export default function Winner({
     const [hover, setHover] = useState<number>();
     const selected = hover != null ? points[hover] : undefined;
     const { title, opening } = winner;
+    const { ref: observeCard, visible } = useVisibleOnce();
     const picked = points.findIndex(
         (p) =>
             p.title?.slug === title.slug &&
@@ -278,6 +280,11 @@ export default function Winner({
                         </p>
                     </div>
                     <div
+                        ref={
+                            title.content_type === 'anime'
+                                ? observeCard
+                                : undefined
+                        }
                         className="x-card"
                         style={
                             {
@@ -314,16 +321,14 @@ export default function Winner({
                                 </div>
                             </dl>
                         </div>
-                        {title.content_type === 'anime' &&
-                            opening?.title?.trim() && (
-                                <Opening
-                                    key={title.slug + opening.title}
-                                    slug={title.slug}
-                                    revealed={reveal >= 0.6}
-                                    title={opening.title.trim()}
-                                    spotify={opening.spotify}
-                                />
-                            )}
+                        {title.content_type === 'anime' && visible && (
+                            <Opening
+                                key={title.slug}
+                                slug={title.slug}
+                                revealed={reveal >= 0.6}
+                                fallback={opening}
+                            />
+                        )}
                     </div>
                 </div>
             </div>
