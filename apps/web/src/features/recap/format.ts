@@ -48,11 +48,16 @@ export const name = (
     item: Content,
     titleLanguage?: TitleLanguage,
     nameLanguage?: NameLanguage,
-) =>
-    getTitle(item, titleLanguage, nameLanguage) ||
-    item.title ||
-    item.slug ||
-    'Без назви';
+) => {
+    if (item.content_type === 'edit' && item.slug)
+        return `правка #${item.slug}`;
+    return (
+        getTitle(item, titleLanguage, nameLanguage) ||
+        item.title ||
+        item.slug ||
+        'Без назви'
+    );
+};
 const rules = new Intl.PluralRules('uk');
 export function quantity(n: number, one: string, few: string, many: string) {
     const rule = rules.select(n);

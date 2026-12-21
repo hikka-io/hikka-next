@@ -116,11 +116,20 @@
     .pl-l li:last-child {
         border-bottom: 1px solid var(--line);
     }
-    .pl-profile {
+    .pl-person {
+        position: relative;
         display: flex;
-        align-items: center;
-        gap: 12px;
+        flex-direction: column;
+        justify-content: center;
         min-width: 0;
+        min-height: 3rem;
+        padding-left: calc(3rem + 12px);
+    }
+    .pl-profile [data-slot="avatar"] {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        translate: 0 -50%;
     }
     .pl-l b {
         display: block;
@@ -135,10 +144,6 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-    }
-    .pl-l small i {
-        font-style: normal;
-        color: var(--mut);
     }
     .pl-n {
         text-align: right;

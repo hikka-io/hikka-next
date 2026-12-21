@@ -412,6 +412,53 @@ describe('community and contributions', () => {
         },
     );
 
+    it('links each conversation to its content separately from the profile', async () => {
+        const { community } = recapSchema.parse({
+            ...data,
+            community: {
+                partners: [
+                    {
+                        username: 'reader',
+                        replies: 12,
+                        content: {
+                            content_type: 'edit',
+                            slug: '411235',
+                            title: null,
+                        },
+                    },
+                    {
+                        username: 'writer',
+                        replies: 4,
+                        content: {
+                            content_type: 'article',
+                            slug: 'review',
+                            title: 'Огляд',
+                        },
+                    },
+                ],
+            },
+        });
+        if (!community) throw new Error('Missing community data');
+        await mount(<Community data={community} />);
+        expect(
+            Array.from(host.querySelectorAll('.pl-l a'), (link) =>
+                link.getAttribute('href'),
+            ),
+        ).toEqual([
+            '/u/reader',
+            '/edit/411235',
+            '/u/writer',
+            '/articles/review',
+        ]);
+        expect(
+            Array.from(
+                host.querySelectorAll('.pl-l small a'),
+                (link) => link.textContent,
+            ),
+        ).toEqual(['правка #411235', 'Огляд']);
+        expect(host.querySelector('.pl-l a a')).toBeNull();
+    });
+
     it('uses the themed avatar shape and full, correctly inflected reply counts', async () => {
         await mount(
             <Community

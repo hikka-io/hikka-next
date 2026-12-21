@@ -20,7 +20,6 @@ import {
 import { clamp, day, percent, quantity, uk } from './format';
 import type { Recap } from './types';
 import { useProgress } from './use-progress';
-import { useRecapName } from './use-recap-name';
 
 type CommunityData = NonNullable<Recap['community']>;
 
@@ -121,7 +120,6 @@ function Comment({
 }
 
 export function Community({ data }: { data: CommunityData }) {
-    const name = useRecapName();
     const { comment, votes, follows, partners } = data;
     return (
         <section className="sv">
@@ -188,15 +186,18 @@ export function Community({ data }: { data: CommunityData }) {
                                     data-scrub=""
                                     className="reveal-row"
                                 >
-                                    <ProfileLink
-                                        className="pl-profile"
-                                        username={p.username}
-                                        avatar={p.avatar}
-                                    >
+                                    <div className="pl-person">
+                                        <ProfileLink
+                                            className="pl-profile"
+                                            username={p.username}
+                                            avatar={p.avatar}
+                                        />
                                         {p.content && (
-                                            <small>{name(p.content)}</small>
+                                            <small>
+                                                <TitleLink item={p.content} />
+                                            </small>
                                         )}
-                                    </ProfileLink>
+                                    </div>
                                     <div className="pl-n">
                                         <b>{uk(p.replies)}</b>
                                         {getDeclensionWord(
