@@ -25,6 +25,7 @@ import {
     Poster,
     Score,
     TitleLink,
+    TitlePreview,
 } from './elements';
 import {
     clamp,
@@ -54,50 +55,33 @@ function ScoreSummary({
     label?: string;
 }) {
     return (
-        <div className="score-caption">
-            {point.title && <Poster item={point.title} />}
-            <div className="min-w-0">
-                {label && (
-                    <p className="text-muted-foreground text-xs">{label}</p>
-                )}
-                <p className="line-clamp-2 font-medium text-foreground text-sm">
-                    {point.title ? (
-                        <TitleLink item={point.title} />
-                    ) : (
-                        `№ ${index + 1}`
-                    )}
-                </p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground text-xs tabular-nums">
-                    {point.completed_at && (
-                        <>
-                            {day(point.completed_at)} <Dot />
-                        </>
-                    )}
-                    <span className="inline-flex text-foreground">
-                        <Score value={point.user} />
+        <TitlePreview item={point.title ?? `№ ${index + 1}`} label={label}>
+            {point.completed_at && (
+                <>
+                    {day(point.completed_at)} <Dot />
+                </>
+            )}
+            <Score value={point.user} />
+            {point.community != null && (
+                <span className="score-reference">
+                    <Dot />
+                    <Score
+                        label={scoreSource(point)}
+                        value={point.community}
+                        mutedStar
+                    />
+                    <span
+                        className={
+                            gap(point) < 0
+                                ? 'text-destructive-foreground'
+                                : 'text-success-foreground'
+                        }
+                    >
+                        {signed(gap(point))}
                     </span>
-                    {point.community != null && (
-                        <>
-                            <Dot />
-                            <Score
-                                label={scoreSource(point)}
-                                value={point.community}
-                                mutedStar
-                            />
-                            <span
-                                className={
-                                    gap(point) < 0
-                                        ? 'text-destructive-foreground'
-                                        : 'text-success-foreground'
-                                }
-                            >
-                                {signed(gap(point))}
-                            </span>
-                        </>
-                    )}
-                </p>
-            </div>
-        </div>
+                </span>
+            )}
+        </TitlePreview>
     );
 }
 

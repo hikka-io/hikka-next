@@ -222,6 +222,35 @@ export function TitleLink({ item }: { item: Content }) {
         : title;
 }
 
+export function TitlePreview({
+    item,
+    label,
+    children,
+}: {
+    item: Content | string;
+    label?: string;
+    children: ReactNode;
+}) {
+    return (
+        <div className="title-preview">
+            {typeof item !== 'string' && <Poster item={item} />}
+            <div className="min-w-0">
+                <h3>
+                    {typeof item === 'string' ? (
+                        item
+                    ) : (
+                        <TitleLink item={item} />
+                    )}
+                </h3>
+                {label && <p>{label}</p>}
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+                    {children}
+                </p>
+            </div>
+        </div>
+    );
+}
+
 export function ProfileLink({
     username,
     avatar,

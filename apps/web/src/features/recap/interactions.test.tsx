@@ -248,6 +248,39 @@ describe('genres and franchises', () => {
         ).toBe('2026, 3 тайтли');
     });
 
+    it('shows the selected franchise title, year and score on focus', async () => {
+        await mount(
+            <Franchises
+                data={{
+                    total: 1,
+                    new: 1,
+                    largest: { name: title, done: 1, parts: 1 },
+                    list: [
+                        {
+                            name: title,
+                            done: 1,
+                            total: 1,
+                            parts: [
+                                { title, state: 'n', year: 2025, score: 9 },
+                            ],
+                        },
+                    ],
+                }}
+            />,
+        );
+        const part = host.querySelector<HTMLButtonElement>('.fr-s button');
+        if (!part) throw new Error('Missing franchise part');
+        await act(async () => part.focus());
+        const preview = host.querySelector('.part-info .title-preview');
+        expect(preview?.querySelector('h3 a')?.getAttribute('href')).toBe(
+            '/anime/rare',
+        );
+        expect(preview?.querySelector('h3')?.textContent).toBe(title.title_ua);
+        expect(preview?.textContent).toContain('цього року');
+        expect(preview?.textContent).toContain('2025');
+        expect(preview?.textContent).toContain('9 з 10');
+    });
+
     it('counts titles in the largest franchise', async () => {
         await mount(
             <Franchises
@@ -1118,7 +1151,7 @@ describe('scores', () => {
             );
             const link = () =>
                 host.querySelector<HTMLAnchorElement>(
-                    'figcaption .score-caption a',
+                    'figcaption .title-preview h3 a',
                 );
             if (!point) throw new Error('Missing score point');
             expect(link()?.getAttribute('href')).toBe('/anime/second');
@@ -1203,7 +1236,7 @@ describe('scores', () => {
         for (const [index, source] of ['MAL', 'Hikka'].entries()) {
             await act(async () => buttons[index].focus());
             const caption = host.querySelector(
-                'figcaption .score-caption p:last-child',
+                'figcaption .title-preview p:last-child',
             );
             expect(caption?.textContent).toContain(source);
             expect(

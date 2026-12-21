@@ -240,16 +240,38 @@
         margin-bottom: 18px;
     }
 
-    .score-caption {
+    .title-preview {
         display: flex;
         align-items: center;
-        gap: 12px;
-        min-height: 74px;
-        font-size: 15px;
-        color: var(--mut);
+        gap: 16px;
+        container-type: inline-size;
     }
-    .score-caption .po {
-        width: 44px;
+    .title-preview .po {
+        width: 52px;
+    }
+    .title-preview h3,
+    .note > h3 {
+        font-size: clamp(18px, 1.7vw, 24px);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        font-weight: 600;
+    }
+    .title-preview h3 {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+    }
+    .title-preview p,
+    .note > p {
+        font-size: 14px;
+        line-height: 1.4;
+        color: var(--mut);
+        margin-top: 4px;
+        text-wrap: pretty;
+    }
+    .title-preview p > .inline-flex {
+        color: var(--fg);
     }
 
     @media (width < 900px) {

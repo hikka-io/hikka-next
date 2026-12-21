@@ -49,9 +49,6 @@
         left: 0;
         width: min(560px, 100%);
         padding-top: 22px;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        column-gap: 16px;
         animation: recap-note 0.32s var(--e);
     }
     .note::before {
@@ -61,30 +58,6 @@
         left: 0;
         height: 24px;
         border-left: 1px solid var(--pink);
-    }
-    .note .po {
-        width: 52px;
-        grid-row: 1 / 4;
-        align-self: start;
-    }
-    .note h3 {
-        font-size: clamp(20px, 1.7vw, 24px);
-        line-height: 1.12;
-        letter-spacing: -0.03em;
-        font-weight: 600;
-        grid-column: 2;
-    }
-    .note p {
-        font-size: 14px;
-        line-height: 1.45;
-        color: var(--mut);
-        margin-top: 4px;
-        grid-column: 2;
-        text-wrap: pretty;
-    }
-    .note h3:first-child,
-    .note h3:first-child ~ p {
-        grid-column: 1 / -1;
     }
 
     /* hours — the scroll runs a clock from 1 January 00:00 */
@@ -363,7 +336,6 @@
         overflow: visible;
     }
 
-    .note h3:not(:first-child),
     .led b:not(.n) {
         display: -webkit-box;
         -webkit-box-orient: vertical;

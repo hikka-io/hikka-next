@@ -8,7 +8,14 @@ import {
 
 import { EPISODE_FORMS } from '@hikka/core';
 
-import { Dot, Folio, moveAlongRow, Poster, Score, TitleLink } from './elements';
+import {
+    Dot,
+    Folio,
+    moveAlongRow,
+    Score,
+    TitleLink,
+    TitlePreview,
+} from './elements';
 import {
     clamp,
     day,
@@ -262,28 +269,24 @@ export function Year({
                                     )}
                                 </>
                             ) : note ? (
-                                <>
-                                    <Poster item={note.title} />
-                                    <h3>
-                                        <TitleLink item={note.title} />
-                                    </h3>
-                                    <p>
-                                        {note === notes?.first
+                                <TitlePreview
+                                    item={note.title}
+                                    label={
+                                        note === notes?.first
                                             ? 'Перший завершений тайтл'
                                             : note === notes?.first_reading
                                               ? 'Перший прочитаний тайтл'
-                                              : 'Останній завершений тайтл'}
-                                    </p>
-                                    <p className="inline-flex items-center gap-2">
-                                        {day(note.completed_at)}
-                                        {note.score ? (
-                                            <>
-                                                <Dot />
-                                                <Score value={note.score} />
-                                            </>
-                                        ) : null}
-                                    </p>
-                                </>
+                                              : 'Останній завершений тайтл'
+                                    }
+                                >
+                                    {day(note.completed_at)}
+                                    {note.score ? (
+                                        <>
+                                            <Dot />
+                                            <Score value={note.score} />
+                                        </>
+                                    ) : null}
+                                </TitlePreview>
                             ) : (
                                 <h3>
                                     {count

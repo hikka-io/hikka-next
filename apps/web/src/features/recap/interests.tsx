@@ -12,6 +12,7 @@ import {
     Poster,
     Score,
     TitleLink,
+    TitlePreview,
 } from './elements';
 import {
     completed,
@@ -667,27 +668,21 @@ export function Franchises({
                 </p>
                 <div className="part-info" aria-live="polite">
                     {part && (
-                        <>
-                            <Poster item={part.title} />
-                            <div>
-                                <TitleLink item={part.title} />
-                                <p className="flex items-center gap-2 text-muted-foreground text-xs">
-                                    {states[part.state]}{' '}
-                                    {part.year && (
-                                        <>
-                                            <Dot />
-                                            {part.year}
-                                        </>
-                                    )}
-                                    {part.score ? (
-                                        <>
-                                            <Dot />
-                                            <Score value={part.score} />
-                                        </>
-                                    ) : null}
-                                </p>
-                            </div>
-                        </>
+                        <TitlePreview item={part.title}>
+                            {states[part.state]}
+                            {part.year && (
+                                <>
+                                    <Dot />
+                                    {part.year}
+                                </>
+                            )}
+                            {part.score ? (
+                                <>
+                                    <Dot />
+                                    <Score value={part.score} />
+                                </>
+                            ) : null}
+                        </TitlePreview>
                     )}
                 </div>
             </div>

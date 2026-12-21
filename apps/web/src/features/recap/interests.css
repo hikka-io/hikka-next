@@ -298,29 +298,8 @@
         margin-inline: 4px;
     }
     .part-info {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        font-size: 0.875rem;
         margin-top: 24px;
-        color: var(--mut);
-        min-height: 62px;
-    }
-    .part-info .po {
-        width: 40px;
-    }
-    .part-info .recap-link {
-        font-weight: 500;
-        color: var(--fg);
-    }
-    .part-info .recap-link:hover {
-        color: var(--pink);
-    }
-    .part-info p {
-        margin-top: 4px;
-    }
-    .part-info .po + div {
-        min-width: 0;
+        min-height: 104px;
     }
     .vs2 {
         display: grid;

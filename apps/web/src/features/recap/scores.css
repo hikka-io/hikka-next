@@ -9,7 +9,7 @@
         padding-top: 8px;
         grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
     }
-    .score-highlights .score-caption {
+    .score-highlights .title-preview {
         padding: 12px 0;
     }
     .rr:only-child {
@@ -197,8 +197,22 @@
     .comparison-stage .chapter-head {
         margin-bottom: 16px;
     }
-    .comparison-stage .score-caption {
-        min-height: 72px;
+    /* Reserve three title lines so the chart stays still as selection changes. */
+    .comparison-stage figcaption {
+        min-height: 112px;
+    }
+    .score-reference {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    @container (width < 400px) {
+        .score-reference {
+            flex-basis: 100%;
+        }
+        .score-reference > [aria-hidden] {
+            display: none;
+        }
     }
 
     .score-chart {

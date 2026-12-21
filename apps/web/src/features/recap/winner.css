@@ -153,6 +153,8 @@
     }
 
     .tape-w .score-caption {
+        display: flex;
+        color: var(--mut);
         font-size: 13px;
         min-height: 48px;
         padding-top: 8px;
