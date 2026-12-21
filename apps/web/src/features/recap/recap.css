@@ -205,11 +205,11 @@
     /* hero */
     .hero {
         position: relative;
-        height: 100svh;
+        height: var(--story-height);
         min-height: 600px;
         display: flex;
         align-items: flex-end;
-        padding-bottom: clamp(28px, 5vh, 56px);
+        padding-bottom: clamp(28px, calc(5 * var(--story-vh)), 56px);
         overflow: clip;
     }
     #cvHero {
@@ -437,7 +437,7 @@
             font-size: 18px;
         }
     }
-    @media (max-width: 899px) and (max-height: 740px) {
+    :where([data-short]) {
         .stage {
             padding-block: 74px 20px;
         }

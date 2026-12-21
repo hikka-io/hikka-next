@@ -5,16 +5,16 @@
         padding-bottom: clamp(64px, 7vw, 104px);
     }
     .vo-sc {
-        height: 210svh;
+        height: calc(210 * var(--story-vh));
     }
     .vo-stage .folio {
-        margin-bottom: clamp(28px, 5vh, 56px);
+        margin-bottom: clamp(28px, calc(5 * var(--story-vh)), 56px);
     }
     .qt-on {
         display: flex;
         align-items: center;
         gap: 12px;
-        margin-bottom: clamp(20px, 3vh, 32px);
+        margin-bottom: clamp(20px, calc(3 * var(--story-vh)), 32px);
     }
     .qt-on .po {
         width: 36px;
@@ -35,7 +35,7 @@
     .qt-t {
         border: 0;
         padding: 0;
-        font-size: clamp(1.75rem, min(4vw, 6svh), 3.5rem);
+        font-size: clamp(1.75rem, min(4vw, calc(6 * var(--story-vh))), 3.5rem);
         font-weight: 500;
         font-style: normal;
         letter-spacing: -0.03em;
@@ -52,7 +52,7 @@
         color: var(--fg);
     }
     .qt-m {
-        margin-top: clamp(24px, 3.6vh, 40px);
+        margin-top: clamp(24px, calc(3.6 * var(--story-vh)), 40px);
     }
     .sv-g {
         display: grid;

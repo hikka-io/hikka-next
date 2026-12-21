@@ -5,7 +5,7 @@
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
         column-gap: 24px;
-        row-gap: clamp(28px, 4vh, 48px);
+        row-gap: clamp(28px, calc(4 * var(--story-vh)), 48px);
         align-items: center;
     }
     .x-head {
@@ -15,7 +15,7 @@
         margin-top: 20px;
     }
     .x {
-        height: 270svh;
+        height: calc(270 * var(--story-vh));
         padding: 0;
     }
     .tape-w,
@@ -45,7 +45,7 @@
         position: relative;
         border-radius: var(--r-lg);
         opacity: var(--reveal);
-        width: min(100%, 24svh);
+        width: min(100%, calc(24 * var(--story-vh)));
     }
 
     .x-card h3 {
@@ -304,7 +304,7 @@
         }
     }
 
-    @media (width < 900px) and (max-height: 740px) {
+    :where([data-short]) {
         .x .w {
             row-gap: 16px;
         }

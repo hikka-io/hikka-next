@@ -187,12 +187,12 @@
         line-height: 1.45;
     }
     .comparison {
-        height: 225svh;
+        height: calc(225 * var(--story-vh));
     }
     /* Let the highlights follow the caption as soon as the chart unpins. */
     .comparison-stage {
         min-height: auto;
-        padding-block: clamp(80px, 16svh, 196px) 20px;
+        padding-block: clamp(80px, calc(16 * var(--story-vh)), 196px) 20px;
     }
     .comparison-stage .chapter-head {
         margin-bottom: 16px;
@@ -220,7 +220,7 @@
         display: flex;
         position: relative;
         margin: 36px 8px 24px 30px;
-        height: clamp(140px, 30svh, 350px);
+        height: clamp(140px, calc(30 * var(--story-vh)), 350px);
     }
     .guide {
         position: absolute;
@@ -315,7 +315,7 @@
         }
     }
 
-    @media (width < 900px) and (max-height: 740px) {
+    :where([data-short]) {
         .comparison .chapter-head {
             row-gap: 12px;
         }

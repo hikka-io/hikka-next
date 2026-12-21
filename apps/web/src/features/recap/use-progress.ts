@@ -4,6 +4,16 @@ import { clamp } from './format';
 
 const reducedMotion = '(prefers-reduced-motion: reduce)';
 
+// Firefox on iOS can resize even svh when its toolbars move. Keep one
+// layout height for CSS, sticky eligibility and progress until rotation.
+function storyHeight(main: HTMLElement | null) {
+    return (
+        Number.parseFloat(
+            main?.style.getPropertyValue('--story-height') ?? '',
+        ) || innerHeight
+    );
+}
+
 // Small targets finish a little before their bottom reaches the viewport.
 // Taller charts finish once their leading edge reaches the lower third.
 export function revealProgress(top: number, height: number, viewport: number) {
@@ -47,6 +57,21 @@ export function useStoryScroll(
         );
         const visible = new Set<HTMLElement>();
         const motion = matchMedia(reducedMotion);
+        const touch = matchMedia('(pointer: coarse)');
+        let width = 0;
+        function sizeStory() {
+            if (!root || (touch.matches && width === innerWidth)) return;
+            width = innerWidth;
+            root.style.setProperty('--story-height', `${innerHeight}px`);
+            root.toggleAttribute(
+                'data-short',
+                width < 900 && innerHeight <= 740,
+            );
+            root.toggleAttribute(
+                'data-short-wide',
+                width >= 900 && innerHeight <= 800,
+            );
+        }
         let anchor = 0;
         let hidden = false;
         let frame = 0;
@@ -113,16 +138,19 @@ export function useStoryScroll(
             { rootMargin: '96px 0px' },
         );
         for (const el of targets) observer.observe(el);
+        sizeStory();
         const resize = new ResizeObserver(schedule);
         resize.observe(root);
         update();
         window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', sizeStory, true);
         window.addEventListener('resize', schedule);
         motion.addEventListener('change', schedule);
         return () => {
             observer.disconnect();
             resize.disconnect();
             window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', sizeStory, true);
             window.removeEventListener('resize', schedule);
             motion.removeEventListener('change', schedule);
             cancelAnimationFrame(frame);
@@ -147,7 +175,10 @@ export function useProgress(staticProgress = 1) {
             setProgress(clamp(fraction));
             return;
         }
-        const { start, length } = storyRange(distance, innerHeight);
+        const { start, length } = storyRange(
+            distance,
+            storyHeight(section.closest('main')),
+        );
         window.scrollTo({
             top:
                 scrollY +
@@ -163,10 +194,11 @@ export function useProgress(staticProgress = 1) {
         if (!section || !stage) return;
         const motion = matchMedia(reducedMotion);
         const target = stage.querySelector('[data-inline]');
+        const main = section.closest('main');
         let frame = 0;
         let pinned: boolean | undefined;
         let width = innerWidth;
-        let height = innerHeight;
+        let height = storyHeight(main);
         let distance = 0;
         function update() {
             frame = 0;
@@ -180,7 +212,7 @@ export function useProgress(staticProgress = 1) {
                 }
                 return;
             }
-            const { start, length } = storyRange(distance, innerHeight);
+            const { start, length } = storyRange(distance, height);
             setProgress(
                 clamp((-section.getBoundingClientRect().top - start) / length),
             );
@@ -190,12 +222,13 @@ export function useProgress(staticProgress = 1) {
         }
         function measure() {
             if (!section || !stage) return;
-            if (width !== innerWidth || height !== innerHeight) {
+            const viewport = storyHeight(main);
+            if (width !== innerWidth || height !== viewport) {
                 width = innerWidth;
-                height = innerHeight;
+                height = viewport;
                 section.removeAttribute('data-unpinned');
             }
-            if (stage.clientHeight > innerHeight + 1)
+            if (stage.clientHeight > height + 1)
                 section.setAttribute('data-unpinned', '');
             distance = section.offsetHeight - stage.clientHeight;
             const canPin =

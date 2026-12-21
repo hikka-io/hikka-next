@@ -147,8 +147,12 @@
         color: var(--dim);
     }
 
+    main {
+        --story-height: 100svh;
+        --story-vh: calc(var(--story-height) / 100);
+    }
     .stage {
-        min-height: 100svh;
+        min-height: var(--story-height);
         padding-block: 80px 36px;
         position: sticky;
         top: 0;

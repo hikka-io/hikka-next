@@ -2,12 +2,12 @@
     /* year cloth — sticky */
     .yr {
         position: relative;
-        height: 350svh;
+        height: calc(350 * var(--story-vh));
     }
     .yr-in {
         display: grid;
         grid-template-rows: auto auto auto;
-        row-gap: clamp(20px, 3.4vh, 40px);
+        row-gap: clamp(20px, calc(3.4 * var(--story-vh)), 40px);
     }
     .yr-head {
         display: flex;
@@ -63,13 +63,13 @@
     /* hours — the scroll runs a clock from 1 January 00:00 */
     .hrs {
         position: relative;
-        height: 250svh;
+        height: calc(250 * var(--story-vh));
     }
     .hrs .w {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
         column-gap: 24px;
-        row-gap: clamp(20px, 3.4vh, 40px);
+        row-gap: clamp(20px, calc(3.4 * var(--story-vh)), 40px);
     }
     .hrs .folio {
         grid-column: 1 / -1;
@@ -89,7 +89,7 @@
         letter-spacing: -0.055em;
         font-weight: 600;
         white-space: nowrap;
-        margin: -4px 0 clamp(8px, 2vh, 24px);
+        margin: -4px 0 clamp(8px, calc(2 * var(--story-vh)), 24px);
         transition: color 0.25s;
     }
     .hrs.done .hr-clock {
@@ -155,7 +155,7 @@
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
         align-items: end;
-        height: clamp(120px, 22vh, 220px);
+        height: clamp(120px, calc(22 * var(--story-vh)), 220px);
     }
 
     .led {
@@ -197,7 +197,7 @@
 
     .rt {
         position: relative;
-        height: 240svh;
+        height: calc(240 * var(--story-vh));
     }
     .rt-in {
         display: grid;
@@ -244,7 +244,7 @@
         grid-column: 7 / 13;
         position: relative;
         justify-self: center;
-        width: min(100%, 76svh, 620px);
+        width: min(100%, calc(76 * var(--story-vh)), 620px);
         aspect-ratio: 1;
     }
     .rt-c {
@@ -347,7 +347,7 @@
         grid-column: calc(var(--column) + 1);
     }
 
-    @media (width >= 900px) and (max-height: 800px) {
+    :where([data-short-wide]) {
         .hrs .w {
             row-gap: 18px;
         }
@@ -389,7 +389,7 @@
         }
         .rt-f {
             grid-row: 1;
-            width: min(100%, 46svh);
+            width: min(100%, calc(46 * var(--story-vh)));
         }
         .rt-t .lead {
             margin-top: 12px;
@@ -406,7 +406,7 @@
             row-gap: 18px;
         }
         .hrs .mo-b {
-            height: 16svh;
+            height: calc(16 * var(--story-vh));
         }
         .hrs .led li:last-child:nth-child(odd) {
             grid-column: 1 / -1;
@@ -475,9 +475,9 @@
         }
     }
 
-    @media (width < 900px) and (max-height: 740px) {
+    :where([data-short]) {
         .rt-f {
-            width: min(100%, 43svh);
+            width: min(100%, calc(43 * var(--story-vh)));
         }
         .hrs .w {
             row-gap: 16px;

@@ -1388,6 +1388,56 @@ function seedRecapPage(isPrivate: boolean) {
 }
 
 describe('recap navigation', () => {
+    it.for([true, false])(
+        'keeps the chapter layout stable across toolbar resizes only on touch screens (coarse pointer %s)',
+        async (touch, { onTestFinished }) => {
+            const canvas = vi
+                .spyOn(HTMLCanvasElement.prototype, 'getContext')
+                .mockReturnValue(null);
+            onTestFinished(() => canvas.mockRestore());
+            vi.stubGlobal('matchMedia', (query: string) => ({
+                matches: query === '(pointer: coarse)' && touch,
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            }));
+            vi.stubGlobal('innerWidth', 390);
+            vi.stubGlobal('innerHeight', 700);
+            seedRecapPage(false);
+            await mount(<RecapPage username={username} />);
+            const main = host.querySelector('main');
+            const section = host.querySelector('.sh');
+            const stage = host.querySelector('.sh-stage');
+            if (!main || !section || !stage)
+                throw new Error('Missing share chapter');
+            const stageHeight = vi
+                .spyOn(stage, 'clientHeight', 'get')
+                .mockReturnValue(760);
+            onTestFinished(() => stageHeight.mockRestore());
+            const resize = async (width: number, height: number) => {
+                vi.stubGlobal('innerWidth', width);
+                vi.stubGlobal('innerHeight', height);
+                await act(async () => {
+                    window.dispatchEvent(new Event('resize'));
+                });
+            };
+            await resize(390, 700);
+            expect(section.hasAttribute('data-unpinned')).toBe(true);
+            await resize(390, 820);
+            expect(main.style.getPropertyValue('--story-height')).toBe(
+                touch ? '700px' : '820px',
+            );
+            expect(main.hasAttribute('data-short')).toBe(touch);
+            expect(section.hasAttribute('data-unpinned')).toBe(touch);
+            await resize(390, 700);
+            expect(section.hasAttribute('data-unpinned')).toBe(true);
+            await resize(844, 390);
+            expect(main.style.getPropertyValue('--story-height')).toBe('390px');
+            await resize(430, 840);
+            expect(main.hasAttribute('data-short')).toBe(false);
+            expect(section.hasAttribute('data-unpinned')).toBe(false);
+        },
+    );
+
     it('keeps the section menu and rail available as the header hides and returns', async ({
         onTestFinished,
     }) => {

@@ -1,7 +1,7 @@
 .recap {
     /* gems */
     .gm {
-        height: 240svh;
+        height: calc(240 * var(--story-vh));
     }
     .gm .w {
         display: grid;
@@ -136,7 +136,7 @@
             top: 88px;
         }
         .gm .gm-r svg {
-            max-height: 62svh;
+            max-height: calc(62 * var(--story-vh));
         }
     }
 
@@ -212,7 +212,7 @@
             font-size: 44px;
         }
         .gm .gm-r svg {
-            max-height: 35svh;
+            max-height: calc(35 * var(--story-vh));
         }
     }
 }

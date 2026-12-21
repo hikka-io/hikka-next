@@ -2,13 +2,13 @@
     /* Vertical scrolling moves the share carousel. */
     .sh {
         position: relative;
-        height: 340svh;
+        height: calc(340 * var(--story-vh));
         border-top: 1px solid var(--line);
     }
     .sh-stage {
         flex-direction: column;
         justify-content: center;
-        gap: clamp(16px, 3vh, 32px);
+        gap: clamp(16px, calc(3 * var(--story-vh)), 32px);
         overflow: clip;
     }
     &:has(> .op-mini) .sh-stage {
@@ -21,7 +21,7 @@
         font-weight: 600;
     }
     .cf {
-        --ch: min(52svh, 600px, 92vw);
+        --ch: min(calc(52 * var(--story-vh)), 600px, 92vw);
         --gap: clamp(12px, 2vw, 28px);
         position: relative;
         width: 100%;
