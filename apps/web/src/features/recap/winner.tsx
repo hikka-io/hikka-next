@@ -1,5 +1,6 @@
 import {
     type CSSProperties,
+    type PointerEvent,
     useEffect,
     useMemo,
     useRef,
@@ -8,9 +9,12 @@ import {
 
 import { Info } from 'lucide-react';
 
+import { contentPath } from '@hikka/core';
+
 import HikkaLogoGradient from '@/components/icons/custom/HikkaLogoGradient';
 import { Button } from '@/components/ui/button';
 import { useVisibleOnce } from '@/services/hooks/use-visible-once';
+import { Link } from '@/utils/navigation';
 
 import { Dot, Folio, moveAlongRow, Poster, Score, TitleLink } from './elements';
 import {
@@ -160,32 +164,47 @@ export default function Winner({
             p.title?.slug === title.slug &&
             p.title.content_type === title.content_type,
     );
-    const buttons = useMemo(
+    const scores = useMemo(
         () =>
-            points.map((p, i) => (
-                <button
-                    type="button"
-                    key={p.title ? p.title.content_type + p.title.slug : i}
-                    tabIndex={i === 0 ? 0 : -1}
-                    onKeyDown={moveAlongRow}
-                    onPointerMove={(event) => {
+            points.map((p, i) => {
+                const props = {
+                    tabIndex: i === 0 ? 0 : -1,
+                    onKeyDown: moveAlongRow,
+                    onPointerMove: (event: PointerEvent<HTMLElement>) => {
                         if (event.pointerType === 'mouse') setHover(i);
-                    }}
-                    onPointerLeave={() => setHover(undefined)}
-                    onFocus={() => setHover(i)}
-                    onBlur={() => setHover(undefined)}
-                    onClick={() => setHover(i)}
-                    aria-label={scoreLabel(p, i, name)}
-                    style={{ '--index': i } as CSSProperties}
-                    className={i === picked ? 'winner' : undefined}
-                >
-                    {p.user === 10 ? (
+                    },
+                    onPointerLeave: () => setHover(undefined),
+                    onFocus: () => setHover(i),
+                    onBlur: () => setHover(undefined),
+                    'aria-label': scoreLabel(p, i, name),
+                    style: { '--index': i } as CSSProperties,
+                    className: i === picked ? 'tape-item winner' : 'tape-item',
+                };
+                const score =
+                    p.user === 10 ? (
                         <HikkaLogoGradient aria-hidden />
                     ) : (
                         <span>{p.user}</span>
-                    )}
-                </button>
-            )),
+                    );
+                if (!p.title?.slug) {
+                    return (
+                        <button
+                            type="button"
+                            key={props['aria-label']}
+                            {...props}
+                            onClick={() => setHover(i)}
+                        >
+                            {score}
+                        </button>
+                    );
+                }
+                const to = contentPath(p.title.content_type, p.title.slug);
+                return (
+                    <Link key={to} to={to} {...props}>
+                        {score}
+                    </Link>
+                );
+            }),
         [points, name, picked],
     );
     const thread = clamp((progress - 0.48) / 0.23);
@@ -240,7 +259,7 @@ export default function Winner({
                                 } as CSSProperties
                             }
                         >
-                            {buttons}
+                            {scores}
                         </div>
                         <p className="score-caption">
                             {selected && hover != null ? (

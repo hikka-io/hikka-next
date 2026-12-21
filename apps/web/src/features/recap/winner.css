@@ -171,10 +171,10 @@
         z-index: 2;
         transition: opacity 0.16s;
     }
-    .tape-w:has(button:is(:hover, :focus-visible)) ~ .x-card {
+    .tape-w:has(.tape-item:is(:hover, :focus-visible)) ~ .x-card {
         z-index: 3;
     }
-    .x .w:has(.tape button:is(:hover, :focus-visible)) .winner-thread {
+    .x .w:has(.tape-item:is(:hover, :focus-visible)) .winner-thread {
         opacity: 0.12;
     }
     .tape-w .tape {
@@ -187,9 +187,11 @@
         font-size: clamp(14px, calc(88cqw / var(--cols)), 5rem);
         line-height: 1;
     }
-    .tape button {
+    .tape-item {
         --lit: clamp(0, var(--position) - var(--index), 1);
         position: relative;
+        display: grid;
+        place-items: center;
         opacity: var(--lit);
         text-align: center;
         transition:
@@ -200,7 +202,7 @@
         line-height: 1.12;
         font-variant-numeric: tabular-nums;
     }
-    .tape button span {
+    .tape-item span {
         display: block;
         transform: translateY(calc((1 - var(--lit)) * 0.15em));
         transition: transform 0.24s var(--e);
@@ -213,14 +215,14 @@
             rotate(calc((var(--lit) - 1) * 45deg));
         transition: transform 0.4s cubic-bezier(0.3, 1.45, 0.5, 1);
     }
-    .tape button:is(.winner, :hover, :focus-visible) {
+    .tape-item:is(.winner, :hover, :focus-visible) {
         color: var(--pink);
         font-weight: 500;
     }
-    .tape button:not(.winner, :hover, :focus-visible) {
+    .tape-item:not(.winner, :hover, :focus-visible) {
         opacity: calc(var(--lit) * (1 - 0.35 * var(--pull)));
     }
-    .tape button:is(:hover, :focus-visible) {
+    .tape-item:is(:hover, :focus-visible) {
         --lit: 1;
     }
     .x-po .po {

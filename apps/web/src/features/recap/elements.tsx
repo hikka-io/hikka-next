@@ -104,21 +104,27 @@ export function ChapterHead({
 }
 
 // Keep dense data rows to one tab stop, with arrow keys for individual items.
-export function moveAlongRow(event: KeyboardEvent<HTMLButtonElement>) {
+export function moveAlongRow(
+    event: KeyboardEvent<HTMLButtonElement | HTMLAnchorElement>,
+) {
     const current = event.currentTarget;
     const row = current.parentElement;
     if (!row) return;
-    const buttons = Array.from(row.querySelectorAll('button'));
-    const index = buttons.indexOf(current);
+    const controls = Array.from(
+        row.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>(
+            'button, a[href]',
+        ),
+    );
+    const index = controls.indexOf(current);
     const next =
         event.key === 'Home'
-            ? buttons[0]
+            ? controls[0]
             : event.key === 'End'
-              ? buttons.at(-1)
+              ? controls.at(-1)
               : event.key === 'ArrowLeft'
-                ? buttons[index - 1]
+                ? controls[index - 1]
                 : event.key === 'ArrowRight'
-                  ? buttons[index + 1]
+                  ? controls[index + 1]
                   : null;
     if (next) {
         event.preventDefault();

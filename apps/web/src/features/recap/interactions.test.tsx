@@ -1,4 +1,4 @@
-import { act, type ReactNode } from 'react';
+import { act, type ComponentProps, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -44,8 +44,8 @@ vi.mock('@/components/content-card/tooltips', () => ({
 }));
 
 vi.mock('@/utils/navigation', () => ({
-    Link: ({ children, to }: { children: ReactNode; to: string }) => (
-        <a href={to}>{children}</a>
+    Link: ({ to, ...props }: ComponentProps<'a'> & { to: string }) => (
+        <a href={to} {...props} />
     ),
 }));
 
@@ -673,10 +673,9 @@ describe('title of the year', () => {
             expect(
                 host.querySelectorAll('.x-in dd svg.text-yellow-400'),
             ).toHaveLength(source ? 2 : 1);
-            const button =
-                host.querySelector<HTMLButtonElement>('.tape button');
-            if (!button) throw new Error('Missing score button');
-            await act(async () => button.focus());
+            const link = host.querySelector<HTMLAnchorElement>('.tape a');
+            if (!link) throw new Error('Missing score link');
+            await act(async () => link.focus());
             const caption = host.querySelector('.tape-w .score-caption');
             expect(caption?.textContent).toContain('Оцінка 9');
             expect(
@@ -684,12 +683,80 @@ describe('title of the year', () => {
             ).toHaveLength(source ? 2 : 1);
             if (source) {
                 expect(caption?.textContent).toContain(`${source} 8,5`);
-                expect(button.getAttribute('aria-label')).toContain(
+                expect(link.getAttribute('aria-label')).toContain(
                     `${source} 8,5`,
                 );
             }
         },
     );
+
+    it('links scores and crosses to their titles without changing the winner', async () => {
+        const { scores } = recapSchema.parse({
+            ...data,
+            scores: {
+                points: [
+                    { ...winner, user: 9 },
+                    [8, null],
+                    {
+                        ...winner,
+                        title: {
+                            ...title,
+                            content_type: 'manga',
+                            slug: 'other',
+                        },
+                        user: 10,
+                    },
+                    {
+                        ...winner,
+                        title: {
+                            ...title,
+                            content_type: 'novel',
+                            slug: 'book',
+                        },
+                        user: 10,
+                    },
+                ],
+            },
+        });
+        await mount(
+            <Winner
+                winner={{
+                    ...winner,
+                    score: 10,
+                    tens: 2,
+                    title: { ...title, content_type: 'novel', slug: 'book' },
+                }}
+                points={scores?.points ?? []}
+            />,
+        );
+        const cells = host.querySelectorAll<HTMLElement>('.tape > *');
+        expect(Array.from(cells, (cell) => cell.getAttribute('href'))).toEqual([
+            '/anime/rare',
+            null,
+            '/manga/other',
+            '/novel/book',
+        ]);
+        expect(cells[1].tagName).toBe('BUTTON');
+        expect(cells[2].querySelector('svg')).toBeTruthy();
+        await act(async () => {
+            cells[0].focus();
+            for (const cell of [cells[0], cells[1]]) {
+                cell.dispatchEvent(
+                    new KeyboardEvent('keydown', {
+                        key: 'ArrowRight',
+                        bubbles: true,
+                    }),
+                );
+            }
+        });
+        expect(document.activeElement).toBe(cells[2]);
+        expect(host.querySelector('.score-caption')?.textContent).toContain(
+            'Оцінка 10',
+        );
+        expect(host.querySelector('.x-in h3 a')?.getAttribute('href')).toBe(
+            '/novel/book',
+        );
+    });
 
     it('opens the selection criteria in the same tooltip used for traits', async () => {
         await mount(<Winner winner={winner} points={[]} />);
