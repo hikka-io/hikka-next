@@ -11,6 +11,9 @@
         gap: clamp(16px, 3vh, 32px);
         overflow: clip;
     }
+    &:has(> .op-mini) .sh-stage {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
     .sh-top h2 {
         font-size: clamp(24px, 2.6vw, 36px);
         letter-spacing: -0.04em;

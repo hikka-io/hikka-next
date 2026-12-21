@@ -82,6 +82,23 @@
         margin-top: 16px;
         text-decoration: none;
     }
+    .op-mini {
+        position: fixed;
+        z-index: 29;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        width: min(320px, calc(100% - 32px));
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid var(--line2);
+        border-radius: var(--r-lg);
+        background: color-mix(in oklab, var(--card) 94%, transparent);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 8px 28px #0006;
+        animation: recap-note 0.2s var(--e);
+    }
     .op-b {
         position: relative;
         width: 40px;
@@ -96,6 +113,9 @@
             background 0.2s,
             border-color 0.2s;
         color: var(--mut);
+    }
+    .op-mini .op-b {
+        color: var(--fg);
     }
     .op-b svg {
         width: 20px;

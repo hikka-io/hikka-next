@@ -319,6 +319,7 @@ export default function Winner({
                                 <Opening
                                     key={title.slug + opening.title}
                                     slug={title.slug}
+                                    revealed={reveal >= 0.6}
                                     title={opening.title.trim()}
                                     spotify={opening.spotify}
                                 />

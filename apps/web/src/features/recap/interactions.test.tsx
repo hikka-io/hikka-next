@@ -18,6 +18,7 @@ import { Calendar, Hours } from './activity';
 import { Community, Contribution } from './community';
 import Gems from './gems';
 import { Franchises, Taste, Together } from './interests';
+import Opening from './opening';
 import PersonaChapter from './persona';
 import { RECAP_NAME, recapOptions, recapPrivacyOptions } from './queries';
 import RecapPage from './recap-page';
@@ -654,6 +655,23 @@ describe('title of the year', () => {
         );
     });
 
+    function mockOpeningAudio() {
+        const audio = host.querySelector('audio');
+        if (!audio) throw new Error('Missing audio');
+        let paused = true;
+        Object.defineProperty(audio, 'paused', { get: () => paused });
+        const play = vi.fn(async () => {
+            paused = false;
+            audio.dispatchEvent(new Event('playing'));
+        });
+        audio.play = play;
+        audio.pause = vi.fn(() => {
+            paused = true;
+            audio.dispatchEvent(new Event('pause'));
+        });
+        return { audio, play };
+    }
+
     it('waits for Play and reuses the recording after a blocked first play and a pause', async () => {
         const lookup = vi.spyOn(animeThemes, 'loadOpening').mockResolvedValue({
             url: 'https://a.animethemes.moe/Example-OP1.ogg',
@@ -670,24 +688,13 @@ describe('title of the year', () => {
                 />,
             );
             const button = host.querySelector<HTMLButtonElement>('.op button');
-            const audio = host.querySelector('audio');
-            if (!button || !audio) throw new Error('Missing opening controls');
+            const { audio, play } = mockOpeningAudio();
+            if (!button) throw new Error('Missing opening controls');
             expect(lookup).not.toHaveBeenCalled();
             expect(audio.hasAttribute('src')).toBe(false);
-            let paused = true;
-            Object.defineProperty(audio, 'paused', { get: () => paused });
-            audio.play = vi
-                .fn(async () => {
-                    paused = false;
-                    audio.dispatchEvent(new Event('playing'));
-                })
-                .mockRejectedValueOnce(
-                    new DOMException('Gesture required', 'NotAllowedError'),
-                );
-            audio.pause = vi.fn(() => {
-                paused = true;
-                audio.dispatchEvent(new Event('pause'));
-            });
+            play.mockRejectedValueOnce(
+                new DOMException('Gesture required', 'NotAllowedError'),
+            );
             await act(async () => button.click());
             expect(host.textContent).toContain('Натисни ще раз');
             expect(host.textContent).toContain('The Cure');
@@ -702,6 +709,84 @@ describe('title of the year', () => {
             expect(lookup).toHaveBeenCalledTimes(1);
             await mount(null);
             expect(audio.pause).toHaveBeenCalledTimes(2);
+        } finally {
+            lookup.mockRestore();
+        }
+    });
+
+    it('keeps one opening playing through scrolling, fading and returning to the winner', async () => {
+        let visibility!: (ratio: number) => void;
+        vi.stubGlobal(
+            'IntersectionObserver',
+            class {
+                constructor(
+                    report: (entries: { intersectionRatio: number }[]) => void,
+                ) {
+                    visibility = (intersectionRatio) =>
+                        report([{ intersectionRatio }]);
+                }
+                observe() {}
+                disconnect() {}
+            },
+        );
+        const lookup = vi.spyOn(animeThemes, 'loadOpening').mockResolvedValue({
+            url: 'https://a.animethemes.moe/Example-OP1.ogg',
+            artist: 'The Cure',
+        });
+        const show = (revealed: boolean) =>
+            mount(
+                <div className="recap">
+                    <Opening
+                        slug="example"
+                        title="10:15 Saturday Night"
+                        revealed={revealed}
+                    />
+                </div>,
+            );
+        const mini = () => host.querySelector('.recap > .op-mini');
+        const click = (selector: string) =>
+            act(async () => {
+                const button = host.querySelector<HTMLButtonElement>(selector);
+                if (!button) throw new Error(`Missing ${selector}`);
+                button.click();
+            });
+        try {
+            await show(true);
+            await act(async () => visibility(0));
+            expect(mini()).toBeNull();
+            await act(async () => visibility(1));
+            const { audio } = mockOpeningAudio();
+            await click('.op button');
+            audio.currentTime = 22;
+            expect(mini()).toBeNull();
+            await act(async () => visibility(0.2));
+            expect(mini()?.textContent).toContain('The Cure');
+            expect(mini()?.textContent).toContain('10:15 Saturday Night');
+            expect(host.querySelectorAll('audio')).toHaveLength(1);
+            expect(audio.pause).not.toHaveBeenCalled();
+            await click('.op-mini .op-b');
+            expect(audio.paused).toBe(true);
+            await click('.op-mini .op-b');
+            await act(async () => visibility(1));
+            expect(mini()).toBeNull();
+            await show(false);
+            expect(mini()).toBeTruthy();
+            expect(audio.currentTime).toBe(22);
+            expect(audio.paused).toBe(false);
+            expect(audio.play).toHaveBeenCalledTimes(2);
+            expect(lookup).toHaveBeenCalledTimes(1);
+            await click('.op-mini [aria-label="Зупинити й закрити плеєр"]');
+            expect(audio.paused).toBe(true);
+            expect(audio.currentTime).toBe(0);
+            expect(mini()).toBeNull();
+            await show(true);
+            await click('.op button');
+            await act(async () => visibility(0));
+            expect(mini()).toBeTruthy();
+            await act(async () => {
+                audio.dispatchEvent(new Event('ended'));
+            });
+            expect(mini()).toBeNull();
         } finally {
             lookup.mockRestore();
         }

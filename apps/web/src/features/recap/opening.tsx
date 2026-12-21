@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, Pause } from 'lucide-react';
+import { ExternalLink, Pause, X } from 'lucide-react';
 
 import MaterialSymbolsPlayArrowRounded from '@/components/icons/material-symbols/MaterialSymbolsPlayArrowRounded';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,14 @@ import { loadOpening } from '@/utils/api/anime-themes';
 
 import { Dot } from './dot';
 
-type State = 'idle' | 'loading' | 'playing' | 'blocked' | 'missing' | 'error';
+type State =
+    | 'idle'
+    | 'loading'
+    | 'playing'
+    | 'paused'
+    | 'blocked'
+    | 'missing'
+    | 'error';
 
 const notices = {
     blocked: 'Натисни ще раз, щоб відтворити.',
@@ -18,19 +26,31 @@ const notices = {
     error: 'Не вдалося відтворити. Спробуй ще раз.',
 };
 
+const playerStatus: Partial<Record<State, string>> = {
+    loading: 'Завантаження…',
+    blocked: 'Натисни ще раз',
+    error: 'Спробуй ще раз',
+};
+
 export default function Opening({
     slug,
     title,
     spotify,
+    revealed,
 }: {
     slug: string;
     title: string;
     spotify?: string | null;
+    revealed: boolean;
 }) {
     const client = useQueryClient();
     const player = useRef<HTMLAudioElement>(null);
     const request = useRef<AbortController | null>(null);
     const [state, setState] = useState<State>('idle');
+    const [position, setPosition] = useState<{
+        root: Element;
+        inView: boolean;
+    }>();
     const [artist, setArtist] = useState('');
     const [progress, setProgress] = useState(0);
     const direct = spotify && /^https:\/\/open\.spotify\.com\//.test(spotify);
@@ -48,14 +68,19 @@ export default function Opening({
         const audio = player.current;
         const row = audio?.parentElement;
         if (!row) return;
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry.isIntersecting) {
-                stop(audio);
-                setState((s) =>
-                    s === 'loading' || s === 'playing' ? 'idle' : s,
-                );
-            }
-        });
+        const root = row.closest('.recap');
+        // Keep the mini player outside the transformed, sticky winner card.
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entry = entries.at(-1);
+                if (root && entry)
+                    setPosition({
+                        root,
+                        inView: entry.intersectionRatio >= 0.5,
+                    });
+            },
+            { rootMargin: '-64px 0px 0px', threshold: 0.5 },
+        );
         observer.observe(row);
         return () => {
             observer.disconnect();
@@ -66,7 +91,11 @@ export default function Opening({
     async function toggle() {
         const audio = player.current;
         if (!audio) return;
-        if (request.current || !audio.paused) {
+        if (!request.current && !audio.paused) {
+            audio.pause();
+            return;
+        }
+        if (request.current) {
             stop(audio);
             setState('idle');
             return;
@@ -107,6 +136,61 @@ export default function Opening({
         }
     }
 
+    function close() {
+        const audio = player.current;
+        if (!audio) return;
+        stop(audio);
+        audio.currentTime = 0;
+        setProgress(0);
+        setState('idle');
+    }
+
+    const control = (
+        <Button
+            variant="outline"
+            size="icon-md"
+            className="op-b"
+            disabled={state === 'missing'}
+            aria-label={
+                state === 'playing'
+                    ? 'Призупинити опенінґ'
+                    : state === 'loading'
+                      ? 'Скасувати завантаження опенінґу'
+                      : `Слухати опенінґ «${title}» на AnimeThemes`
+            }
+            onClick={toggle}
+        >
+            {progress > 0 && (
+                <svg aria-hidden className="op-progress" viewBox="0 0 40 40">
+                    <circle
+                        cx="20"
+                        cy="20"
+                        r="19"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        pathLength="1"
+                        strokeDasharray="1"
+                        strokeDashoffset={1 - progress}
+                    />
+                </svg>
+            )}
+            {state === 'loading' ? (
+                <Spinner size="sm" />
+            ) : state === 'playing' ? (
+                <Pause aria-hidden className="fill-current" />
+            ) : (
+                <MaterialSymbolsPlayArrowRounded aria-hidden />
+            )}
+        </Button>
+    );
+
+    const floating =
+        position &&
+        (!position.inView || !revealed) &&
+        state !== 'idle' &&
+        state !== 'missing';
+
     return (
         <div className="op">
             {/* biome-ignore lint/a11y/useMediaCaption: AnimeThemes supplies only the song audio. The track and artist are displayed beside the control. */}
@@ -114,7 +198,9 @@ export default function Opening({
                 ref={player}
                 preload="none"
                 onPlaying={() => setState('playing')}
-                onPause={() => setState('idle')}
+                onPause={() =>
+                    setState((s) => (s === 'playing' ? 'paused' : s))
+                }
                 onError={() => setState('error')}
                 onEnded={() => {
                     setState('idle');
@@ -127,47 +213,7 @@ export default function Opening({
                         );
                 }}
             />
-            <Button
-                variant="outline"
-                size="icon-md"
-                className="op-b"
-                disabled={state === 'missing'}
-                aria-label={
-                    state === 'playing'
-                        ? 'Призупинити опенінґ'
-                        : state === 'loading'
-                          ? 'Скасувати завантаження опенінґу'
-                          : `Слухати опенінґ «${title}» на AnimeThemes`
-                }
-                onClick={toggle}
-            >
-                {progress > 0 && (
-                    <svg
-                        aria-hidden
-                        className="op-progress"
-                        viewBox="0 0 40 40"
-                    >
-                        <circle
-                            cx="20"
-                            cy="20"
-                            r="19"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            pathLength="1"
-                            strokeDasharray="1"
-                            strokeDashoffset={1 - progress}
-                        />
-                    </svg>
-                )}
-                {state === 'loading' ? (
-                    <Spinner size="sm" />
-                ) : state === 'playing' ? (
-                    <Pause aria-hidden className="fill-current" />
-                ) : (
-                    <MaterialSymbolsPlayArrowRounded aria-hidden />
-                )}
-            </Button>
+            {control}
             <div className="min-w-0">
                 <b>{title}</b>
                 <small className="flex items-center gap-x-1.5">
@@ -200,6 +246,30 @@ export default function Opening({
                         notices[state]}
                 </span>
             </div>
+            {floating &&
+                createPortal(
+                    <aside className="op-mini" aria-label="Опенінґ тайтлу року">
+                        {control}
+                        <div className="min-w-0 flex-1">
+                            <p className="line-clamp-2 font-medium text-sm leading-tight">
+                                {title}
+                            </p>
+                            <p className="truncate text-muted-foreground text-xs">
+                                {playerStatus[state] || artist || 'Опенінґ'}
+                            </p>
+                        </div>
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Зупинити й закрити плеєр"
+                            className="text-muted-foreground hover:text-foreground"
+                            onClick={close}
+                        >
+                            <X aria-hidden />
+                        </Button>
+                    </aside>,
+                    position.root,
+                )}
         </div>
     );
 }
