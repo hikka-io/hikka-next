@@ -236,7 +236,11 @@ function Story({
         add(
             'winner',
             'Тайтл року',
-            <Winner winner={winner} points={scores?.points ?? []} />,
+            <Winner
+                key={username}
+                winner={winner}
+                points={scores?.points ?? []}
+            />,
         );
     if (persona?.traits.length)
         add('persona', 'Тип року', <PersonaChapter data={persona} />);

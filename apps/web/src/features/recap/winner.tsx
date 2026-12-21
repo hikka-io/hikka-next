@@ -6,7 +6,7 @@ import {
     useState,
 } from 'react';
 
-import { Info } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info } from 'lucide-react';
 
 import HikkaLogoGradient from '@/components/icons/custom/HikkaLogoGradient';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,22 @@ import { useProgress } from './use-progress';
 import { useRecapName } from './use-recap-name';
 
 type WinnerData = NonNullable<Recap['title_of_year']>;
+
+// The digest picks one winner. Keep it first, followed by the other
+// identifiable titles with the same score in completion order.
+function topTitles(winner: WinnerData, points: Point[]) {
+    const picked = points.findIndex(
+        (p) =>
+            p.title?.slug === winner.title.slug &&
+            p.title.content_type === winner.title.content_type,
+    );
+    const others = points.flatMap((point, index) => {
+        if (index === picked || point.user !== winner.score || !point.title)
+            return [];
+        return [{ ...point, index, score: point.user, opening: undefined }];
+    });
+    return [{ ...winner, index: picked }, ...others];
+}
 
 function WinnerCriteria() {
     return (
@@ -153,13 +169,13 @@ export default function Winner({
     const name = useRecapName();
     const [hover, setHover] = useState<number>();
     const selected = hover != null ? points[hover] : undefined;
-    const { title, opening } = winner;
+    const choices = useMemo(() => topTitles(winner, points), [winner, points]);
+    const [choice, setChoice] = useState<number>();
+    const current = choice != null && choices[choice] ? choice : 0;
+    const entry = choices[current];
+    const { title, opening, index: picked } = entry;
+    const multiple = choices.length > 1;
     const { ref: observeCard, visible } = useVisibleOnce();
-    const picked = points.findIndex(
-        (p) =>
-            p.title?.slug === title.slug &&
-            p.title.content_type === title.content_type,
-    );
     const buttons = useMemo(
         () =>
             points.map((p, i) => (
@@ -174,7 +190,19 @@ export default function Winner({
                     onPointerLeave={() => setHover(undefined)}
                     onFocus={() => setHover(i)}
                     onBlur={() => setHover(undefined)}
-                    onClick={() => setHover(i)}
+                    onClick={() => {
+                        setHover(i);
+                        if (!multiple || p.user !== winner.score) return;
+                        const next = choices.findIndex(
+                            (item) => item.index === i,
+                        );
+                        if (next >= 0) setChoice(next);
+                    }}
+                    aria-pressed={
+                        multiple && p.user === winner.score && p.title
+                            ? i === picked
+                            : undefined
+                    }
                     aria-label={scoreLabel(p, i, name)}
                     style={{ '--index': i } as CSSProperties}
                     className={i === picked ? 'winner' : undefined}
@@ -186,10 +214,10 @@ export default function Winner({
                     )}
                 </button>
             )),
-        [points, name, picked],
+        [points, name, picked, choices, multiple, winner.score],
     );
-    const thread = clamp((progress - 0.48) / 0.23);
-    const reveal = clamp((progress - 0.67) / 0.17);
+    const thread = choice == null ? clamp((progress - 0.48) / 0.23) : 1;
+    const reveal = choice == null ? clamp((progress - 0.67) / 0.17) : 1;
     const position = clamp((progress - 0.02) / 0.45) * points.length;
     return (
         <section ref={ref} className="x">
@@ -228,7 +256,9 @@ export default function Winner({
                             )}
                         </h2>
                     </div>
-                    {picked >= 0 && <WinnerThread progress={thread} />}
+                    {picked >= 0 && (
+                        <WinnerThread key={picked} progress={thread} />
+                    )}
                     <div className="tape-w" data-inline="">
                         <div
                             className="tape"
@@ -272,8 +302,12 @@ export default function Winner({
                                 points.length > 0 && (
                                     <span>
                                         Оцінки в порядку завершення.
-                                        {winner.tens > 0 &&
-                                            ' Хрестик означає 10 балів.'}
+                                        {multiple
+                                            ? winner.score === 10
+                                                ? ' Обери хрестик, щоб переглянути десятку.'
+                                                : ` Обери оцінку ${winner.score}, щоб переглянути тайтл.`
+                                            : winner.tens > 0 &&
+                                              ' Хрестик означає 10 балів.'}
                                     </span>
                                 )
                             )}
@@ -297,27 +331,66 @@ export default function Winner({
                             <Poster item={title} imagePreset="cardLg" />
                         </div>
                         <div className="x-in">
-                            <h3>
+                            {multiple && (
+                                <div className="x-pager">
+                                    <Button
+                                        variant="outline"
+                                        size="icon-sm"
+                                        aria-label="Попередній тайтл"
+                                        onClick={() =>
+                                            setChoice(
+                                                (current + choices.length - 1) %
+                                                    choices.length,
+                                            )
+                                        }
+                                    >
+                                        <ChevronLeft aria-hidden />
+                                    </Button>
+                                    <span className="flex flex-wrap items-center justify-center gap-x-2 text-xs">
+                                        <span>
+                                            {current === 0
+                                                ? 'Тайтл року'
+                                                : `${entry.score} із 10`}
+                                        </span>
+                                        <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+                                            {current + 1} / {choices.length}
+                                        </span>
+                                    </span>
+                                    <Button
+                                        variant="outline"
+                                        size="icon-sm"
+                                        aria-label="Наступний тайтл"
+                                        onClick={() =>
+                                            setChoice(
+                                                (current + 1) % choices.length,
+                                            )
+                                        }
+                                    >
+                                        <ChevronRight aria-hidden />
+                                    </Button>
+                                </div>
+                            )}
+                            <h3 aria-live="polite">
                                 <TitleLink item={title} />
                             </h3>
                             <dl>
                                 <div>
                                     <dt>Оцінка</dt>
                                     <dd>
-                                        <Score value={winner.score} />
+                                        <Score value={entry.score} />
                                     </dd>
                                 </div>
-                                {winner.community != null && (
+                                {entry.community != null && (
                                     <div>
-                                        <dt>{scoreSource(winner)}</dt>
+                                        <dt>{scoreSource(entry)}</dt>
                                         <dd>
-                                            <Score value={winner.community} />
+                                            <Score value={entry.community} />
                                         </dd>
                                     </div>
                                 )}
                                 <div>
                                     <dt>Завершено</dt>
-                                    <dd>{day(winner.completed_at)}</dd>
+                                    <dd>{day(entry.completed_at)}</dd>
                                 </div>
                             </dl>
                         </div>

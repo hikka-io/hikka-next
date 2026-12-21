@@ -48,6 +48,17 @@
         width: min(100%, 24svh);
     }
 
+    .x-pager {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        max-width: 228px;
+        margin-top: 16px;
+    }
+    .x-pager + h3 {
+        margin-top: 10px;
+    }
     .x-card h3 {
         font-size: clamp(22px, 2vw, 32px);
         line-height: 1.12;
@@ -223,6 +234,12 @@
     .tape button:is(:hover, :focus-visible) {
         --lit: 1;
     }
+    .tape button[aria-pressed] {
+        cursor: pointer;
+    }
+    .tape button[aria-pressed="true"] svg {
+        scale: 1.15;
+    }
     .x-po .po {
         transform: scale(calc(0.86 + var(--reveal) * 0.14));
         transform-origin: center;
@@ -288,6 +305,7 @@
             );
             font-size: clamp(12px, calc(78cqw / var(--cols)), 2.5rem);
         }
+        .x-pager,
         .x-in h3 {
             margin-top: 0;
         }
