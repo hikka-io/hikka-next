@@ -233,7 +233,11 @@ function OpeningPlayer({
             <audio
                 ref={player}
                 preload="none"
+                data-playback={state}
                 onPlaying={() => setState('playing')}
+                onWaiting={() =>
+                    setState((s) => (s === 'playing' ? 'loading' : s))
+                }
                 onPause={() =>
                     setState((s) =>
                         s === 'playing' || s === 'loading' ? 'paused' : s,

@@ -788,6 +788,7 @@ describe('title of the year', () => {
             );
             await act(async () => button.click());
             expect(audio.src).toBe(recording.url);
+            expect(audio.dataset.playback).toBe('blocked');
             expect(host.textContent).toContain('Натисни ще раз');
             expect(host.textContent).toContain('The Cure');
             await act(async () => button.click());
@@ -844,7 +845,16 @@ describe('title of the year', () => {
             expect(mini()).toBeNull();
             await act(async () => visibility(1));
             const { audio } = mockOpeningAudio();
+            expect(audio.dataset.playback).toBe('idle');
             await click('.op button');
+            expect(audio.dataset.playback).toBe('playing');
+            await act(async () => {
+                audio.dispatchEvent(new Event('waiting'));
+            });
+            expect(audio.dataset.playback).toBe('loading');
+            await act(async () => {
+                audio.dispatchEvent(new Event('playing'));
+            });
             audio.currentTime = 22;
             expect(mini()).toBeNull();
             await act(async () => visibility(0.2));
@@ -852,9 +862,12 @@ describe('title of the year', () => {
             expect(mini()?.textContent).toContain('10:15 Saturday Night');
             expect(host.querySelectorAll('audio')).toHaveLength(1);
             expect(audio.pause).not.toHaveBeenCalled();
+            expect(audio.dataset.playback).toBe('playing');
             await click('.op-mini .op-b');
             expect(audio.paused).toBe(true);
+            expect(audio.dataset.playback).toBe('paused');
             await click('.op-mini .op-b');
+            expect(audio.dataset.playback).toBe('playing');
             await act(async () => visibility(1));
             expect(mini()).toBeNull();
             await show(false);
@@ -865,6 +878,7 @@ describe('title of the year', () => {
             expect(lookup).toHaveBeenCalledTimes(1);
             await click('.op-mini [aria-label="Зупинити й закрити плеєр"]');
             expect(audio.paused).toBe(true);
+            expect(audio.dataset.playback).toBe('idle');
             expect(audio.currentTime).toBe(0);
             expect(mini()).toBeNull();
             await show(true);
@@ -874,6 +888,7 @@ describe('title of the year', () => {
             await act(async () => {
                 audio.dispatchEvent(new Event('ended'));
             });
+            expect(audio.dataset.playback).toBe('idle');
             expect(mini()).toBeNull();
         } finally {
             lookup.mockRestore();
