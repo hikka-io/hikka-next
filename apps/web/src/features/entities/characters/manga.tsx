@@ -10,6 +10,8 @@ import { useParams } from '@/utils/navigation';
 import AppearanceGrid from '../appearance-grid';
 import { entityAppearanceOptions } from '../queries';
 
+import { MOBILE_CARD_WIDTH } from './card-width';
+
 type Props = {
     extended?: boolean;
 };
@@ -38,6 +40,7 @@ const CharacterManga: FC<Props> = ({ extended }) => {
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
             ref={ref}
+            stackClassName={MOBILE_CARD_WIDTH}
             renderItem={(ch) => (
                 <MangaCard key={ch.manga.slug} item={ch.manga} />
             )}

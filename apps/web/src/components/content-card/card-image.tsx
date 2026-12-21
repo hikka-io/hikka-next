@@ -16,6 +16,7 @@ export type CardImageProps = {
     sizes?: string;
     /** `fill` crops on the server to the box, so an off-ratio source stays sharp. */
     resize?: ResizeMode;
+    onFailed?: () => void;
 };
 
 type Props = {
@@ -46,7 +47,7 @@ const CardImage: FC<Props> = ({
         return image;
     }
 
-    const { width, height, sizes, resize, ...rest } = imageProps || {};
+    const { width, height, sizes, resize, onFailed, ...rest } = imageProps || {};
 
     // Blurred posters are never revealed, so a heavy blur(16px) hides any
     // detail finer than ~16px. Requesting a tiny source (instead of the
@@ -74,6 +75,7 @@ const CardImage: FC<Props> = ({
                 loading="lazy"
                 // A blur would smear the placeholder colour into the poster's edges.
                 background="transparent"
+                onFailed={onFailed}
             />
         );
     }
@@ -94,6 +96,7 @@ const CardImage: FC<Props> = ({
             src={image}
             className={cn('max-h-full! max-w-full!', className)}
             alt="Poster"
+            onFailed={onFailed}
             {...(Object.keys(rest).length > 0 ? rest : { loading: 'lazy' })}
         />
     );

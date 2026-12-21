@@ -10,6 +10,7 @@ import { Header, HeaderTitle } from '@/components/ui/header';
 import { usePageHeader } from '@/features/app-shell';
 import { EditContent, EditCreateForm, useContentBySlug } from '@/features/edit';
 import { contentInfoOptions } from '@/utils/api/content-queries';
+import { cn } from '@/utils/cn';
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/edit/new')({
@@ -55,8 +56,16 @@ function EditNewPage() {
 
     if (!content) return null;
 
+    // The character form is a preview with its own side column
+    const isCharacter = content_type === ContentTypeEnum.CHARACTER;
+
     return (
-        <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1fr_25%]">
+        <div
+            className={cn(
+                'grid grid-cols-1 gap-x-10 gap-y-8',
+                !isCharacter && 'lg:grid-cols-[1fr_25%]',
+            )}
+        >
             <Block>
                 <Header>
                     <HeaderTitle as="h1" size="page">
@@ -77,13 +86,15 @@ function EditNewPage() {
                     content={content}
                 />
             </Block>
-            <div className="flex flex-col gap-12">
-                <EditContent
-                    slug={slug}
-                    content_type={content_type}
-                    content={content}
-                />
-            </div>
+            {!isCharacter && (
+                <div className="flex flex-col gap-12">
+                    <EditContent
+                        slug={slug}
+                        content_type={content_type}
+                        content={content}
+                    />
+                </div>
+            )}
         </div>
     );
 }

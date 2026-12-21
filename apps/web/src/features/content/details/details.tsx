@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import {
     type AnimeInfoResponse,
-    type CharacterResponse,
+    type CharacterInfoResponse,
     ContentTypeEnum,
     type MainContentTypeEnum,
     type MangaInfoResponse,
@@ -13,6 +13,7 @@ import {
 import { contentInfoOptions } from '@/utils/api/content-queries';
 import { useParams } from '@/utils/navigation';
 
+import CharacterDetails from './components/character-details';
 import EntityDetails from './components/entity-details';
 import ReadDetails from './components/read-details';
 import WatchDetails from './components/watch-details';
@@ -54,10 +55,9 @@ const ContentDetails = ({ className, content_type }: Props) => {
             );
         case ContentTypeEnum.CHARACTER:
             return (
-                <EntityDetails
+                <CharacterDetails
                     className={className}
-                    data={data as CharacterResponse}
-                    entityType="character"
+                    data={data as CharacterInfoResponse}
                 />
             );
         case ContentTypeEnum.PERSON:

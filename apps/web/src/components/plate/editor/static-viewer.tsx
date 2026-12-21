@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { createSlateEditor, type Value } from 'platejs';
+import { type AnySlatePlugin, createSlateEditor, type Value } from 'platejs';
 
 import { EditorStatic } from '@/components/plate/ui/editor-static';
 
@@ -10,16 +10,26 @@ type StaticEditorProps = {
     value: Value;
     className?: string;
     preview?: boolean;
+    /** Has to be the same array on every render. */
+    extraPlugins?: AnySlatePlugin[];
 };
 
-export function StaticViewer({ value, className, preview }: StaticEditorProps) {
+export function StaticViewer({
+    value,
+    className,
+    preview,
+    extraPlugins,
+}: StaticEditorProps) {
     const editor = useMemo(() => {
         return createSlateEditor({
             nodeId: false,
             // createSlateEditor splices core-plugin keys (`p`) out of the array it gets
-            plugins: [...(preview ? PreviewStaticKit : StaticKit)],
+            plugins: [
+                ...(preview ? PreviewStaticKit : StaticKit),
+                ...(extraPlugins ?? []),
+            ],
         });
-    }, [preview]);
+    }, [preview, extraPlugins]);
 
     return (
         <EditorStatic

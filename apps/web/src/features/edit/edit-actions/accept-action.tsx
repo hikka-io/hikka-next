@@ -21,8 +21,9 @@ const AcceptAction: FC<Props> = ({ edit }) => {
     const refreshEditedContent = useRefreshEditedContent();
     const acceptEdit = useMutation({
         ...acceptEditMutation(),
-        onSuccess: () => {
-            invalidateEditDetail(queryClient, edit.edit_id);
+        onSuccess: async () => {
+            // Otherwise the pending edit is compared with its own result
+            await invalidateEditDetail(queryClient, edit.edit_id);
             invalidateEdits(queryClient);
             // Accepting mutates the underlying content. Slug from the loaded
             // edit, not the response (which may not populate `content`).

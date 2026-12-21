@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 
-import { getEditOptions } from '@hikka/api';
+import { ContentTypeEnum, getEditOptions } from '@hikka/api';
 
 import Block from '@/components/ui/block';
 import { FIRST_BLOCK_BLUR_CLASS_NAME } from '@/components/ui/surface';
@@ -53,6 +53,19 @@ function EditLayout() {
         parent: pathname === editUrl ? '/edit' : editUrl,
         anchored: true,
     });
+
+    // The character form is a preview with its own side column
+    const isCharacterForm =
+        pathname !== editUrl &&
+        edit?.content_type === ContentTypeEnum.CHARACTER;
+
+    if (isCharacterForm) {
+        return (
+            <Block>
+                <Outlet />
+            </Block>
+        );
+    }
 
     return (
         <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[1fr_25%]">
