@@ -3,7 +3,7 @@ import { type ReactNode, type RefObject, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, List } from 'lucide-react';
 
-import { userProfileOptions } from '@hikka/api';
+import { type DigestContainerResponse, userProfileOptions } from '@hikka/api';
 import { getReviewTotal } from '@hikka/core';
 
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ import { Link } from '@/utils/navigation';
 import { Calendar, Hours, Rhythm, Year } from './activity';
 import Cloth, { StitchField } from './cloth';
 import { Community, Contribution } from './community';
+import Discussion from './discussion';
 import { ChapterContext, Dot, Folio, ProfileLink } from './elements';
 import {
     completed,
@@ -47,7 +48,13 @@ import { useMarkRecapSeen } from './use-recap-seen';
 import Winner from './winner';
 import './recap.css';
 
-export default function RecapPage({ username }: { username: string }) {
+export default function RecapPage({
+    username,
+    comment,
+}: {
+    username: string;
+    comment?: string;
+}) {
     const { data, isError } = useRecap(username);
     const { data: profile } = useQuery(
         userProfileOptions({ path: { username } }),
@@ -77,6 +84,8 @@ export default function RecapPage({ username }: { username: string }) {
             ownerReference={ownerReference}
             updated={data.updated}
             hiddenDigest={data.private !== false}
+            container={data.container}
+            comment={comment}
         />
     );
 }
@@ -88,6 +97,8 @@ function Story({
     updated,
     ownerReference,
     hiddenDigest,
+    container,
+    comment,
 }: {
     data: Recap;
     username: string;
@@ -95,6 +106,8 @@ function Story({
     updated: number;
     ownerReference?: string;
     hiddenDigest: boolean;
+    container: DigestContainerResponse | null;
+    comment?: string;
 }) {
     const {
         activity,
@@ -294,6 +307,17 @@ function Story({
             updated={updated}
         />,
     );
+    // A private recap has nobody to talk to, but older threads must stay reachable.
+    if (container && (!hiddenDigest || comment || container.comments_count > 0))
+        add(
+            'discussion',
+            'Обговорення',
+            <Discussion
+                slug={container.slug}
+                username={username}
+                comment={comment}
+            />,
+        );
     const main = useRef<HTMLElement>(null);
     return (
         <div className="recap dark">
@@ -404,7 +428,9 @@ function Navigation({
                                     className="min-h-10 aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground"
                                 >
                                     <span className="w-5 text-muted-foreground text-xs tabular-nums">
-                                        {id === 'share' ? '' : i || ''}
+                                        {id === 'share' || id === 'discussion'
+                                            ? ''
+                                            : i || ''}
                                     </span>
                                     {label}
                                 </DropdownMenuLinkItem>

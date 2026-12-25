@@ -1,9 +1,10 @@
-import { isNotFound } from '@tanstack/react-router';
+import { isNotFound, redirect } from '@tanstack/react-router';
 
 import {
     API_LIMITS,
     type Client,
     type CommentContentTypeEnum,
+    type CommentResponse,
     type CommentsFilterArgs,
     type CommentTypeEnum,
     getCommentsListInfiniteOptions,
@@ -96,6 +97,44 @@ export function userCommentListOptions(
         }),
         ...paginationPageParam(),
     };
+}
+
+// Notifications and copied links name a container only by its id; its comments name the owner.
+const containerOwner = (comments: CommentResponse[] | undefined) =>
+    (
+        comments?.[0]?.preview as
+            | { container_data?: { username?: string } }
+            | undefined
+    )?.container_data?.username;
+
+/** Containers have no comments page of their own: the discussion is part of the recap. */
+export async function redirectToContainer(
+    slug: string,
+    reference: string | undefined,
+    { queryClient, apiClient }: LoaderContext,
+): Promise<never> {
+    const data = await ensureOr404<{
+        pages: ({ list: CommentResponse[] } | object)[];
+    }>(() =>
+        reference
+            ? queryClient.ensureInfiniteQueryData(
+                  commentThreadOptions(reference, apiClient),
+              )
+            : queryClient.ensureInfiniteQueryData(
+                  commentListOptions('container', slug, {}, apiClient),
+              ),
+    );
+    const page = data.pages[0];
+    const username =
+        page && 'list' in page ? containerOwner(page.list) : undefined;
+    if (!username) throw redirect({ to: '/' });
+
+    throw redirect({
+        to: '/recap/2026/$username',
+        params: { username },
+        search: { comment: reference },
+        hash: 'discussion',
+    });
 }
 
 export function loadCommentsContent(

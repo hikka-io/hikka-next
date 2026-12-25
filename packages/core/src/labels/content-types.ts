@@ -26,6 +26,9 @@ export const CONTENT_TYPES = {
     [ContentTypeEnum.EDIT]: {
         title_ua: 'Правка',
     },
+    [ContentTypeEnum.CONTAINER]: {
+        title_ua: 'Підсумки',
+    },
     [ContentTypeEnum.COMMENT]: {
         title_ua: 'Коментар',
     },

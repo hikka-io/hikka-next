@@ -6,6 +6,7 @@ import {
     createRequestClient,
     getUserDigestPrivacyQueryKey,
 } from '@hikka/api';
+import { RECAP_NAME } from '@hikka/core';
 
 import { writeDigestPrivacy } from '@/utils/api/invalidate-content-state';
 import { recapPoster } from '@/utils/api/recap-poster';
@@ -32,12 +33,7 @@ import {
     traitName,
     traitValue,
 } from './ornament';
-import {
-    loadRecap,
-    RECAP_NAME,
-    recapOptions,
-    recapPrivacyOptions,
-} from './queries';
+import { loadRecap, recapOptions, recapPrivacyOptions } from './queries';
 import { type Persona, recapSchema } from './types';
 import { inlineProgress, revealProgress, storyRange } from './use-progress';
 
@@ -418,6 +414,7 @@ describe('digest transport', () => {
         });
         const digest = {
             private: true,
+            container: null,
             name: RECAP_NAME,
             created: 1,
             updated: 1,

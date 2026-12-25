@@ -9,6 +9,7 @@ export function selectRecap(digest: DigestResponse) {
     return {
         updated: digest.updated,
         private: digest.private,
+        container: digest.container,
         summary: recapSchema.safeParse(digest.data),
     };
 }

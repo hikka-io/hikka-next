@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
-import { RECAP_NAME } from './queries';
+import { RECAP_NAME } from '@hikka/core';
 
 const key = (reference: string) => `hikka:${RECAP_NAME}:seen:${reference}`;
 

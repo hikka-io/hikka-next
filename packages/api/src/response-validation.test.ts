@@ -162,6 +162,7 @@ describe('sdk response validation', () => {
         author: {
             reference: 'user',
             updated: null,
+            flags: [],
             created: 1700000000,
             description: null,
             username: 'user',

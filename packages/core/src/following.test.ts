@@ -7,6 +7,7 @@ import { followingSummary } from './following';
 const USER = {
     reference: 'u1',
     updated: null,
+    flags: [],
     created: 0,
     description: null,
     username: 'someone',

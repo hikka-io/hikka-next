@@ -268,3 +268,80 @@ describe('comments route guards', () => {
         },
     );
 });
+
+describe('container comment links', () => {
+    const runBeforeLoad = (
+        route: { options: { beforeLoad?: unknown } },
+        ctx: unknown,
+    ) => (route.options.beforeLoad as Loader)(ctx);
+    const page = (username?: string) => ({
+        pages: [
+            {
+                list: [
+                    {
+                        reference: 'comment-1',
+                        preview: { container_data: { username, year: 2026 } },
+                    },
+                ],
+            },
+        ],
+    });
+    const target = (result: Promise<unknown>) =>
+        result.then(
+            () => undefined,
+            (error) => (isRedirect(error) ? error.options : error),
+        );
+
+    it('opens the thread on its owner recap', async () => {
+        const { context, thread, started } = fakeContext();
+        const result = target(
+            runBeforeLoad(ThreadRoute, {
+                params: {
+                    content_type: 'container',
+                    slug: 'container-id',
+                    _splat: 'comment-1',
+                },
+                context,
+            }),
+        );
+        thread.resolve(page('Reader'));
+
+        expect(await result).toMatchObject({
+            to: '/recap/2026/$username',
+            params: { username: 'Reader' },
+            search: { comment: 'comment-1' },
+            hash: 'discussion',
+        });
+        expect(started).toEqual(['thread']);
+    });
+
+    it('opens the discussion without a thread', async () => {
+        const { context, thread, started } = fakeContext();
+        const result = target(
+            runBeforeLoad(CommentsRoute, {
+                params: { content_type: 'container', slug: 'container-id' },
+                context,
+            }),
+        );
+        thread.resolve(page('Reader'));
+
+        expect(await result).toMatchObject({
+            params: { username: 'Reader' },
+            search: { comment: undefined },
+        });
+        expect(started).toEqual(['getCommentsList']);
+    });
+
+    it('falls back to the home page when no comment names the owner', async () => {
+        const { context, thread } = fakeContext();
+        const result = target(
+            runBeforeLoad(CommentsRoute, {
+                params: { content_type: 'container', slug: 'container-id' },
+                context,
+            }),
+        );
+        thread.resolve({ pages: [{ list: [] }] });
+
+        expect(await result).toMatchObject({ to: '/' });
+    });
+});

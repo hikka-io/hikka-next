@@ -313,6 +313,7 @@ export const zCollectionsListArgs = z.object({
 export const zCommentContentTypeEnum = z.enum([
     'collection',
     'character',
+    'container',
     'edit',
     'article',
     'person',
@@ -406,6 +407,15 @@ export const zDescriptionArgs = z.object({
 });
 
 /**
+ * DigestContainerResponse
+ */
+export const zDigestContainerResponse = z.object({
+    container_type: z.string(),
+    comments_count: z.number().int(),
+    slug: z.string(),
+});
+
+/**
  * DigestPrivacyResponse
  */
 export const zDigestPrivacyResponse = z.object({
@@ -417,6 +427,7 @@ export const zDigestPrivacyResponse = z.object({
  */
 export const zDigestResponse = z.object({
     private: z.boolean(),
+    container: zDigestContainerResponse.nullable(),
     created: z.number().int(),
     updated: z.number().int(),
     data: z.record(z.unknown()),
@@ -609,6 +620,7 @@ export const zFeedCommentContentTypeEnum = z.enum([
     'edit',
     'collection',
     'character',
+    'container',
     'article',
     'person',
     'anime',
@@ -951,6 +963,7 @@ export const zNotificationTypeEnum = z.enum([
     'comment_tag',
     'collection_comment',
     'article_comment',
+    'container_comment',
     'collection_vote',
     'article_vote',
     'edit_comment',
@@ -2319,6 +2332,7 @@ export const zUserLinkResponse = z.object({
 export const zFollowUserResponse = z.object({
     reference: z.string(),
     updated: z.number().int().nullable(),
+    flags: z.array(z.string()),
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
@@ -2425,6 +2439,7 @@ export const zArticlesTopResponse = z.object({
 export const zUserResponse = z.object({
     reference: z.string(),
     updated: z.number().int().nullable(),
+    flags: z.array(z.string()),
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
@@ -2671,6 +2686,7 @@ export const zNotificationPaginationResponse = z.object({
 export const zUserResponseFollowed = z.object({
     reference: z.string(),
     updated: z.number().int().nullable(),
+    flags: z.array(z.string()),
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
@@ -2688,6 +2704,7 @@ export const zUserResponseFollowed = z.object({
 export const zUserResponseWithRead = z.object({
     reference: z.string(),
     updated: z.number().int().nullable(),
+    flags: z.array(z.string()),
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
@@ -2723,6 +2740,7 @@ export const zUserStatsResponse = z.object({
 export const zUserWithEmailResponse = z.object({
     reference: z.string(),
     updated: z.number().int().nullable(),
+    flags: z.array(z.string()),
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),
@@ -3098,6 +3116,7 @@ export const zPersonCharactersPaginationResponse = z.object({
 export const zUserResponseWithWatch = z.object({
     reference: z.string(),
     updated: z.number().int().nullable(),
+    flags: z.array(z.string()),
     created: z.number().int(),
     description: z.string().nullable(),
     username: z.string().nullable(),

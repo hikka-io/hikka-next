@@ -481,6 +481,7 @@ export {
     type DenyEditResponse,
     type DenyEditResponses,
     type DescriptionArgs,
+    type DigestContainerResponse,
     type DigestPrivacyResponse,
     type DigestResponse,
     type DocumentationRedirectData,

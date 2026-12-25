@@ -2021,6 +2021,7 @@ export type CommentArgs = {
 export const CommentContentTypeEnum = {
     COLLECTION: 'collection',
     CHARACTER: 'character',
+    CONTAINER: 'container',
     EDIT: 'edit',
     ARTICLE: 'article',
     PERSON: 'person',
@@ -2415,6 +2416,24 @@ export type DescriptionArgs = {
 };
 
 /**
+ * DigestContainerResponse
+ */
+export type DigestContainerResponse = {
+    /**
+     * Container Type
+     */
+    container_type: string;
+    /**
+     * Comments Count
+     */
+    comments_count: number;
+    /**
+     * Slug
+     */
+    slug: string;
+};
+
+/**
  * DigestPrivacyResponse
  */
 export type DigestPrivacyResponse = {
@@ -2432,6 +2451,7 @@ export type DigestResponse = {
      * Private
      */
     private: boolean;
+    container: DigestContainerResponse | null;
     /**
      * Created
      */
@@ -3444,6 +3464,7 @@ export const FeedCommentContentTypeEnum = {
     EDIT: 'edit',
     COLLECTION: 'collection',
     CHARACTER: 'character',
+    CONTAINER: 'container',
     ARTICLE: 'article',
     PERSON: 'person',
     ANIME: 'anime',
@@ -3535,6 +3556,10 @@ export type FollowUserResponse = {
      * Updated
      */
     updated: number | null;
+    /**
+     * Flags
+     */
+    flags: Array<string>;
     /**
      * Created
      */
@@ -4497,6 +4522,7 @@ export const NotificationTypeEnum = {
     COMMENT_TAG: 'comment_tag',
     COLLECTION_COMMENT: 'collection_comment',
     ARTICLE_COMMENT: 'article_comment',
+    CONTAINER_COMMENT: 'container_comment',
     COLLECTION_VOTE: 'collection_vote',
     ARTICLE_VOTE: 'article_vote',
     EDIT_COMMENT: 'edit_comment',
@@ -6601,6 +6627,10 @@ export type UserResponse = {
      */
     updated: number | null;
     /**
+     * Flags
+     */
+    flags: Array<string>;
+    /**
      * Created
      */
     created: number;
@@ -6646,6 +6676,10 @@ export type UserResponseFollowed = {
      * Updated
      */
     updated: number | null;
+    /**
+     * Flags
+     */
+    flags: Array<string>;
     /**
      * Created
      */
@@ -6697,6 +6731,10 @@ export type UserResponseWithRead = {
      */
     updated: number | null;
     /**
+     * Flags
+     */
+    flags: Array<string>;
+    /**
      * Created
      */
     created: number;
@@ -6746,6 +6784,10 @@ export type UserResponseWithWatch = {
      * Updated
      */
     updated: number | null;
+    /**
+     * Flags
+     */
+    flags: Array<string>;
     /**
      * Created
      */
@@ -6826,6 +6868,10 @@ export type UserWithEmailResponse = {
      * Updated
      */
     updated: number | null;
+    /**
+     * Flags
+     */
+    flags: Array<string>;
     /**
      * Created
      */

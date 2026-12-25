@@ -9,6 +9,7 @@ import {
     getDigestPrivacyQueryKey,
     userProfileOptions,
 } from '@hikka/api';
+import { RECAP_NAME } from '@hikka/core';
 
 import { ReviewStatsCard } from '@/features/comments';
 import * as animeThemes from '@/utils/api/anime-themes';
@@ -20,7 +21,7 @@ import Gems from './gems';
 import { Franchises, Taste, Together } from './interests';
 import Opening from './opening';
 import PersonaChapter from './persona';
-import { RECAP_NAME, recapOptions, recapPrivacyOptions } from './queries';
+import { recapOptions, recapPrivacyOptions } from './queries';
 import RecapPage from './recap-page';
 import { Scores } from './scores';
 import Share from './share';
@@ -1370,6 +1371,7 @@ function seedRecapPage(isPrivate: boolean) {
         reference: 'reader-id',
         created: 1,
         updated: null,
+        flags: [],
         description: null,
         links: [],
         cover: null,
@@ -1381,6 +1383,11 @@ function seedRecapPage(isPrivate: boolean) {
     client.setQueryData(recapOptions(username).queryKey, {
         name: RECAP_NAME,
         private: isPrivate,
+        container: {
+            container_type: 'year_summary',
+            comments_count: 0,
+            slug: 'container-id',
+        },
         created: 1,
         updated: 2,
         data: { version: 2, status: { anime: { completed: 5 } } },
@@ -1388,6 +1395,25 @@ function seedRecapPage(isPrivate: boolean) {
 }
 
 describe('recap navigation', () => {
+    it.for([true, false])(
+        'offers the discussion only on a public recap (private %s)',
+        async (isPrivate) => {
+            viewer.user = { username, reference: 'reader-id' };
+            seedRecapPage(isPrivate);
+            await mount(<RecapPage username={username} />);
+            expect(!!host.querySelector('#discussion')).toBe(!isPrivate);
+        },
+    );
+
+    it('keeps a linked thread reachable on a private recap', async () => {
+        viewer.user = { username, reference: 'reader-id' };
+        seedRecapPage(true);
+        await mount(<RecapPage username={username} comment="thread-id" />);
+        expect(host.querySelector('#discussion')?.textContent).toContain(
+            'Усі коментарі',
+        );
+    });
+
     it.for([true, false])(
         'keeps the chapter layout stable across toolbar resizes only on touch screens (coarse pointer %s)',
         async (touch, { onTestFinished }) => {
@@ -1570,6 +1596,7 @@ describe('recap sharing', () => {
             Response.json({ private: false }),
         );
         vi.stubGlobal('fetch', fetcher);
+        seedRecapPage(true);
         await mount(<Share {...share} owner hiddenDigest />);
         const control =
             host.querySelector<HTMLButtonElement>('[role="switch"]');
@@ -1582,6 +1609,11 @@ describe('recap sharing', () => {
         expect(req.url).toBe(`${api}/digests/${RECAP_NAME}/privacy`);
         expect(req.method).toBe('POST');
         expect(await req.json()).toEqual({ private: false });
+        expect(
+            client.getQueryData(
+                userProfileOptions({ path: { username } }).queryKey,
+            )?.flags,
+        ).toEqual([RECAP_NAME]);
         expect(
             client.getQueryData(recapPrivacyOptions(username).queryKey),
         ).toEqual({ private: false });

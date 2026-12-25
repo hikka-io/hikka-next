@@ -11,11 +11,12 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { configureBrowserClient } from '@hikka/api';
+import { RECAP_NAME } from '@hikka/core';
 
 import { QUERY_CLIENT_DEFAULTS } from '@/utils/api/query-defaults';
 
 import { drawCard } from './cards';
-import { RECAP_NAME, recapOptions, recapPrivacyOptions } from './queries';
+import { recapOptions, recapPrivacyOptions } from './queries';
 import RecapPreview from './recap-preview';
 
 const session = vi.hoisted(() => ({
@@ -103,6 +104,7 @@ describe('profile recap cards', () => {
     const digest = {
         name: RECAP_NAME,
         private: false,
+        container: null,
         created: 1,
         updated: 1797804000,
         data: {

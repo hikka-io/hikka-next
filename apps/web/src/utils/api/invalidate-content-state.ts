@@ -12,6 +12,7 @@ import {
     getUserDigestPrivacyQueryKey,
     type UserCollectionResponse,
     type UserCollectionsListResponse,
+    type UserResponse,
 } from '@hikka/api';
 import {
     ARTICLE_IDS,
@@ -42,6 +43,22 @@ export function writeDigestPrivacy(
     client.setQueryData(
         getDigestPrivacyQueryKey({ path: { name: path.name } }),
         privacy,
+    );
+    // The backend keeps the recap flag in step with its visibility.
+    client.setQueriesData<UserResponse>(
+        {
+            predicate: ({ queryKey }) =>
+                ['profile', 'userProfile'].includes(queryId(queryKey) ?? ''),
+        },
+        (previous) => {
+            if (previous?.username?.toLowerCase() !== path.username)
+                return previous;
+            const flags = previous.flags.filter((flag) => flag !== path.name);
+            return {
+                ...previous,
+                flags: privacy.private ? flags : [...flags, path.name],
+            };
+        },
     );
 }
 
