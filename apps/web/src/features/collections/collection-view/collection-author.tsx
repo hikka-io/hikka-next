@@ -3,11 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { getCollectionOptions } from '@hikka/api';
 
 import { FollowButton } from '@/components/action-buttons';
+import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
@@ -26,11 +26,7 @@ const CollectionViewAuthor = () => {
     return (
         <Card>
             <HorizontalCard>
-                <HorizontalCardImage
-                    image={collection?.author.avatar}
-                    imageRatio={1}
-                    to={`/u/${collection?.author.username}`}
-                />
+                <AuthorAvatar user={collection?.author} />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle
                         href={`/u/${collection?.author.username}`}

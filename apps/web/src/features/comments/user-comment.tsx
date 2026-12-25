@@ -5,10 +5,10 @@ import { CornerDownRight } from 'lucide-react';
 
 import type { CommentResponse, ContentTypeEnum } from '@hikka/api';
 
+import AuthorAvatar from '@/components/author-avatar';
 import AuthorMetaRow from '@/components/author-meta-row';
 import { ReviewBadge } from '@/components/badges';
 import ContentRefChip from '@/components/content-ref-chip';
-import { HorizontalCardImage } from '@/components/horizontal-card';
 import { MDViewer } from '@/components/markdown';
 import TextExpand from '@/components/text-expand';
 import { Chip } from '@/components/ui/chip';
@@ -42,12 +42,7 @@ const UserComment: FC<Props> = ({ comment }) => {
 
     return (
         <div className="flex w-full gap-4">
-            <HorizontalCardImage
-                className="w-10"
-                image={comment.author.avatar}
-                imageRatio={1}
-                to={`/u/${comment.author.username}`}
-            />
+            <AuthorAvatar user={comment.author} className="w-10" />
             <div className="flex min-w-0 flex-1 flex-col gap-3">
                 <div className="relative flex min-w-0 flex-col gap-2 pr-9">
                     <AuthorMetaRow

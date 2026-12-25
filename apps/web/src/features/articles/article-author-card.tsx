@@ -8,11 +8,11 @@ import type {
 import { ARTICLE_CATEGORY } from '@hikka/core';
 
 import { FollowButton } from '@/components/action-buttons';
+import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
@@ -49,12 +49,10 @@ const ArticleAuthorCard: FC<Props> = ({
 
     return (
         <HorizontalCard className={cn('p-4', className)}>
-            <HorizontalCardImage
+            <AuthorAvatar
+                user={article.author}
                 className={preview ? 'w-10' : ''}
-                image={article.author.avatar}
                 imageClassName="sm:rounded-lg"
-                imageRatio={1}
-                href={`/u/${article.author.username}`}
             />
             <HorizontalCardContainer className="gap-1">
                 <HorizontalCardTitle href={`/u/${article.author.username}`}>

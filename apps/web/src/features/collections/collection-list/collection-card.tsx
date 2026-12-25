@@ -3,11 +3,11 @@ import type { FC } from 'react';
 import { type CollectionResponse, ContentTypeEnum } from '@hikka/api';
 
 import { FollowButton, VoteCommentsFooter } from '@/components/action-buttons';
+import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
@@ -36,12 +36,10 @@ const CollectionCard: FC<Props> = ({ collection, className }) => {
             <HorizontalCard
                 className={cn(CARD_ROWS.author, STRIP_CONTAINER_CLASS_NAME)}
             >
-                <HorizontalCardImage
+                <AuthorAvatar
+                    user={collection.author}
                     className="w-12"
-                    image={collection.author.avatar}
                     imageClassName="sm:rounded-lg"
-                    imageRatio={1}
-                    to={`/u/${collection.author.username}`}
                 />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle

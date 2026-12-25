@@ -3,10 +3,10 @@ import type { FC } from 'react';
 import type { FollowUserResponse } from '@hikka/api';
 
 import { FollowButton } from '@/components/action-buttons';
+import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import { MDViewer } from '@/components/markdown';
@@ -18,11 +18,7 @@ type Props = {
 const FollowUserItem: FC<Props> = ({ user }) => {
     return (
         <HorizontalCard>
-            <HorizontalCardImage
-                image={user.avatar}
-                imageRatio={1}
-                href={`/u/${user.username}`}
-            />
+            <AuthorAvatar user={user} />
             <HorizontalCardContainer>
                 <HorizontalCardTitle href={`/u/${user.username}`}>
                     {user.username}

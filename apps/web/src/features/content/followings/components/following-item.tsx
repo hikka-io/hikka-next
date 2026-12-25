@@ -2,11 +2,11 @@ import type { FC } from 'react';
 
 import { type FollowingUser, followingSummary } from '@hikka/core';
 
+import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import MaterialSymbolsStarRounded from '@/components/icons/material-symbols/MaterialSymbolsStarRounded';
@@ -24,12 +24,7 @@ const FollowingItem: FC<Props> = ({ user, className }) => {
 
     return (
         <HorizontalCard className={className}>
-            <HorizontalCardImage
-                className="w-10"
-                image={user.avatar}
-                imageRatio={1}
-                href={`/u/${user.username}`}
-            />
+            <AuthorAvatar user={user} className="w-10" />
             <HorizontalCardContainer>
                 <HorizontalCardTitle href={`/u/${user.username}`}>
                     {user.username}

@@ -12,7 +12,7 @@ import {
 import { getFeedItemCommentsPath, getFeedItemPath } from '@hikka/core';
 
 import { VoteCommentsFooter } from '@/components/action-buttons';
-import { HorizontalCardImage } from '@/components/horizontal-card';
+import AuthorAvatar from '@/components/author-avatar';
 import { useTitle } from '@/services/session';
 
 import FeedItemArticle from './feed-item-article';
@@ -121,12 +121,10 @@ const FeedItem: FC<Props> = ({ item }) => {
 
     return (
         <article className="flex items-start gap-4 py-4">
-            <HorizontalCardImage
+            <AuthorAvatar
+                user={item.author}
                 className="w-10 shrink-0 sm:w-12"
-                image={item.author.avatar}
                 imageClassName="sm:rounded-lg"
-                imageRatio={1}
-                href={`/u/${item.author.username}`}
             />
 
             <div className="flex min-w-0 flex-1 flex-col gap-3">

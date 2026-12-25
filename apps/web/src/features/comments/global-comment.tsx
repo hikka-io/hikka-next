@@ -5,11 +5,11 @@ import { ArrowBigUp } from 'lucide-react';
 import type { CommentResponse } from '@hikka/api';
 import { CONTENT_TYPE_LINKS, CONTENT_TYPES } from '@hikka/core';
 
+import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import { MDViewer } from '@/components/markdown';
@@ -31,12 +31,7 @@ const GlobalComment: FC<Props> = ({ comment, href }) => {
     return (
         <div className="flex size-full flex-col items-start gap-4">
             <HorizontalCard className="w-full gap-3">
-                <HorizontalCardImage
-                    className="w-10"
-                    image={comment.author.avatar}
-                    imageRatio={1}
-                    to={`/u/${comment.author.username}`}
-                />
+                <AuthorAvatar user={comment.author} className="w-10" />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle href={`/u/${comment.author.username}`}>
                         {comment.author.username}
