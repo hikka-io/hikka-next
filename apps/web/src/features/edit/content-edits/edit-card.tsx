@@ -7,12 +7,12 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import MaterialSymbolsVisibilityOutlineRounded from '@/components/icons/material-symbols/MaterialSymbolsVisibilityOutlineRounded';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
 
@@ -35,12 +35,7 @@ const EditCard = ({ edit, href, to, className, ...props }: Props) => {
     return (
         <div className={cn('flex flex-col gap-4', className)}>
             <HorizontalCard>
-                <HorizontalCardImage
-                    className="w-10"
-                    image={edit.author?.avatar}
-                    imageRatio={1}
-                    to={`/u/${edit.author?.username}`}
-                />
+                <UserAvatarLink user={edit.author ?? undefined} />
                 <HorizontalCardContainer className="shrink-0">
                     <HorizontalCardTitle href={`/u/${edit.author?.username}`}>
                         {edit.author?.username}

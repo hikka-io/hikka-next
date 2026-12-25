@@ -18,7 +18,7 @@ import {
     UserTooltip,
 } from '@/components/content-card/tooltips';
 import MaterialSymbolsStarRounded from '@/components/icons/material-symbols/MaterialSymbolsStarRounded';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserAvatar from '@/components/user-avatar';
 import { useTitle } from '@/services/session';
 import { Link } from '@/utils/navigation';
 
@@ -271,12 +271,10 @@ export function ProfileLink({
     return (
         <UserTooltip username={username}>
             <Link className={className} to={`/u/${username}`}>
-                <Avatar className="size-12 rounded-lg">
-                    <AvatarImage src={avatar ?? undefined} alt="" />
-                    <AvatarFallback className="rounded-lg">
-                        {username[0]?.toUpperCase()}
-                    </AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                    user={{ username, avatar: avatar ?? undefined }}
+                    size="lg"
+                />
                 <span className="min-w-0">
                     <b>@{username}</b>
                     {children}

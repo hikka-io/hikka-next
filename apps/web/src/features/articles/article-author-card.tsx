@@ -8,7 +8,6 @@ import type {
 import { ARTICLE_CATEGORY } from '@hikka/core';
 
 import { FollowButton } from '@/components/action-buttons';
-import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
@@ -17,6 +16,7 @@ import {
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
 import TextLink from '@/components/ui/text-link';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { cn } from '@/utils/cn';
 
@@ -49,10 +49,10 @@ const ArticleAuthorCard: FC<Props> = ({
 
     return (
         <HorizontalCard className={cn('p-4', className)}>
-            <AuthorAvatar
+            <UserAvatarLink
+                story
                 user={article.author}
-                className={preview ? 'w-10' : ''}
-                imageClassName="sm:rounded-lg"
+                size={preview ? 'md' : 'lg'}
             />
             <HorizontalCardContainer className="gap-1">
                 <HorizontalCardTitle href={`/u/${article.author.username}`}>

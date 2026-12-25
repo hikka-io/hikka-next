@@ -3,12 +3,10 @@ import { type ChangeEvent, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { UploadTypeEnum, userProfileOptions } from '@hikka/api';
-import { hasPublicRecap, recapPath } from '@hikka/core';
 
 import MaterialSymbolsImageOutlineRounded from '@/components/icons/material-symbols/MaterialSymbolsImageOutlineRounded';
 import MaterialSymbolsPerson2OutlineRounded from '@/components/icons/material-symbols/MaterialSymbolsPerson2OutlineRounded';
 import MaterialSymbolsUploadRounded from '@/components/icons/material-symbols/MaterialSymbolsUploadRounded';
-import RecapFrame from '@/components/recap-frame';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -70,57 +68,6 @@ const UserAvatar = () => {
         return null;
     }
 
-    const recap = hasPublicRecap(user);
-    const avatar = (
-        <div className="group relative z-1 size-26 overflow-hidden rounded-lg pt-[100%] lg:size-40">
-            <div className="absolute top-0 w-full rounded-lg">
-                <Link
-                    to={
-                        recap
-                            ? recapPath(user.username as string)
-                            : `/u/${user.username}`
-                    }
-                    aria-label={recap ? 'Відкрити підсумки 2026' : undefined}
-                >
-                    <Image
-                        alt="avatar"
-                        className="size-full object-contain hover:underline"
-                        width={287}
-                        height={287}
-                        src={user.avatar}
-                    />
-                </Link>
-            </div>
-            {loggedUser?.username === user.username && (
-                <DropdownMenu>
-                    <DropdownMenuTrigger
-                        render={
-                            <Button
-                                size="icon-sm"
-                                variant="secondary"
-                                className="absolute right-2 bottom-2 opacity-0 group-hover:opacity-100"
-                            />
-                        }
-                    >
-                        <MaterialSymbolsUploadRounded />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                        <DropdownMenuItem render={<div />}>
-                            <MaterialSymbolsPerson2OutlineRounded className="mr-2" />
-                            <label htmlFor="avatar-input">Оновити аватар</label>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem render={<div />}>
-                            <MaterialSymbolsImageOutlineRounded className="mr-2" />
-                            <label htmlFor="cover-input">
-                                Оновити обкладинку
-                            </label>
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )}
-        </div>
-    );
-
     return (
         <div className="relative h-fit">
             <Input
@@ -145,13 +92,48 @@ const UserAvatar = () => {
                 className="absolute top-0 left-0 size-full opacity-0"
                 accept="image/*"
             />
-            {recap ? (
-                <RecapFrame size="lg" className="z-1 m-2">
-                    {avatar}
-                </RecapFrame>
-            ) : (
-                avatar
-            )}
+            <div className="group relative z-1 size-26 overflow-hidden rounded-lg pt-[100%] lg:size-40">
+                <div className="absolute top-0 w-full rounded-lg">
+                    <Link to={`/u/${user.username}`}>
+                        <Image
+                            alt="avatar"
+                            className="size-full object-contain hover:underline"
+                            width={287}
+                            height={287}
+                            src={user.avatar}
+                        />
+                    </Link>
+                </div>
+                {loggedUser?.username === user.username && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger
+                            render={
+                                <Button
+                                    size="icon-sm"
+                                    variant="secondary"
+                                    className="absolute right-2 bottom-2 opacity-0 group-hover:opacity-100"
+                                />
+                            }
+                        >
+                            <MaterialSymbolsUploadRounded />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start">
+                            <DropdownMenuItem render={<div />}>
+                                <MaterialSymbolsPerson2OutlineRounded className="mr-2" />
+                                <label htmlFor="avatar-input">
+                                    Оновити аватар
+                                </label>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem render={<div />}>
+                                <MaterialSymbolsImageOutlineRounded className="mr-2" />
+                                <label htmlFor="cover-input">
+                                    Оновити обкладинку
+                                </label>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
+            </div>
             {user.active && (
                 <div className="absolute -right-2 -bottom-2 z-1 size-6 rounded-full border-4 border-success bg-success-foreground" />
             )}

@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { getCollectionOptions } from '@hikka/api';
 
 import { FollowButton } from '@/components/action-buttons';
-import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
@@ -12,6 +11,7 @@ import {
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
 import Card from '@/components/ui/card';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { useParams } from '@/utils/navigation';
 
@@ -26,7 +26,7 @@ const CollectionViewAuthor = () => {
     return (
         <Card>
             <HorizontalCard>
-                <AuthorAvatar user={collection?.author} />
+                <UserAvatarLink story user={collection?.author} size="lg" />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle
                         href={`/u/${collection?.author.username}`}

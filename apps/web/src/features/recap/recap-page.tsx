@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useRef } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, List } from 'lucide-react';
@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useSession } from '@/services/session';
 import { Link } from '@/utils/navigation';
+import { markRecapOpened } from '@/utils/recap-opened';
 
 import { Calendar, Hours, Rhythm, Year } from './activity';
 import Cloth, { StitchField } from './cloth';
@@ -124,6 +125,7 @@ function Story({
         title_of_year: winner,
     } = data;
     const owner = Boolean(ownerReference);
+    useEffect(() => markRecapOpened(username), [username]);
     const minutes = sum(monthly(data));
     const since = data.user?.since;
     const sections: { id: string; label: string; body: ReactNode }[] = [];

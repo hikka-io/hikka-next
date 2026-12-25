@@ -3,7 +3,6 @@ import type { FC } from 'react';
 import { type CollectionResponse, ContentTypeEnum } from '@hikka/api';
 
 import { FollowButton, VoteCommentsFooter } from '@/components/action-buttons';
-import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
@@ -11,6 +10,7 @@ import {
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
@@ -36,11 +36,7 @@ const CollectionCard: FC<Props> = ({ collection, className }) => {
             <HorizontalCard
                 className={cn(CARD_ROWS.author, STRIP_CONTAINER_CLASS_NAME)}
             >
-                <AuthorAvatar
-                    user={collection.author}
-                    className="w-12"
-                    imageClassName="sm:rounded-lg"
-                />
+                <UserAvatarLink story user={collection.author} size="lg" />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle
                         href={`/u/${collection.author.username}`}

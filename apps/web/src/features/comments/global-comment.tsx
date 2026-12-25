@@ -5,7 +5,6 @@ import { ArrowBigUp } from 'lucide-react';
 import type { CommentResponse } from '@hikka/api';
 import { CONTENT_TYPE_LINKS, CONTENT_TYPES } from '@hikka/core';
 
-import AuthorAvatar from '@/components/author-avatar';
 import {
     HorizontalCard,
     HorizontalCardContainer,
@@ -16,6 +15,7 @@ import { MDViewer } from '@/components/markdown';
 import RelativeTime from '@/components/relative-time';
 import { Badge } from '@/components/ui/badge';
 import { StatItem } from '@/components/ui/stat-item';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { Link } from '@/utils/navigation';
 
 type Props = {
@@ -31,7 +31,7 @@ const GlobalComment: FC<Props> = ({ comment, href }) => {
     return (
         <div className="flex size-full flex-col items-start gap-4">
             <HorizontalCard className="w-full gap-3">
-                <AuthorAvatar user={comment.author} className="w-10" />
+                <UserAvatarLink story user={comment.author} />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle href={`/u/${comment.author.username}`}>
                         {comment.author.username}

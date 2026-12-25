@@ -475,9 +475,6 @@ describe('community and contributions', () => {
             host.querySelectorAll('[data-slot="avatar"].rounded-lg'),
         ).toHaveLength(3);
         expect(
-            host.querySelectorAll('[data-slot="avatar-fallback"].rounded-lg'),
-        ).toHaveLength(3);
-        expect(
             Array.from(
                 host.querySelectorAll('.pl-n'),
                 (el) => el.lastChild?.textContent,

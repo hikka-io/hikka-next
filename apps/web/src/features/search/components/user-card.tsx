@@ -3,9 +3,9 @@ import { format } from 'date-fns/format';
 import type { UserResponse } from '@hikka/api';
 import { USER_ROLE } from '@hikka/core';
 
-import PosterCard from '@/components/content-card/poster-card';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
+import UserAvatar from '@/components/user-avatar';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
 
@@ -28,9 +28,7 @@ const UserCard = ({ user, type }: Props) => {
             to={`/u/${user.username}`}
             className="flex w-full items-center gap-4 text-left"
         >
-            <div className="w-12">
-                <PosterCard image={user.avatar} containerRatio={1} />
-            </div>
+            <UserAvatar user={user} size="lg" />
             <div className="flex w-full flex-1 flex-col gap-2">
                 <div className="flex items-center gap-2">
                     <Label className="line-clamp-2 font-bold">

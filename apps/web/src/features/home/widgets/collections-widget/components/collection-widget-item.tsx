@@ -9,9 +9,9 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
 } from '@/components/horizontal-card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { StatItem, StatItemGroup } from '@/components/ui/stat-item';
+import UserAvatar from '@/components/user-avatar';
 import { Link } from '@/utils/navigation';
 
 type Props = {
@@ -42,16 +42,7 @@ const CollectionWidgetItem: FC<Props> = ({ collection }) => {
                     to={`/u/${collection.author.username}`}
                     className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs transition-colors duration-100 hover:text-foreground"
                 >
-                    <Avatar className="size-5 shrink-0 rounded-sm">
-                        <AvatarImage
-                            className="size-5 rounded-sm"
-                            src={collection.author.avatar}
-                        />
-                        <AvatarFallback
-                            className="size-5 rounded-sm text-[10px]"
-                            title={collection.author.username?.[0]}
-                        />
-                    </Avatar>
+                    <UserAvatar user={collection.author} size="xs" />
                     <span className="truncate">
                         {collection.author.username}
                     </span>

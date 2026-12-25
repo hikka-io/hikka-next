@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { userProfileOptions, userReferenceOptions } from '@hikka/api';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserAvatar from '@/components/user-avatar';
 import { Link as TanstackLink } from '@/utils/navigation';
 
 type Props = {
@@ -39,10 +39,11 @@ const Mention: FC<Props> = ({ node }) => {
 
     return (
         <TanstackLink to={`/u/${username}`} className={MENTION_CLASSNAME}>
-            <Avatar className="mr-1 size-5 self-center">
-                <AvatarImage src={user?.avatar} />
-                <AvatarFallback>{username[0]}</AvatarFallback>
-            </Avatar>
+            <UserAvatar
+                user={user ?? { username }}
+                size="xs"
+                className="mr-1 self-center"
+            />
             @{username}
         </TanstackLink>
     );
