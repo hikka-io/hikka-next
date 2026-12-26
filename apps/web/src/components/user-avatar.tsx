@@ -16,23 +16,19 @@ type Props = ComponentProps<'span'> & {
 const SIZES = {
     xs: {
         px: 20,
-        box: 'size-5 rounded-(--avatar-radius-xs) text-[0.625rem]',
-        inner: '',
+        box: 'size-5 [--avatar-radius:var(--avatar-radius-xs)] text-[0.625rem]',
     },
     sm: {
         px: 32,
-        box: 'size-8 rounded-(--avatar-radius-sm) text-xs',
-        inner: '',
+        box: 'size-8 [--avatar-radius:var(--avatar-radius-sm)] text-xs',
     },
     md: {
         px: 40,
-        box: 'size-10 rounded-(--avatar-radius-md) text-sm',
-        inner: 'rounded-[calc(var(--avatar-radius-md)-4px)]',
+        box: 'size-10 [--avatar-radius:var(--avatar-radius-md)] text-sm',
     },
     lg: {
         px: 48,
-        box: 'size-12 rounded-(--avatar-radius-lg) text-base',
-        inner: 'rounded-[calc(var(--avatar-radius-lg)-4px)]',
+        box: 'size-12 [--avatar-radius:var(--avatar-radius-lg)] text-base',
     },
 };
 
@@ -48,13 +44,13 @@ const UserAvatar: FC<Props> = ({
     className,
     ...props
 }) => {
-    const { px, box, inner } = SIZES[size];
+    const { px, box } = SIZES[size];
 
     return (
         <span
             data-slot="avatar"
             className={cn(
-                'relative flex shrink-0 select-none',
+                'relative flex shrink-0 select-none rounded-(--avatar-radius)',
                 box,
                 ring && 'p-1',
                 className,
@@ -64,7 +60,9 @@ const UserAvatar: FC<Props> = ({
             <span
                 className={cn(
                     'flex size-full items-center justify-center overflow-hidden bg-muted font-medium text-muted-foreground uppercase',
-                    ring ? inner : 'rounded-[inherit]',
+                    ring
+                        ? 'rounded-[max(var(--avatar-radius)-4px,var(--avatar-radius)/2)]'
+                        : 'rounded-[inherit]',
                 )}
             >
                 {user?.avatar ? (

@@ -124,7 +124,7 @@ const FeedItem: FC<Props> = ({ item }) => {
             <UserAvatarLink
                 story
                 user={item.author}
-                className="sm:size-12 sm:rounded-(--avatar-radius-lg)"
+                className="sm:size-12 sm:[--avatar-radius:var(--avatar-radius-lg)]"
             />
 
             <div className="flex min-w-0 flex-1 flex-col gap-3">
