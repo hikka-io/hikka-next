@@ -76,8 +76,10 @@ export function RecapHint({
 // As in the profile heatmap, share one popup across hundreds of cells.
 export function useCellHint() {
     const [anchor, setAnchor] = useState<Element | null>(null);
+    const cell = (target: EventTarget | null) =>
+        target instanceof Element ? target.closest('[data-hint]') : null;
     function show(target: EventTarget) {
-        if (target instanceof Element) setAnchor(target.closest('[data-hint]'));
+        setAnchor(cell(target));
     }
     return {
         events: {
@@ -94,8 +96,9 @@ export function useCellHint() {
         tooltip: (
             <Tooltip
                 open={!!anchor}
-                onOpenChange={(open) => {
-                    if (!open) setAnchor(null);
+                onOpenChange={(open, { event }) => {
+                    // The click that ends a tap counts as a press outside the popup.
+                    if (!open && !cell(event.target)) setAnchor(null);
                 }}
             >
                 <TooltipContent
