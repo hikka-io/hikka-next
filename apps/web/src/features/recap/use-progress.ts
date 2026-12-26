@@ -1,4 +1,12 @@
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import {
+    type MouseEvent,
+    type RefObject,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
+
+import { useRouter } from '@/utils/navigation';
 
 import { clamp } from './format';
 
@@ -44,6 +52,39 @@ export function useChapterHash() {
         const top = chapter?.getBoundingClientRect().top ?? Number.NaN;
         if (Math.abs(top - scrollPadding()) < 2) chapter?.scrollIntoView();
     }, []);
+}
+
+export function useChapterLinks() {
+    const router = useRouter();
+    const picked = useRef<HTMLElement>(null);
+    function openChapter(event: MouseEvent, id: string) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+        const chapter = document.getElementById(id);
+        if (!chapter) return;
+        event.preventDefault();
+        picked.current = chapter;
+        chapter.scrollIntoView();
+        chapter.focus({ preventScroll: true });
+        // Back should leave the recap even after several chapter jumps.
+        router.replace('.', {
+            search: true,
+            hash: id,
+            resetScroll: false,
+            hashScrollIntoView: false,
+        });
+    }
+    return {
+        openChapter,
+        onOpenChange(open: boolean) {
+            if (open) picked.current = null;
+        },
+        finalFocus() {
+            // Base UI would otherwise focus the chapter's first button.
+            picked.current?.focus({ preventScroll: true });
+            return !picked.current;
+        },
+    };
 }
 
 function inlineEnd(height: number, viewport: number) {

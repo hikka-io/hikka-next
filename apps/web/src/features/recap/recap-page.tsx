@@ -1,10 +1,4 @@
-import {
-    type MouseEvent,
-    type ReactNode,
-    type RefObject,
-    useEffect,
-    useRef,
-} from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, List } from 'lucide-react';
@@ -26,14 +20,15 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useSession } from '@/services/session';
-import { Link, useRouter } from '@/utils/navigation';
+import { Link } from '@/utils/navigation';
 import { markRecapOpened } from '@/utils/recap-opened';
 
 import { Calendar, Hours, Rhythm, Year } from './activity';
 import Cloth, { StitchField } from './cloth';
 import { Community, Contribution } from './community';
+import CoverActions from './cover-actions';
 import Discussion from './discussion';
-import { ChapterContext, Dot, Folio, ProfileLink } from './elements';
+import { ChapterContext, Folio, ProfileLink } from './elements';
 import {
     completed,
     days,
@@ -50,7 +45,11 @@ import { isRecapUnavailable } from './queries';
 import { Scores } from './scores';
 import Share from './share';
 import type { Recap } from './types';
-import { useChapterHash, useStoryScroll } from './use-progress';
+import {
+    useChapterHash,
+    useChapterLinks,
+    useStoryScroll,
+} from './use-progress';
 import { useRecap } from './use-recap';
 import { useMarkRecapSeen } from './use-recap-seen';
 import Winner from './winner';
@@ -136,6 +135,11 @@ function Story({
     useChapterHash();
     const minutes = sum(monthly(data));
     const since = data.user?.since;
+    // Owners can still read older threads after hiding a recap.
+    const discussion =
+        container && (!hiddenDigest || comment || container.comments_count > 0)
+            ? container
+            : null;
     const sections: { id: string; label: string; body: ReactNode }[] = [];
     const add = (id: string, label: string, body: ReactNode) => {
         sections.push({ id, label, body });
@@ -169,24 +173,22 @@ function Story({
                             titles(completed(data)),
                             minutes && hours(minutes),
                         ]
-                            .filter(Boolean)
-                            .map((value, i) => (
-                                <span
-                                    key={value || i}
-                                    className="inline-flex items-center gap-3"
-                                >
-                                    {i > 0 && <Dot />}
-                                    <span>
-                                        <b>{String(value).split(' ')[0]}</b>{' '}
-                                        {String(value)
-                                            .split(' ')
-                                            .slice(1)
-                                            .join(' ')}
+                            .filter((value): value is string => !!value)
+                            .map((value) => {
+                                const [count, unit] = value.split(' ');
+                                return (
+                                    <span key={value}>
+                                        <b>{count}</b> {unit}
                                     </span>
-                                </span>
-                            ))}
+                                );
+                            })}
                     </p>
-                    <span className="cue" aria-hidden />
+                    <CoverActions
+                        username={username}
+                        owner={owner}
+                        hiddenDigest={hiddenDigest}
+                        comments={discussion?.comments_count}
+                    />
                 </div>
             </div>
         </section>,
@@ -317,13 +319,12 @@ function Story({
             updated={updated}
         />,
     );
-    // A private recap has nobody to talk to, but older threads must stay reachable.
-    if (container && (!hiddenDigest || comment || container.comments_count > 0))
+    if (discussion)
         add(
             'discussion',
             'Обговорення',
             <Discussion
-                slug={container.slug}
+                slug={discussion.slug}
                 username={username}
                 comment={comment}
             />,
@@ -338,7 +339,13 @@ function Story({
                 username={username}
                 ownerReference={ownerReference}
             />
-            <Toaster theme="dark" position="bottom-right" richColors />
+            <Toaster
+                theme="dark"
+                position="top-center"
+                offset={{ top: 'calc(72px + env(safe-area-inset-top))' }}
+                mobileOffset={{ top: 'calc(64px + env(safe-area-inset-top))' }}
+                richColors
+            />
             <main data-immersive ref={main}>
                 {sections.map(({ id, body }, i) => (
                     <div
@@ -401,24 +408,7 @@ function Navigation({
         sections.map((section) => section.id).join(','),
     );
     useMarkRecapSeen(ownerReference, sections[current]?.id);
-    const router = useRouter();
-    const picked = useRef<HTMLElement>(null);
-    // Chapters replace the history entry, so Back leaves the recap at once.
-    function openChapter(event: MouseEvent, id: string) {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-            return;
-        event.preventDefault();
-        const chapter = document.getElementById(id);
-        picked.current = chapter;
-        chapter?.scrollIntoView();
-        chapter?.focus({ preventScroll: true });
-        router.replace('.', {
-            search: true,
-            hash: id,
-            resetScroll: false,
-            hashScrollIntoView: false,
-        });
-    }
+    const { openChapter, onOpenChange, finalFocus } = useChapterLinks();
     return (
         <>
             <header className="hd pt-[env(safe-area-inset-top)]">
@@ -434,12 +424,7 @@ function Navigation({
                             @{username}
                         </Link>
                     </div>
-                    <DropdownMenu
-                        modal={false}
-                        onOpenChange={(open) => {
-                            if (open) picked.current = null;
-                        }}
-                    >
+                    <DropdownMenu modal={false} onOpenChange={onOpenChange}>
                         <DropdownMenuTrigger
                             aria-label="Перейти до розділу"
                             render={
@@ -451,18 +436,16 @@ function Navigation({
                             }
                         >
                             <span className="hd-label truncate">
-                                {sections[current]?.label}
+                                {current === 0
+                                    ? 'Розділи'
+                                    : sections[current]?.label}
                             </span>
                             <List aria-hidden />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                             align="end"
                             className="w-56"
-                            finalFocus={() => {
-                                // Returned, the chapter would pass focus to its first link.
-                                picked.current?.focus({ preventScroll: true });
-                                return !picked.current;
-                            }}
+                            finalFocus={finalFocus}
                         >
                             {sections.map(({ id, label }, i) => (
                                 <DropdownMenuLinkItem

@@ -6,25 +6,19 @@ import {
     useState,
 } from 'react';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link2 } from 'lucide-react';
 import { useInView } from 'react-intersection-observer';
 import { toast } from 'sonner';
 
-import { updateDigestPrivacyMutation } from '@hikka/api';
-import { MUTATION_META_SKIP_ERROR_TOAST, RECAP_NAME } from '@hikka/core';
-
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { writeDigestPrivacy } from '@/utils/api/invalidate-content-state';
 
 import CardCanvas, { type CardSource } from './card-canvas';
 import { CardPager, SaveCardButton } from './card-controls';
 import { type Card, cardNames, recapCards } from './card-list';
 import { clamp } from './format';
 import { CardSkeleton } from './gallery-skeleton';
-import { recapDigestPath } from './queries';
 import { saveCard } from './save-card';
+import { copyRecapLink, RecapVisibility } from './share-controls';
 import { useCardNavigation } from './use-card-navigation';
 import { useProgress } from './use-progress';
 
@@ -44,21 +38,6 @@ export default function Share({ hiddenDigest, ...source }: Props) {
         setRendered((previous) => ({ ...previous, [card]: success }));
         if (!success) toast.error('Не вдалося створити картку.');
     }, []);
-    const client = useQueryClient();
-    const privacy = useMutation({
-        ...updateDigestPrivacyMutation(),
-        meta: MUTATION_META_SKIP_ERROR_TOAST,
-        onSuccess: async (result) => {
-            await writeDigestPrivacy(client, recapDigestPath(username), result);
-            toast.success(
-                result.private
-                    ? 'Підсумки бачиш лише ти.'
-                    : 'Підсумки доступні всім за посиланням і в профілі.',
-            );
-        },
-        onError: () =>
-            toast.error('Не вдалося змінити видимість. Спробуй ще раз.'),
-    });
     const cards = recapCards(data);
     const last = cards.length - 1;
     const position = clamp((progress - 0.05) / 0.9) * last;
@@ -82,16 +61,6 @@ export default function Share({ hiddenDigest, ...source }: Props) {
             `canvas[data-card="${selected}"]`,
         );
         saveCard(canvas, selected);
-    }
-    async function copy() {
-        try {
-            await navigator.clipboard.writeText(
-                location.origin + location.pathname,
-            );
-            toast.success('Посилання скопійовано.');
-        } catch {
-            toast.error('Скопіюй адресу сторінки з браузера.');
-        }
     }
     return (
         <section className="sh" ref={ref}>
@@ -174,7 +143,11 @@ export default function Share({ hiddenDigest, ...source }: Props) {
                             onClick={save}
                         />
                         {!hiddenDigest && (
-                            <Button variant="outline" size="md" onClick={copy}>
+                            <Button
+                                variant="outline"
+                                size="md"
+                                onClick={copyRecapLink}
+                            >
                                 <Link2 aria-hidden />
                                 <span>
                                     Копіювати{' '}
@@ -186,34 +159,10 @@ export default function Share({ hiddenDigest, ...source }: Props) {
                         )}
                     </div>
                     {owner && (
-                        <label
-                            htmlFor="recap-public"
-                            className="inline-flex items-center gap-3 text-pretty"
-                        >
-                            <Switch
-                                id="recap-public"
-                                aria-describedby="recap-public-hint"
-                                checked={!hiddenDigest}
-                                disabled={privacy.isPending}
-                                onCheckedChange={(checked) =>
-                                    privacy.mutate({
-                                        path: { name: RECAP_NAME },
-                                        body: { private: !checked },
-                                    })
-                                }
-                            />
-                            <span className="flex flex-col gap-0.5">
-                                <span className="text-foreground">
-                                    Зробити підсумки публічними
-                                </span>
-                                <small
-                                    id="recap-public-hint"
-                                    className="text-muted-foreground text-xs"
-                                >
-                                    Через посилання, профіль і аватар у дописах
-                                </small>
-                            </span>
-                        </label>
+                        <RecapVisibility
+                            username={username}
+                            hiddenDigest={hiddenDigest}
+                        />
                     )}
                 </div>
             </div>

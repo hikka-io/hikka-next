@@ -1447,7 +1447,7 @@ describe('scores', () => {
     });
 });
 
-function seedRecapPage(isPrivate: boolean) {
+function seedRecapPage(isPrivate: boolean, comments: number | null = 0) {
     client.setQueryData(userProfileOptions({ path: { username } }).queryKey, {
         username,
         reference: 'reader-id',
@@ -1465,11 +1465,14 @@ function seedRecapPage(isPrivate: boolean) {
     client.setQueryData(recapOptions(username).queryKey, {
         name: RECAP_NAME,
         private: isPrivate,
-        container: {
-            container_type: 'year_summary',
-            comments_count: 0,
-            slug: 'container-id',
-        },
+        container:
+            comments === null
+                ? null
+                : {
+                      container_type: 'year_summary',
+                      comments_count: comments,
+                      slug: 'container-id',
+                  },
         created: 1,
         updated: 2,
         data: { version: 2, status: { anime: { completed: 5 } } },
@@ -1484,8 +1487,51 @@ describe('recap navigation', () => {
             seedRecapPage(isPrivate);
             await mount(<RecapPage username={username} />);
             expect(!!host.querySelector('#discussion')).toBe(!isPrivate);
+            expect(!!host.querySelector('#start a[href="#discussion"]')).toBe(
+                !isPrivate,
+            );
+            expect(host.querySelector('#start')?.textContent).toContain(
+                isPrivate ? 'Показувати всім' : 'Обговорити',
+            );
         },
     );
+
+    it('omits the discussion shortcut if the recap has no comment container', async () => {
+        seedRecapPage(false, null);
+        await mount(<RecapPage username={username} />);
+        expect(host.querySelector('#start a[href="#discussion"]')).toBeNull();
+        expect(host.querySelector('#start')?.textContent).toContain(
+            'Поділитися',
+        );
+    });
+
+    it('links to existing comments even after the owner hides the recap', async () => {
+        viewer.user = { username, reference: 'reader-id' };
+        seedRecapPage(true, 12);
+        await mount(<RecapPage username={username} />);
+        expect(
+            host.querySelector('#start a[href="#discussion"]')?.textContent,
+        ).toContain('12');
+        expect(host.querySelector('#discussion')).toBeTruthy();
+    });
+
+    it('puts the discussion first for visitors and jumps with focus in the same history entry', async () => {
+        Element.prototype.scrollIntoView = () => {};
+        replace.mockClear();
+        seedRecapPage(false, 3);
+        await mount(<RecapPage username={username} />);
+        const link = host.querySelector<HTMLAnchorElement>(
+            '.hero-actions > :first-child',
+        );
+        expect(link?.getAttribute('href')).toBe('#discussion');
+        expect(link?.getAttribute('aria-label')).toBe('3 коментарі');
+        await act(async () => link?.click());
+        expect(document.activeElement?.id).toBe('discussion');
+        expect(replace).toHaveBeenCalledExactlyOnceWith(
+            '.',
+            expect.objectContaining({ hash: 'discussion' }),
+        );
+    });
 
     it('keeps a linked thread reachable on a private recap', async () => {
         viewer.user = { username, reference: 'reader-id' };
@@ -1675,6 +1721,141 @@ describe('recap navigation', () => {
 });
 
 describe('recap sharing', () => {
+    const coverSwitch = () =>
+        host.querySelector<HTMLElement>('#start [role="switch"]');
+    const gallerySwitch = () =>
+        host.querySelector<HTMLElement>('#share [role="switch"]');
+
+    it('lets visitors copy the public link or reach cards without visibility controls', async () => {
+        const fetcher = vi.fn();
+        vi.stubGlobal('fetch', fetcher);
+        const writeText = vi.fn(async () => {});
+        vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+        seedRecapPage(false);
+        await mount(<RecapPage username={username} />);
+        expect(coverSwitch()).toBeNull();
+        expect(gallerySwitch()).toBeNull();
+        await act(async () =>
+            host.querySelector<HTMLButtonElement>('#start button')?.click(),
+        );
+        expect(
+            document.querySelector('[role="menuitem"][href="#share"]'),
+        ).toBeTruthy();
+        const copy = [
+            ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+        ].find((el) => el.textContent.includes('Копіювати'));
+        await act(async () => copy?.click());
+        expect(writeText).toHaveBeenCalledExactlyOnceWith(
+            location.origin + location.pathname,
+        );
+        expect(fetcher).not.toHaveBeenCalled();
+    });
+
+    it('lets owners go straight to their cards without publishing', async () => {
+        const fetcher = vi.fn();
+        vi.stubGlobal('fetch', fetcher);
+        Element.prototype.scrollIntoView = () => {};
+        replace.mockClear();
+        viewer.user = { username, reference: 'reader-id' };
+        seedRecapPage(true);
+        await mount(<RecapPage username={username} />);
+        expect(
+            host.querySelector('#start button[aria-label="Поділитися"]'),
+        ).toBeNull();
+        await act(async () =>
+            host
+                .querySelector<HTMLAnchorElement>('#start a[href="#share"]')
+                ?.click(),
+        );
+        expect(document.activeElement?.id).toBe('share');
+        expect(replace).toHaveBeenCalledExactlyOnceWith(
+            '.',
+            expect.objectContaining({ hash: 'share' }),
+        );
+        expect(fetcher).not.toHaveBeenCalled();
+    });
+
+    it('locks both switches while publishing and only shows sharing and comments on success', async () => {
+        let publish: () => void;
+        const fetcher = vi.fn(
+            () =>
+                new Promise<Response>((resolve) => {
+                    publish = () => resolve(Response.json({ private: false }));
+                }),
+        );
+        vi.stubGlobal('fetch', fetcher);
+        viewer.user = { username, reference: 'reader-id' };
+        seedRecapPage(true);
+        await mount(<RecapPage username={username} />);
+        const top = coverSwitch();
+        const end = gallerySwitch();
+        expect(top?.id).not.toBe(end?.id);
+        expect(top?.getAttribute('aria-checked')).toBe('false');
+        await act(async () => top?.click());
+        await vi.waitFor(() => {
+            expect(top?.getAttribute('aria-disabled')).toBe('true');
+            expect(end?.getAttribute('aria-disabled')).toBe('true');
+        });
+        expect(host.textContent).not.toContain('Копіювати посилання');
+        expect(host.querySelector('#discussion')).toBeNull();
+        await act(async () => end?.click());
+        expect(fetcher).toHaveBeenCalledTimes(1);
+        await act(async () => publish());
+        await vi.waitFor(() => {
+            expect(top?.getAttribute('aria-checked')).toBe('true');
+            expect(end?.getAttribute('aria-checked')).toBe('true');
+        });
+        expect(host.querySelector('#start a[href="#discussion"]')).toBeTruthy();
+        expect(
+            host.querySelector('#start button[aria-label="Поділитися"]'),
+        ).toBeTruthy();
+        expect(host.querySelector('#share')?.textContent).toContain(
+            'Копіювати посилання',
+        );
+        expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides the share link and updates both switches when the owner makes the recap private from the cover', async () => {
+        const fetcher = vi.fn(async (_request: Request) =>
+            Response.json({ private: true }),
+        );
+        vi.stubGlobal('fetch', fetcher);
+        viewer.user = { username, reference: 'reader-id' };
+        seedRecapPage(false);
+        await mount(<RecapPage username={username} />);
+        expect(coverSwitch()?.getAttribute('aria-checked')).toBe('true');
+        await act(async () => coverSwitch()?.click());
+        await vi.waitFor(() =>
+            expect(gallerySwitch()?.getAttribute('aria-checked')).toBe('false'),
+        );
+        expect(await fetcher.mock.calls[0][0].json()).toEqual({
+            private: true,
+        });
+        expect(coverSwitch()?.getAttribute('aria-checked')).toBe('false');
+        expect(
+            host.querySelector('#start button[aria-label="Поділитися"]'),
+        ).toBeNull();
+        expect(host.textContent).not.toContain('Копіювати посилання');
+        expect(host.querySelector('#discussion')).toBeNull();
+    });
+
+    it('keeps both controls private when publication fails', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => new Response(null, { status: 503 })),
+        );
+        viewer.user = { username, reference: 'reader-id' };
+        seedRecapPage(true);
+        await mount(<RecapPage username={username} />);
+        await act(async () => coverSwitch()?.click());
+        await vi.waitFor(() => expect(client.isMutating()).toBe(0));
+        expect(coverSwitch()?.hasAttribute('data-disabled')).toBe(false);
+        expect(coverSwitch()?.getAttribute('aria-checked')).toBe('false');
+        expect(gallerySwitch()?.getAttribute('aria-checked')).toBe('false');
+        expect(document.body.textContent).not.toContain('Копіювати посилання');
+        expect(host.querySelector('#discussion')).toBeNull();
+    });
+
     it('keeps the recap private through the final chapter and withholds cached data from visitors', async ({
         onTestFinished,
     }) => {
