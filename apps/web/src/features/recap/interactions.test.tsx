@@ -15,7 +15,7 @@ import { ReviewStatsCard } from '@/features/comments';
 import * as animeThemes from '@/utils/api/anime-themes';
 import { QUERY_CLIENT_DEFAULTS } from '@/utils/api/query-defaults';
 
-import { Calendar, Hours } from './activity';
+import { Calendar, Hours, Rhythm } from './activity';
 import { Community, Contribution } from './community';
 import Gems from './gems';
 import { Franchises, Taste, Together } from './interests';
@@ -170,6 +170,60 @@ describe('watch time', () => {
         });
         expect(document.activeElement).toBe(months[1]);
         expect(months[1].getAttribute('aria-label')).toContain('1 год 40 хв');
+    });
+});
+
+describe('rhythm', () => {
+    it('counts crosses against the busiest hour, not the busiest weekday cell', async () => {
+        const heatmap = Array.from({ length: 7 }, (_, weekday) =>
+            Array.from({ length: 24 }, (_, hour) => {
+                if (hour === 12) return 10;
+                if (hour === 16 && weekday === 6) return 35;
+                return hour === 3 && weekday === 2 ? 1 : 0;
+            }),
+        );
+        await mount(<Rhythm heatmap={heatmap} night={0.01} />);
+        const rays = Array.from(host.querySelectorAll('.ray'));
+        const crosses = rays.map(
+            (ray) => ray.querySelectorAll('g[stroke]').length,
+        );
+
+        expect(rays).toHaveLength(24);
+        expect([crosses[3], crosses[12], crosses[16], crosses[0]]).toEqual([
+            1, 9, 5, 0,
+        ]);
+        expect(rays.map((ray) => ray.hasAttribute('data-peak'))).toEqual(
+            rays.map((_, hour) => hour === 12),
+        );
+        expect(host.querySelector('.rt-c')?.textContent).toBe('12:00Пік, 66%');
+        expect(host.querySelector('.rt-l b')?.textContent).toBe('12:00, 66%');
+        expect(rays[16].getAttribute('data-hint')).toBe(
+            '16:00, 35 змін. Найактивніший день: неділя',
+        );
+        expect(rays[0].getAttribute('data-hint')).toBe('00:00, 0 змін');
+
+        const tap = (target: Element) =>
+            act(async () => {
+                for (const type of ['pointerdown', 'pointerup', 'click'])
+                    target.dispatchEvent(
+                        new PointerEvent(type, {
+                            bubbles: true,
+                            pointerType: 'touch',
+                        }),
+                    );
+            });
+        const shown = () =>
+            document.querySelector('[role="tooltip"]')?.textContent;
+        await tap(rays[16]);
+        expect(shown()).toContain('16:00');
+        await tap(rays[3]);
+        expect(shown()).toContain('03:00');
+        await act(async () =>
+            document.body.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+            ),
+        );
+        await vi.waitFor(() => expect(shown()).toBeFalsy());
     });
 });
 

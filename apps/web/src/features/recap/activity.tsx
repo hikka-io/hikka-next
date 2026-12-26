@@ -517,25 +517,34 @@ const weekdays = [
     'субота',
     'неділя',
 ];
+const busiestDay = (counts: number[]) =>
+    weekdays[counts.indexOf(Math.max(...counts))];
 const hourLabel = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
 
 // Only the seven stitches under the moving hand need a new draw.
+const RAY_LENGTH = 9;
+const rayLength = (count: number, max: number) =>
+    count && Math.max(1, Math.round((count / max) * RAY_LENGTH));
+
 const RhythmHour = memo(function RhythmHour({
     hour,
-    heatmap,
-    max,
+    length,
+    peak,
+    hint,
     progress,
 }: {
     hour: number;
-    heatmap: number[][];
-    max: number;
+    length: number;
+    peak: boolean;
+    hint: string;
     progress: number;
 }) {
+    const angle = hour * 15 + 7.5;
     return (
-        <g transform={`rotate(${hour * 15})`}>
+        <>
             {hour % 3 === 0 && (
                 <text
-                    transform={`translate(0 -143) rotate(${-hour * 15})`}
+                    transform={`rotate(${hour * 15}) translate(0 -143) rotate(${-hour * 15})`}
                     textAnchor="middle"
                     dominantBaseline="middle"
                     fontSize="8"
@@ -544,47 +553,54 @@ const RhythmHour = memo(function RhythmHour({
                     {hourLabel(hour)}
                 </text>
             )}
-            {heatmap.map((row, weekday) => {
-                const f = Math.sqrt(row[hour] / (max || 1));
-                const amount = row[hour] > 0 ? progress : 0;
-                const r = 2 + f * 3;
-                return (
-                    <g
-                        key={weekdays[weekday]}
-                        transform={`rotate(7.5) translate(0 ${-45 - 11 * weekday}) rotate(${-hour * 15 - 7.5})`}
-                        data-hint={`${weekdays[weekday]}, ${hourLabel(hour)}, ${changes(row[hour])}`}
-                    >
-                        <circle r="5" fill="transparent" />
-                        {amount ? (
-                            <g
-                                strokeWidth={1.3 + f * 0.7}
-                                strokeLinecap="round"
-                                stroke="var(--pink)"
-                                opacity={0.45 + f * 0.55}
-                            >
-                                <path
-                                    d={`M-${r} ${r}L${r} -${r}`}
-                                    opacity=".62"
-                                    pathLength="1"
-                                    strokeDasharray="1"
-                                    strokeDashoffset={clamp(1 - amount * 2)}
-                                />
-                                {amount > 0.5 && (
+            <g
+                className="ray"
+                data-hint={hint}
+                data-peak={peak || undefined}
+                transform={`rotate(${angle})`}
+            >
+                {Array.from({ length: RAY_LENGTH }, (_, i) => {
+                    const amount = clamp(progress * length - i);
+                    const radius = 44 + 8.6 * i;
+                    return (
+                        <g
+                            // biome-ignore lint/suspicious/noArrayIndexKey: a cross is its place in the ray
+                            key={i}
+                            transform={`translate(0 ${-radius}) rotate(${-angle})`}
+                        >
+                            <circle r={radius * 0.13} fill="transparent" />
+                            {amount ? (
+                                <g
+                                    strokeWidth="1.6"
+                                    strokeLinecap="round"
+                                    stroke="var(--pink)"
+                                >
                                     <path
-                                        d={`M-${r} -${r}L${r} ${r}`}
+                                        d="M-2.7 2.7L2.7 -2.7"
+                                        opacity=".62"
                                         pathLength="1"
                                         strokeDasharray="1"
-                                        strokeDashoffset={clamp(2 - amount * 2)}
+                                        strokeDashoffset={clamp(1 - amount * 2)}
                                     />
-                                )}
-                            </g>
-                        ) : (
-                            <circle r="1" fill="var(--line2)" />
-                        )}
-                    </g>
-                );
-            })}
-        </g>
+                                    {amount > 0.5 && (
+                                        <path
+                                            d="M-2.7 -2.7L2.7 2.7"
+                                            pathLength="1"
+                                            strokeDasharray="1"
+                                            strokeDashoffset={clamp(
+                                                2 - amount * 2,
+                                            )}
+                                        />
+                                    )}
+                                </g>
+                            ) : (
+                                <circle r="1" fill="var(--line2)" />
+                            )}
+                        </g>
+                    );
+                })}
+            </g>
+        </>
     );
 });
 
@@ -597,13 +613,18 @@ export function Rhythm({
 }) {
     const { ref, progress } = useProgress();
     const hint = useCellHint();
-    const all = heatmap.flat(),
-        max = Math.max(...all),
-        peak = all.indexOf(max);
     const totals = heatmap.map(sum),
         byHour = heatmap[0].map((_, i) => sum(heatmap.map((row) => row[i])));
+    const max = Math.max(...byHour),
+        peak = byHour.indexOf(max);
+    function share(hour: number) {
+        const value = byHour[hour] / (sum(totals) || 1);
+        return value > 0 && value < 0.01
+            ? '<1%'
+            : percent(Math.round(value * 100) / 100);
+    }
     const sweep = clamp((progress - 0.05) / 0.8);
-    const hour = sweep === 1 ? peak % 24 : Math.floor(sweep * 24);
+    const hour = sweep === 1 ? peak : Math.floor(sweep * 24);
     return (
         <section ref={ref} className={sweep === 1 ? 'rt done' : 'rt'}>
             <div className="stage rt-stage">
@@ -619,8 +640,7 @@ export function Rhythm({
                             <li>
                                 <span>Пік активності</span>
                                 <b>
-                                    {weekdays[Math.floor(peak / 24)]},{' '}
-                                    {hourLabel(peak % 24)}
+                                    {hourLabel(peak)}, {share(peak)}
                                 </b>
                             </li>
                             <li>
@@ -633,19 +653,12 @@ export function Rhythm({
                             </li>
                             <li>
                                 <span>Найактивніший день</span>
-                                <b>
-                                    {
-                                        weekdays[
-                                            totals.indexOf(Math.max(...totals))
-                                        ]
-                                    }
-                                </b>
+                                <b>{busiestDay(totals)}</b>
                             </li>
                         </ul>
                         <p className="how">
-                            Кола показують дні тижня від понеділка в центрі до
-                            неділі на краю. Що більший хрестик, то більше змін
-                            за цю годину.
+                            Промені показують години доби. Що більше хрестиків,
+                            то більше змін за цю годину.
                         </p>
                     </div>
                     <figure className="rt-f" data-inline="">
@@ -653,7 +666,7 @@ export function Rhythm({
                             {...hint.events}
                             viewBox="-155 -155 310 310"
                             role="img"
-                            aria-label="Зміни у списках за днями й годинами"
+                            aria-label="Зміни у списках за годинами доби"
                         >
                             <g
                                 fill="none"
@@ -684,12 +697,18 @@ export function Rhythm({
                                     />
                                 )}
                             </g>
-                            {byHour.map((_, i) => (
+                            {byHour.map((count, i) => (
                                 <RhythmHour
                                     key={hourLabel(i)}
                                     hour={i}
-                                    heatmap={heatmap}
-                                    max={max}
+                                    length={rayLength(count, max)}
+                                    peak={!!count && i === peak}
+                                    hint={
+                                        `${hourLabel(i)}, ${changes(count)}` +
+                                        (count
+                                            ? `. Найактивніший день: ${busiestDay(heatmap.map((row) => row[i]))}`
+                                            : '')
+                                    }
                                     progress={clamp(sweep * 24 - i)}
                                 />
                             ))}
@@ -710,11 +729,8 @@ export function Rhythm({
                         <div className="rt-c" aria-hidden>
                             <b>{hourLabel(hour)}</b>
                             <span>
-                                {sweep === 1
-                                    ? `Пік, ${weekdays[Math.floor(peak / 24)]}`
-                                    : percent(
-                                          byHour[hour] / (sum(totals) || 1),
-                                      )}
+                                {sweep === 1 && 'Пік, '}
+                                {share(hour)}
                             </span>
                         </div>
                     </figure>
