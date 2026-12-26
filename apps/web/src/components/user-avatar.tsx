@@ -1,4 +1,4 @@
-import type { ComponentProps, FC } from 'react';
+import { type ComponentProps, type FC, useState } from 'react';
 
 import type { UserResponse } from '@hikka/api';
 
@@ -45,6 +45,8 @@ const UserAvatar: FC<Props> = ({
     ...props
 }) => {
     const { px, box } = SIZES[size];
+    const [failed, setFailed] = useState<string>();
+    const avatar = user?.avatar === failed ? undefined : user?.avatar;
 
     return (
         <span
@@ -58,6 +60,12 @@ const UserAvatar: FC<Props> = ({
             {...props}
         >
             <span
+                // A picture that failed before hydration fires no error event.
+                ref={(frame) => {
+                    const image = frame?.querySelector('img');
+                    if (image?.complete && !image.naturalWidth)
+                        setFailed(avatar);
+                }}
                 className={cn(
                     'flex size-full items-center justify-center overflow-hidden bg-muted font-medium text-muted-foreground uppercase',
                     ring
@@ -65,13 +73,14 @@ const UserAvatar: FC<Props> = ({
                         : 'rounded-[inherit]',
                 )}
             >
-                {user?.avatar ? (
+                {avatar ? (
                     <Image
-                        src={user.avatar}
+                        src={avatar}
                         alt=""
                         width={px}
                         height={px}
                         loading="lazy"
+                        onError={() => setFailed(avatar)}
                         className="size-full! max-h-full! max-w-full! object-cover"
                     />
                 ) : (

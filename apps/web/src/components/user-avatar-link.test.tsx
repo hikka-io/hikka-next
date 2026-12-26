@@ -8,6 +8,7 @@ import { RECAP_NAME } from '@hikka/core';
 
 import { markRecapOpened } from '@/utils/recap-opened';
 
+import UserAvatar from './user-avatar';
 import UserAvatarLink from './user-avatar-link';
 
 vi.mock('@/utils/navigation', () => ({
@@ -20,6 +21,32 @@ const author = (flags?: string[], username = 'Reader') => ({
     username,
     avatar: 'https://example.test/a.png',
     flags,
+});
+
+describe('UserAvatar', () => {
+    it('shows the initial when the picture fails, and tries a new picture', async () => {
+        vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+        const host = document.createElement('div');
+        const root = createRoot(host);
+        const show = (avatar: string) =>
+            act(async () =>
+                root.render(
+                    <UserAvatar user={{ username: 'Reader', avatar }} />,
+                ),
+            );
+
+        await show('https://example.test/a.png');
+        await act(async () =>
+            host.querySelector('img')?.dispatchEvent(new Event('error')),
+        );
+        expect(host.querySelector('img')).toBeNull();
+        expect(host.textContent).toBe('R');
+
+        await show('https://example.test/b.png');
+        expect(host.querySelector('img')).not.toBeNull();
+        await act(async () => root.unmount());
+        vi.unstubAllGlobals();
+    });
 });
 
 describe('UserAvatarLink', () => {

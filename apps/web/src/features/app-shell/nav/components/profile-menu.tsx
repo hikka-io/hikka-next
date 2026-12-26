@@ -33,6 +33,7 @@ const ProfileMenu = () => {
                         variant="ghost"
                         size="md"
                         className="relative size-10 rounded-md"
+                        aria-label="Меню профілю"
                     />
                 }
             >
