@@ -96,7 +96,11 @@ const PersonTooltipSkeleton: FC = () => (
                 />
                 <div className="flex gap-2">
                     {range(0, PREVIEW_THUMB_COUNT).map((index) => (
-                        <Poster key={index} className="w-10 shrink-0" />
+                        <Poster
+                            key={index}
+                            className="w-10 shrink-0"
+                            rounded="rounded-(--base-radius)"
+                        />
                     ))}
                 </div>
             </div>
