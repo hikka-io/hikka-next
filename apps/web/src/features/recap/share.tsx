@@ -192,6 +192,7 @@ export default function Share({ hiddenDigest, ...source }: Props) {
                         >
                             <Switch
                                 id="recap-public"
+                                aria-describedby="recap-public-hint"
                                 checked={!hiddenDigest}
                                 disabled={privacy.isPending}
                                 onCheckedChange={(checked) =>
@@ -201,7 +202,17 @@ export default function Share({ hiddenDigest, ...source }: Props) {
                                     })
                                 }
                             />
-                            Показувати підсумки у профілі та за посиланням
+                            <span className="flex flex-col gap-0.5">
+                                <span className="text-foreground">
+                                    Зробити підсумки публічними
+                                </span>
+                                <small
+                                    id="recap-public-hint"
+                                    className="text-muted-foreground text-xs"
+                                >
+                                    Через посилання, профіль і аватар у дописах
+                                </small>
+                            </span>
                         </label>
                     )}
                 </div>

@@ -1,4 +1,10 @@
-import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
+import {
+    type MouseEvent,
+    type ReactNode,
+    type RefObject,
+    useEffect,
+    useRef,
+} from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, List } from 'lucide-react';
@@ -20,7 +26,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useSession } from '@/services/session';
-import { Link } from '@/utils/navigation';
+import { Link, useRouter } from '@/utils/navigation';
 import { markRecapOpened } from '@/utils/recap-opened';
 
 import { Calendar, Hours, Rhythm, Year } from './activity';
@@ -43,7 +49,7 @@ import PersonaChapter from './persona';
 import { Scores } from './scores';
 import Share from './share';
 import type { Recap } from './types';
-import { useStoryScroll } from './use-progress';
+import { useChapterHash, useStoryScroll } from './use-progress';
 import { useRecap } from './use-recap';
 import { useMarkRecapSeen } from './use-recap-seen';
 import Winner from './winner';
@@ -126,6 +132,7 @@ function Story({
     } = data;
     const owner = Boolean(ownerReference);
     useEffect(() => markRecapOpened(username), [username]);
+    useChapterHash();
     const minutes = sum(monthly(data));
     const since = data.user?.since;
     const sections: { id: string; label: string; body: ReactNode }[] = [];
@@ -333,7 +340,12 @@ function Story({
             <Toaster theme="dark" position="bottom-right" richColors />
             <main data-immersive ref={main}>
                 {sections.map(({ id, body }, i) => (
-                    <div key={id} id={id}>
+                    <div
+                        key={id}
+                        id={id}
+                        tabIndex={-1}
+                        className="outline-none"
+                    >
                         <ChapterContext.Provider value={i}>
                             {body}
                         </ChapterContext.Provider>
@@ -388,6 +400,22 @@ function Navigation({
         sections.map((section) => section.id).join(','),
     );
     useMarkRecapSeen(ownerReference, sections[current]?.id);
+    const router = useRouter();
+    // Chapters replace the history entry, so Back leaves the recap at once.
+    function openChapter(event: MouseEvent, id: string) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+        event.preventDefault();
+        const chapter = document.getElementById(id);
+        chapter?.scrollIntoView();
+        chapter?.focus({ preventScroll: true });
+        router.replace('.', {
+            search: true,
+            hash: id,
+            resetScroll: false,
+            hashScrollIntoView: false,
+        });
+    }
     return (
         <>
             <header className="hd pt-[env(safe-area-inset-top)]">
@@ -403,7 +431,7 @@ function Navigation({
                             @{username}
                         </Link>
                     </div>
-                    <DropdownMenu>
+                    <DropdownMenu modal={false}>
                         <DropdownMenuTrigger
                             aria-label="Перейти до розділу"
                             render={
@@ -424,6 +452,8 @@ function Navigation({
                                 <DropdownMenuLinkItem
                                     key={id}
                                     href={`#${id}`}
+                                    closeOnClick
+                                    onClick={(event) => openChapter(event, id)}
                                     aria-current={
                                         i === current ? 'location' : undefined
                                     }
@@ -446,6 +476,7 @@ function Navigation({
                     <Tooltip key={id}>
                         <TooltipTrigger
                             render={<a href={`#${id}`} aria-label={label} />}
+                            onClick={(event) => openChapter(event, id)}
                             aria-current={
                                 current === i ? 'location' : undefined
                             }

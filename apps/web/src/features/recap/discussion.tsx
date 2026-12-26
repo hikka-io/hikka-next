@@ -45,6 +45,7 @@ export default function Discussion({ slug, username, comment }: Props) {
                         <CommentList
                             key={comment}
                             hideTitle
+                            sectionId="discussion"
                             slug={slug}
                             content_type={ContentTypeEnum.CONTAINER}
                             contentTitle={`Підсумки 2026 · @${username}`}

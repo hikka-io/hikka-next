@@ -44,10 +44,12 @@ vi.mock('@/components/content-card/tooltips', () => ({
     UserTooltip: ({ children }: { children: ReactNode }) => children,
 }));
 
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('@/utils/navigation', () => ({
     Link: ({ to, ...props }: ComponentProps<'a'> & { to: string }) => (
         <a href={to} {...props} />
     ),
+    useRouter: () => ({ replace }),
 }));
 
 let host: HTMLElement;
@@ -472,7 +474,7 @@ describe('community and contributions', () => {
             />,
         );
         expect(
-            host.querySelectorAll('[data-slot="avatar"].rounded-lg'),
+            host.querySelectorAll('[data-slot="avatar"].size-12'),
         ).toHaveLength(3);
         expect(
             Array.from(
@@ -1502,6 +1504,87 @@ describe('recap navigation', () => {
         expect(await scroll(600)).toBe(true);
         expect(await scroll(0)).toBe(false);
         expect(recap.classList.contains('scrolled')).toBe(false);
+    });
+
+    it('jumps between chapters without adding history entries', async () => {
+        const jumps: string[] = [];
+        Element.prototype.scrollIntoView = function () {
+            jumps.push(this.id);
+        };
+        replace.mockClear();
+        seedRecapPage(false);
+        await mount(<RecapPage username={username} />);
+        const link = host.querySelector<HTMLElement>('.rail a[href="#share"]');
+        const click = (init?: MouseEventInit) => {
+            const event = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                ...init,
+            });
+            link?.dispatchEvent(event);
+            return event;
+        };
+
+        expect(click().defaultPrevented).toBe(true);
+        expect(jumps).toEqual(['share']);
+        expect(document.activeElement?.id).toBe('share');
+        expect(replace).toHaveBeenCalledExactlyOnceWith(
+            '.',
+            expect.objectContaining({ hash: 'share', search: true }),
+        );
+
+        expect(click({ metaKey: true }).defaultPrevented).toBe(false);
+        expect(replace).toHaveBeenCalledOnce();
+    });
+
+    it('closes the chapter menu once a chapter is picked', async () => {
+        Element.prototype.scrollIntoView = () => {};
+        seedRecapPage(false);
+        await mount(<RecapPage username={username} />);
+        await act(async () =>
+            host.querySelector<HTMLElement>('.hd-menu')?.click(),
+        );
+        const item = document.querySelector<HTMLElement>(
+            '[role="menuitem"][href="#share"]',
+        );
+        expect(item).toBeTruthy();
+        await act(async () => item?.click());
+        await vi.waitFor(() =>
+            expect(document.querySelector('[role="menu"]')).toBeNull(),
+        );
+    });
+
+    it('lands a chapter link where its chart is fully drawn', async ({
+        onTestFinished,
+    }) => {
+        vi.stubGlobal('innerHeight', 1000);
+        vi.stubGlobal('matchMedia', () => ({
+            matches: false,
+            addEventListener() {},
+            removeEventListener() {},
+        }));
+        const rects = vi
+            .spyOn(Element.prototype, 'getBoundingClientRect')
+            .mockImplementation(function (this: Element) {
+                return this.hasAttribute('data-inline')
+                    ? new DOMRect(0, 900, 300, 200)
+                    : new DOMRect(0, 0, 300, 1200);
+            });
+        onTestFinished(() => rects.mockRestore());
+        await mount(
+            <main>
+                <div id="hours">
+                    <Hours
+                        data={Object.assign({}, data, {
+                            time: { anime_by_month: Array(12).fill(600) },
+                        })}
+                    />
+                </div>
+            </main>,
+        );
+        expect(
+            host.querySelector<HTMLElement>('#hours')?.style.scrollMarginTop,
+        ).toBe('-220px');
     });
 });
 

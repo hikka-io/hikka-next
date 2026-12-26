@@ -48,6 +48,8 @@ type Props = {
     preview?: boolean;
     /** The page heading already names the list (comments pages). */
     hideTitle?: boolean;
+    /** Id of the section holding the list, to return to after logging in. */
+    sectionId?: string;
     className?: string;
     contentTitle?: string;
     commentType?: CommentTypeEnum;
@@ -62,6 +64,7 @@ const CommentList: FC<Props> = ({
     comment_reference,
     preview,
     hideTitle,
+    sectionId,
     className,
     contentTitle,
     commentType: controlledCommentType,
@@ -239,6 +242,7 @@ const CommentList: FC<Props> = ({
                             description="Увійдіть у свій акаунт, щоб залишити коментар"
                             action={
                                 <LoginButton
+                                    returnTo={sectionId}
                                     variant="default"
                                     size="md"
                                     className="w-full lg:w-auto"

@@ -25,8 +25,29 @@ export function revealProgress(top: number, height: number, viewport: number) {
 // Leave the top of long charts in view even when their captions wrap.
 export function inlineProgress(top: number, height: number, viewport: number) {
     const start = viewport * 0.96;
-    const end = Math.max(viewport * 0.58, viewport * 0.88 - height);
-    return clamp((start - top) / (start - end));
+    return clamp((start - top) / (start - inlineEnd(height, viewport)));
+}
+
+function scrollPadding() {
+    return (
+        Number.parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0
+    );
+}
+
+// The browser follows a hash before the chapters are measured. Repeat the
+// jump unless the reader is already somewhere else, as after a reload.
+export function useChapterHash() {
+    useEffect(() => {
+        const chapter = document.getElementById(location.hash.slice(1));
+        const top = chapter?.getBoundingClientRect().top ?? Number.NaN;
+        if (Math.abs(top - scrollPadding()) < 2) chapter?.scrollIntoView();
+    }, []);
+}
+
+function inlineEnd(height: number, viewport: number) {
+    return Math.max(viewport * 0.58, viewport * 0.88 - height);
 }
 
 // Keep a reading interval at the end of every pinned scene. Navigation and
@@ -200,6 +221,24 @@ export function useProgress(staticProgress = 1) {
         let width = innerWidth;
         let height = storyHeight(main);
         let distance = 0;
+        // A link to the chapter lands where its reveal is complete, so it never
+        // opens on empty charts and zeros. Carousels start at their first card.
+        function setLanding(section: HTMLElement, target: Element | null) {
+            const chapter = section.closest<HTMLElement>('main > [id]');
+            if (!chapter || !staticProgress) return;
+            const top = section.getBoundingClientRect().top;
+            let offset = 0;
+            if (pinned) {
+                const { start, length } = storyRange(distance, height);
+                offset = Math.ceil(start + length + scrollPadding());
+            } else if (target && !motion.matches) {
+                const rect = target.getBoundingClientRect();
+                offset = Math.ceil(
+                    rect.top - top - inlineEnd(rect.height, innerHeight),
+                );
+            }
+            chapter.style.scrollMarginTop = `${-Math.max(0, offset)}px`;
+        }
         function update() {
             frame = 0;
             if (!section) return;
@@ -239,6 +278,7 @@ export function useProgress(staticProgress = 1) {
             if (!canPin && (target ? motion.matches : pinned !== false))
                 setProgress(staticProgress);
             pinned = canPin;
+            setLanding(section, target);
             update();
         }
         const observer = new IntersectionObserver(
