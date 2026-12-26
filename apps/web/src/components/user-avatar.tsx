@@ -14,23 +14,31 @@ type Props = ComponentProps<'span'> & {
 };
 
 const SIZES = {
-    xs: { px: 20, box: 'size-5 rounded-sm text-[0.625rem]', inner: '' },
-    sm: { px: 32, box: 'size-8 rounded-md text-xs', inner: '' },
+    xs: {
+        px: 20,
+        box: 'size-5 rounded-(--avatar-radius-xs) text-[0.625rem]',
+        inner: '',
+    },
+    sm: {
+        px: 32,
+        box: 'size-8 rounded-(--avatar-radius-sm) text-xs',
+        inner: '',
+    },
     md: {
         px: 40,
-        box: 'size-10 rounded-md text-sm',
-        inner: 'rounded-[calc(var(--radius)-6px)]',
+        box: 'size-10 rounded-(--avatar-radius-md) text-sm',
+        inner: 'rounded-[calc(var(--avatar-radius-md)-4px)]',
     },
     lg: {
         px: 48,
-        box: 'size-12 rounded-lg text-base',
-        inner: 'rounded-[calc(var(--radius)-4px)]',
+        box: 'size-12 rounded-(--avatar-radius-lg) text-base',
+        inner: 'rounded-[calc(var(--avatar-radius-lg)-4px)]',
     },
 };
 
 const RINGS = {
-    new: 'bg-linear-45 from-[#f487b8] via-[#bd8af3] to-[#6595ef]',
-    seen: 'bg-muted-foreground/40',
+    new: 'bg-linear-45 from-[#e0559b] via-[#9c5ce6] to-[#4a7de0] dark:from-[#f487b8] dark:via-[#bd8af3] dark:to-[#6595ef]',
+    seen: 'bg-muted-foreground/80 dark:bg-muted-foreground/60',
 };
 
 const UserAvatar: FC<Props> = ({

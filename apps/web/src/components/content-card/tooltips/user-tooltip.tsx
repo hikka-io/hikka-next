@@ -11,7 +11,7 @@ import {
     userReferenceOptions,
     userWatchStatsOptions,
 } from '@hikka/api';
-import { isUserReference } from '@hikka/core';
+import { hasPublicRecap, isUserReference, recapPath } from '@hikka/core';
 
 import { FollowButton } from '@/components/action-buttons';
 import { RoleBadge } from '@/components/badges';
@@ -19,6 +19,7 @@ import ContentTypeIcon from '@/components/content-type-icon';
 import { MDViewer } from '@/components/markdown';
 import { Separator } from '@/components/ui/separator';
 import UserAvatar from '@/components/user-avatar';
+import { Link } from '@/utils/navigation';
 
 import HoverCardWrapper from './hover-card-wrapper';
 import { UserTooltipSkeleton } from './tooltip-skeleton';
@@ -124,6 +125,14 @@ const TooltipData: FC<TooltipDataProps> = ({ username: usernameOrRef }) => {
                     </span>
                 </span>
             </div>
+            {hasPublicRecap(user) && (
+                <Link
+                    to={recapPath(username)}
+                    className="w-fit text-primary-foreground text-xs hover:underline"
+                >
+                    Підсумки 2026
+                </Link>
+            )}
             <Separator className="-mx-4 w-auto" />
             <div className="flex justify-between font-semibold text-sm">
                 <div className="flex flex-1 items-center gap-2">

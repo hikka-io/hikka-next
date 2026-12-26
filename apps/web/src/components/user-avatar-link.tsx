@@ -3,6 +3,11 @@ import { type ComponentProps, type FC, useSyncExternalStore } from 'react';
 import type { UserResponse } from '@hikka/api';
 import { hasPublicRecap, recapPath } from '@hikka/core';
 
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import UserAvatar from '@/components/user-avatar';
 import { Link } from '@/utils/navigation';
 import { isRecapOpened, subscribeRecapOpened } from '@/utils/recap-opened';
@@ -22,11 +27,12 @@ const UserAvatarLink: FC<Props> = ({ user, story, ...props }) => {
         () => hasStory && isRecapOpened(username),
         () => false,
     );
+    const label = `Підсумки 2026 · @${username}${opened ? ', вже відкрито' : ''}`;
 
-    return (
+    const link = (
         <Link
             to={hasStory ? recapPath(username) : `/u/${username}`}
-            aria-label={hasStory ? `Підсумки 2026 @${username}` : username}
+            aria-label={hasStory ? label : username}
             className="h-fit shrink-0 rounded-md"
         >
             <UserAvatar
@@ -35,6 +41,14 @@ const UserAvatarLink: FC<Props> = ({ user, story, ...props }) => {
                 {...props}
             />
         </Link>
+    );
+    if (!hasStory) return link;
+
+    return (
+        <Tooltip>
+            <TooltipTrigger render={link} />
+            <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
     );
 };
 

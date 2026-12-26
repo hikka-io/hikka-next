@@ -8,7 +8,7 @@ const ArticleItemSkeleton = () => {
     return (
         <div className="flex flex-col">
             <div className="flex items-center gap-4 py-4">
-                <Skeleton className="size-12 shrink-0 rounded-lg" />
+                <Skeleton className="size-12 shrink-0 rounded-(--avatar-radius-lg)" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <Skeleton className="h-4.5 w-24 rounded-lg" />
                     <Skeleton className="my-0.5 h-3 w-32 rounded-lg" />

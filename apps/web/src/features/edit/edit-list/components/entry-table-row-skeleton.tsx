@@ -9,7 +9,7 @@ const EntryTableRowSkeleton = () => {
             </TableCell>
             <TableCell className="md:w-40">
                 <div className="flex gap-4 max-md:gap-3">
-                    <Skeleton className="size-10 shrink-0 rounded-md max-md:hidden" />
+                    <Skeleton className="size-10 shrink-0 rounded-(--avatar-radius-md) max-md:hidden" />
                     <div className="flex min-w-0 flex-1 flex-col">
                         <Skeleton className="my-0.5 h-4 w-20 max-w-full" />
                         <Skeleton className="my-0.75 h-3 w-24 max-w-full md:w-16" />

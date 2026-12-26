@@ -1,4 +1,4 @@
-import { act, type ReactNode } from 'react';
+import { act, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -11,8 +11,8 @@ import { markRecapOpened } from '@/utils/recap-opened';
 import UserAvatarLink from './user-avatar-link';
 
 vi.mock('@/utils/navigation', () => ({
-    Link: ({ to, children }: { to: string; children?: ReactNode }) => (
-        <a href={to}>{children}</a>
+    Link: ({ to, ...props }: ComponentProps<'a'> & { to: string }) => (
+        <a href={to} {...props} />
     ),
 }));
 
@@ -77,6 +77,14 @@ describe('UserAvatarLink', () => {
             expect(rings).toHaveLength(2);
             expect(rings[0].hasAttribute('data-seen')).toBe(true);
             expect(rings[1].hasAttribute('data-seen')).toBe(false);
+            expect(
+                [...host.querySelectorAll('a')].map((a) =>
+                    a.getAttribute('aria-label'),
+                ),
+            ).toEqual([
+                'Підсумки 2026 · @Reader, вже відкрито',
+                'Підсумки 2026 · @Other',
+            ]);
         });
     });
 });

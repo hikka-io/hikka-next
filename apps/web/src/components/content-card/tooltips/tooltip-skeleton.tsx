@@ -109,7 +109,7 @@ const UserTooltipSkeleton: FC = () => (
         <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Skeleton className="size-10 rounded-md" />
+                    <Skeleton className="size-10 rounded-(--avatar-radius-md)" />
                     <SkeletonText
                         className="w-20 text-sm"
                         barClassName="h-3 rounded-lg"
