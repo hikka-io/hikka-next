@@ -47,6 +47,7 @@ import { Route as PagesNovelIndexRouteImport } from './routes/_pages/novel/index
 import { Route as PagesNovelSlugRouteImport } from './routes/_pages/novel/$slug'
 import { Route as PagesPeopleIndexRouteImport } from './routes/_pages/people/index'
 import { Route as PagesPeopleSlugRouteImport } from './routes/_pages/people/$slug'
+import { Route as PagesRecap2026RouteImport } from './routes/_pages/recap/2026'
 import { Route as PagesSettingsIndexRouteImport } from './routes/_pages/settings/index'
 import { Route as PagesSettingsNotificationsRouteImport } from './routes/_pages/settings/notifications'
 import { Route as PagesSettingsProfileRouteImport } from './routes/_pages/settings/profile'
@@ -293,6 +294,11 @@ const PagesPeopleIndexRoute = PagesPeopleIndexRouteImport.update({
 const PagesPeopleSlugRoute = PagesPeopleSlugRouteImport.update({
   id: '/people/$slug',
   path: '/people/$slug',
+  getParentRoute: () => PagesRoute,
+} as any)
+const PagesRecap2026Route = PagesRecap2026RouteImport.update({
+  id: '/recap/2026',
+  path: '/recap/2026',
   getParentRoute: () => PagesRoute,
 } as any)
 const PagesSettingsIndexRoute = PagesSettingsIndexRouteImport.update({
@@ -637,6 +643,7 @@ export interface FileRoutesByFullPath {
   '/manga/$slug': typeof PagesMangaSlugRouteWithChildren
   '/novel/$slug': typeof PagesNovelSlugRouteWithChildren
   '/people/$slug': typeof PagesPeopleSlugRouteWithChildren
+  '/recap/2026': typeof PagesRecap2026Route
   '/settings/notifications': typeof PagesSettingsNotificationsRoute
   '/settings/profile': typeof PagesSettingsProfileRoute
   '/settings/security': typeof PagesSettingsSecurityRoute
@@ -724,6 +731,7 @@ export interface FileRoutesByTo {
   '/comments/my': typeof PagesCommentsMyRoute
   '/edit/content': typeof PagesEditContentRoute
   '/edit/new': typeof PagesEditNewRoute
+  '/recap/2026': typeof PagesRecap2026Route
   '/settings/notifications': typeof PagesSettingsNotificationsRoute
   '/settings/profile': typeof PagesSettingsProfileRoute
   '/settings/security': typeof PagesSettingsSecurityRoute
@@ -822,6 +830,7 @@ export interface FileRoutesById {
   '/_pages/manga/$slug': typeof PagesMangaSlugRouteWithChildren
   '/_pages/novel/$slug': typeof PagesNovelSlugRouteWithChildren
   '/_pages/people/$slug': typeof PagesPeopleSlugRouteWithChildren
+  '/_pages/recap/2026': typeof PagesRecap2026Route
   '/_pages/settings/notifications': typeof PagesSettingsNotificationsRoute
   '/_pages/settings/profile': typeof PagesSettingsProfileRoute
   '/_pages/settings/security': typeof PagesSettingsSecurityRoute
@@ -920,6 +929,7 @@ export interface FileRouteTypes {
     | '/manga/$slug'
     | '/novel/$slug'
     | '/people/$slug'
+    | '/recap/2026'
     | '/settings/notifications'
     | '/settings/profile'
     | '/settings/security'
@@ -1007,6 +1017,7 @@ export interface FileRouteTypes {
     | '/comments/my'
     | '/edit/content'
     | '/edit/new'
+    | '/recap/2026'
     | '/settings/notifications'
     | '/settings/profile'
     | '/settings/security'
@@ -1104,6 +1115,7 @@ export interface FileRouteTypes {
     | '/_pages/manga/$slug'
     | '/_pages/novel/$slug'
     | '/_pages/people/$slug'
+    | '/_pages/recap/2026'
     | '/_pages/settings/notifications'
     | '/_pages/settings/profile'
     | '/_pages/settings/security'
@@ -1455,6 +1467,13 @@ declare module '@tanstack/react-router' {
       path: '/people/$slug'
       fullPath: '/people/$slug'
       preLoaderRoute: typeof PagesPeopleSlugRouteImport
+      parentRoute: typeof PagesRoute
+    }
+    '/_pages/recap/2026': {
+      id: '/_pages/recap/2026'
+      path: '/recap/2026'
+      fullPath: '/recap/2026'
+      preLoaderRoute: typeof PagesRecap2026RouteImport
       parentRoute: typeof PagesRoute
     }
     '/_pages/settings/': {
@@ -2104,6 +2123,7 @@ interface PagesRouteChildren {
   PagesMangaSlugRoute: typeof PagesMangaSlugRouteWithChildren
   PagesNovelSlugRoute: typeof PagesNovelSlugRouteWithChildren
   PagesPeopleSlugRoute: typeof PagesPeopleSlugRouteWithChildren
+  PagesRecap2026Route: typeof PagesRecap2026Route
   PagesUUsernameRoute: typeof PagesUUsernameRouteWithChildren
   PagesAnimeIndexRoute: typeof PagesAnimeIndexRoute
   PagesArticlesIndexRoute: typeof PagesArticlesIndexRoute
@@ -2137,6 +2157,7 @@ const PagesRouteChildren: PagesRouteChildren = {
   PagesMangaSlugRoute: PagesMangaSlugRouteWithChildren,
   PagesNovelSlugRoute: PagesNovelSlugRouteWithChildren,
   PagesPeopleSlugRoute: PagesPeopleSlugRouteWithChildren,
+  PagesRecap2026Route: PagesRecap2026Route,
   PagesUUsernameRoute: PagesUUsernameRouteWithChildren,
   PagesAnimeIndexRoute: PagesAnimeIndexRoute,
   PagesArticlesIndexRoute: PagesArticlesIndexRoute,
