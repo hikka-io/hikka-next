@@ -51,7 +51,6 @@
     }
     .gm-list .po {
         width: 36px;
-        border-radius: var(--r-sm);
     }
     .gm-list b {
         font-weight: 500;
@@ -186,7 +185,6 @@
         }
         .gm-list .po {
             width: 28px;
-            border-radius: 4px;
         }
         .gm-list b {
             font-size: 14px;

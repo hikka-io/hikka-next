@@ -204,6 +204,7 @@ function href(item: Content) {
 export function Poster({
     item,
     completed,
+    imagePreset = 'cardXs',
     ...props
 }: { item: Content; completed?: boolean } & Pick<
     PosterCardProps,
@@ -213,8 +214,11 @@ export function Poster({
     return (
         <PosterCard
             className="po shrink-0"
+            containerClassName={
+                imagePreset === 'cardXs' ? 'rounded-(--base-radius)' : undefined
+            }
             image={item.image}
-            imagePreset="cardXs"
+            imagePreset={imagePreset}
             imageProps={{ alt: title, loading: 'lazy' }}
             to={href(item)}
             linkProps={{

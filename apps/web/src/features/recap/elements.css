@@ -14,7 +14,6 @@
     --rose: var(--destructive-foreground);
     --blue: var(--info-foreground);
     --r-lg: var(--radius);
-    --r-md: var(--radius-md);
     --r-sm: var(--radius-sm);
     --r-xs: var(--radius-xs);
     --gut: clamp(20px, 5.5vw, 80px);

@@ -18,7 +18,6 @@
     }
     .qt-on .po {
         width: 36px;
-        border-radius: var(--r-sm);
     }
     .qt-k {
         display: block;
@@ -182,7 +181,6 @@
     }
     .df-h .po {
         width: 40px;
-        border-radius: var(--r-sm);
     }
     .df-h b {
         font-weight: 500;

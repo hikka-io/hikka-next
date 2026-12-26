@@ -171,7 +171,6 @@
     }
     .odd .po {
         width: 56px;
-        border-radius: var(--r-md);
     }
     .odd b {
         display: block;
