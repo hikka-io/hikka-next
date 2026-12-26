@@ -20,6 +20,7 @@ type HeadMetaProps = {
     title: string | TemplateString;
     description?: string | null;
     image?: string | null;
+    imageAlt?: string;
     imageWidth?: number;
     imageHeight?: number;
     imageType?: string;
@@ -33,7 +34,12 @@ type HeadMetaProps = {
 
 function resolveTitle(title: string | TemplateString): string {
     const base = typeof title === 'string' ? title : title.default;
-    if (base.endsWith(' / Hikka') || base.startsWith('Hikka')) return base;
+    if (
+        base.endsWith(' / Hikka') ||
+        base.endsWith(' — Hikka') ||
+        base.startsWith('Hikka')
+    )
+        return base;
     return `${base} / Hikka`;
 }
 
@@ -45,7 +51,7 @@ function generateHeadMeta(props: HeadMetaProps) {
     const resolvedDescription = props.description || DEFAULTS.description;
     const resolvedImage = props.image || defaultImage;
 
-    const meta: Record<string, any>[] = [
+    const meta: Record<string, string>[] = [
         { title: resolvedTitle },
         { name: 'description', content: resolvedDescription },
         { property: 'og:title', content: resolvedTitle },
@@ -59,6 +65,13 @@ function generateHeadMeta(props: HeadMetaProps) {
         { name: 'twitter:description', content: resolvedDescription },
         { name: 'twitter:image', content: resolvedImage },
     ];
+
+    if (props.imageAlt) {
+        meta.push(
+            { property: 'og:image:alt', content: props.imageAlt },
+            { name: 'twitter:image:alt', content: props.imageAlt },
+        );
+    }
 
     if (props.imageWidth) {
         meta.push({

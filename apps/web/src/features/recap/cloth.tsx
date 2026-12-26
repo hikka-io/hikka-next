@@ -1,16 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 import { clamp } from './format';
+import { waveColors, waveField } from './stitch-pattern';
 import { yearGlyphs } from './year-glyphs';
 
-const palette = [
-    '#1f4f8f',
-    '#2f74c6',
-    '#6c7fe2',
-    '#a98af2',
-    '#D691F7',
-    '#f4d6ff',
-];
 export function stitch(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -44,7 +37,7 @@ export function field(
     hero: boolean,
     time: number,
     pointer?: { x: number; y: number; k: number },
-    colors = palette,
+    colors = waveColors,
 ) {
     const mobile = w < 900;
     const cols = mobile ? 18 : 38,
@@ -60,11 +53,7 @@ export function field(
         : Math.max(14, w / 65);
     const ox = hero ? (w - cols * pitch) / 2 : 0,
         oy = hero ? h * (mobile ? 0.36 : 0.39) - (rows * pitch) / 2 : 0;
-    const t = 1.3 + time * 0.00026;
-    const ax = w * (0.22 + 0.1 * Math.sin(t * 0.7)),
-        ay = h * (0.12 + 0.08 * Math.cos(t * 0.5));
-    const bx = w * (0.82 + 0.08 * Math.cos(t * 0.6)),
-        by = h * (0.3 + 0.1 * Math.sin(t * 0.4));
+    const waveAt = waveField(w, h, pitch, 1.3 + time * 0.00026);
     const dots = new Path2D(),
         paths = colors.map(() => ({ under: new Path2D(), over: new Path2D() }));
     const radius = Math.max(0.7, pitch * 0.055);
@@ -76,16 +65,7 @@ export function field(
         for (let i = -Math.ceil(ox / pitch); i < (w - ox) / pitch; i++) {
             const x = ox + (i + 0.5) * pitch;
             const inside = hero && i >= -1 && i <= cols && j >= -1 && j <= rows;
-            let wave =
-                0.5 +
-                0.27 *
-                    Math.sin(
-                        Math.hypot(x - ax, y - ay) / (pitch * 2.6) - t * 2,
-                    ) +
-                0.23 *
-                    Math.sin(
-                        Math.hypot(x - bx, y - by) / (pitch * 3.4) + t * 1.6,
-                    );
+            let wave = waveAt(x, y);
             if (pointer && pointer.k > 0.01) {
                 const d = Math.hypot(x - pointer.x, y - pointer.y) / pitch;
                 wave +=

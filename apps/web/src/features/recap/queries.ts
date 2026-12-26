@@ -1,5 +1,6 @@
 import {
     type Client,
+    type DigestResponse,
     getDigestOptions,
     getUserDigestPrivacyOptions,
     HikkaApiError,
@@ -36,11 +37,24 @@ export function isRecapUnavailable(error: unknown, hasData: boolean) {
     );
 }
 
+export async function publicRecapPreview(digest: DigestResponse) {
+    if (digest.private !== false) return null;
+    // Loaders ship in the app entry. Keep the story schema and formatters
+    // out of the initial download on unrelated pages.
+    const [{ recapCoverSchema }, { recapCover }] = await Promise.all([
+        import('./types'),
+        import('./format'),
+    ]);
+    const summary = recapCoverSchema.safeParse(digest.data);
+    if (!summary.success) return null;
+    return { updated: digest.updated, stats: recapCover(summary.data).stats };
+}
+
 export async function loadRecap(
     { queryClient, apiClient }: LoaderContext,
     username: string,
 ) {
-    await Promise.all([
+    const [digest] = await Promise.all([
         ensureOr404(() =>
             queryClient.fetchQuery(recapOptions(username, apiClient)),
         ),
@@ -48,4 +62,5 @@ export async function loadRecap(
             userProfileOptions({ path: { username }, client: apiClient }),
         ),
     ]);
+    return publicRecapPreview(digest);
 }

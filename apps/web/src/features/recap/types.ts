@@ -86,7 +86,7 @@ const trait = z.enum([
 const optional = <T extends z.ZodTypeAny>(schema: T) =>
     schema.optional().catch(undefined);
 
-export const recapSchema = z.object({
+export const recapCoverSchema = z.object({
     version: z.literal(2),
     user: optional(z.object({ since: number.nullish() })),
     status: z.record(z.object({ completed: number })),
@@ -120,6 +120,9 @@ export const recapSchema = z.object({
             chapters: counts.optional(),
         }),
     ),
+});
+
+export const recapSchema = recapCoverSchema.extend({
     most_watched: optional(
         z.object({ title, episodes: number, minutes: number.optional() }),
     ),

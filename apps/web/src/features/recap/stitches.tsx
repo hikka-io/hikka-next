@@ -4,7 +4,7 @@ import HikkaLogoMono from '@/components/icons/custom/HikkaLogoMono';
 import { cn } from '@/utils/cn';
 
 import { stitchRows, threads } from './stitch-pattern';
-import { yearGlyphs } from './year-glyphs';
+import { yearRows } from './year-glyphs';
 
 // One square per stitch, grouped into horizontal runs to keep the SVG small.
 function runs(rows: string[], thread: RegExp) {
@@ -19,10 +19,7 @@ function runs(rows: string[], thread: RegExp) {
         .join('');
 }
 
-const year = runs(
-    yearGlyphs[0].map((_, i) => yearGlyphs.map((digit) => digit[i]).join('..')),
-    /X+/g,
-);
+const year = runs(yearRows, /X+/g);
 
 function Thread({ id, color }: { id: string; color: string }) {
     return (

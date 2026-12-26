@@ -44,3 +44,6 @@ const glyphs = {
 };
 
 export const yearGlyphs = [glyphs[2], glyphs[0], glyphs[2], glyphs[6]];
+export const yearRows = yearGlyphs[0].map((_, i) =>
+    yearGlyphs.map((digit) => digit[i]).join('..'),
+);

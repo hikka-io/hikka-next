@@ -56,6 +56,7 @@ import { Route as PagesUUsernameRouteImport } from './routes/_pages/u/$username'
 import { Route as ApiOgAnimeRouteImport } from './routes/api/og/anime'
 import { Route as ApiOgMangaRouteImport } from './routes/api/og/manga'
 import { Route as ApiOgNovelRouteImport } from './routes/api/og/novel'
+import { Route as ApiOgRecapRouteImport } from './routes/api/og/recap'
 import { Route as AuthActivateTokenRouteImport } from './routes/auth/activate.$token'
 import { Route as AuthResetTokenRouteImport } from './routes/auth/reset.$token'
 import { Route as Recap2026UsernameRouteImport } from './routes/recap/2026/$username'
@@ -340,6 +341,11 @@ const ApiOgMangaRoute = ApiOgMangaRouteImport.update({
 const ApiOgNovelRoute = ApiOgNovelRouteImport.update({
   id: '/api/og/novel',
   path: '/api/og/novel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOgRecapRoute = ApiOgRecapRouteImport.update({
+  id: '/api/og/recap',
+  path: '/api/og/recap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthActivateTokenRoute = AuthActivateTokenRouteImport.update({
@@ -651,6 +657,7 @@ export interface FileRoutesByFullPath {
   '/api/og/anime': typeof ApiOgAnimeRoute
   '/api/og/manga': typeof ApiOgMangaRoute
   '/api/og/novel': typeof ApiOgNovelRoute
+  '/api/og/recap': typeof ApiOgRecapRoute
   '/auth/activate/$token': typeof AuthActivateTokenRoute
   '/auth/reset/$token': typeof AuthResetTokenRoute
   '/recap/2026/$username': typeof Recap2026UsernameRoute
@@ -738,6 +745,7 @@ export interface FileRoutesByTo {
   '/api/og/anime': typeof ApiOgAnimeRoute
   '/api/og/manga': typeof ApiOgMangaRoute
   '/api/og/novel': typeof ApiOgNovelRoute
+  '/api/og/recap': typeof ApiOgRecapRoute
   '/auth/activate/$token': typeof AuthActivateTokenRoute
   '/auth/reset/$token': typeof AuthResetTokenRoute
   '/recap/2026/$username': typeof Recap2026UsernameRoute
@@ -838,6 +846,7 @@ export interface FileRoutesById {
   '/api/og/anime': typeof ApiOgAnimeRoute
   '/api/og/manga': typeof ApiOgMangaRoute
   '/api/og/novel': typeof ApiOgNovelRoute
+  '/api/og/recap': typeof ApiOgRecapRoute
   '/auth/activate/$token': typeof AuthActivateTokenRoute
   '/auth/reset/$token': typeof AuthResetTokenRoute
   '/recap/2026/$username': typeof Recap2026UsernameRoute
@@ -937,6 +946,7 @@ export interface FileRouteTypes {
     | '/api/og/anime'
     | '/api/og/manga'
     | '/api/og/novel'
+    | '/api/og/recap'
     | '/auth/activate/$token'
     | '/auth/reset/$token'
     | '/recap/2026/$username'
@@ -1024,6 +1034,7 @@ export interface FileRouteTypes {
     | '/api/og/anime'
     | '/api/og/manga'
     | '/api/og/novel'
+    | '/api/og/recap'
     | '/auth/activate/$token'
     | '/auth/reset/$token'
     | '/recap/2026/$username'
@@ -1123,6 +1134,7 @@ export interface FileRouteTypes {
     | '/api/og/anime'
     | '/api/og/manga'
     | '/api/og/novel'
+    | '/api/og/recap'
     | '/auth/activate/$token'
     | '/auth/reset/$token'
     | '/recap/2026/$username'
@@ -1196,6 +1208,7 @@ export interface RootRouteChildren {
   ApiOgAnimeRoute: typeof ApiOgAnimeRoute
   ApiOgMangaRoute: typeof ApiOgMangaRoute
   ApiOgNovelRoute: typeof ApiOgNovelRoute
+  ApiOgRecapRoute: typeof ApiOgRecapRoute
   AuthActivateTokenRoute: typeof AuthActivateTokenRoute
   AuthResetTokenRoute: typeof AuthResetTokenRoute
   Recap2026UsernameRoute: typeof Recap2026UsernameRoute
@@ -1530,6 +1543,13 @@ declare module '@tanstack/react-router' {
       path: '/api/og/novel'
       fullPath: '/api/og/novel'
       preLoaderRoute: typeof ApiOgNovelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/og/recap': {
+      id: '/api/og/recap'
+      path: '/api/og/recap'
+      fullPath: '/api/og/recap'
+      preLoaderRoute: typeof ApiOgRecapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/activate/$token': {
@@ -2187,6 +2207,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOgAnimeRoute: ApiOgAnimeRoute,
   ApiOgMangaRoute: ApiOgMangaRoute,
   ApiOgNovelRoute: ApiOgNovelRoute,
+  ApiOgRecapRoute: ApiOgRecapRoute,
   AuthActivateTokenRoute: AuthActivateTokenRoute,
   AuthResetTokenRoute: AuthResetTokenRoute,
   Recap2026UsernameRoute: Recap2026UsernameRoute,

@@ -29,15 +29,7 @@ import { Community, Contribution } from './community';
 import CoverActions from './cover-actions';
 import Discussion from './discussion';
 import { ChapterContext, Folio, ProfileLink } from './elements';
-import {
-    completed,
-    days,
-    hasFeaturedComment,
-    hours,
-    monthly,
-    sum,
-    titles,
-} from './format';
+import { hasFeaturedComment, recapCover, sum, titles } from './format';
 import Gems from './gems';
 import { Franchises, Reading, Taste, Together } from './interests';
 import PersonaChapter from './persona';
@@ -133,7 +125,7 @@ function Story({
     const owner = Boolean(ownerReference);
     useEffect(() => markRecapOpened(username), [username]);
     useChapterHash();
-    const minutes = sum(monthly(data));
+    const { minutes, stats } = recapCover(data);
     const since = data.user?.since;
     // Owners can still read older threads after hiding a recap.
     const discussion =
@@ -168,20 +160,14 @@ function Story({
                 <h1>{owner ? 'Твій ' : ''}2026-й, вишитий хрестиком</h1>
                 <div className="hero-b">
                     <p className="hero-n n">
-                        {[
-                            activity?.active_days && days(activity.active_days),
-                            titles(completed(data)),
-                            minutes && hours(minutes),
-                        ]
-                            .filter((value): value is string => !!value)
-                            .map((value) => {
-                                const [count, unit] = value.split(' ');
-                                return (
-                                    <span key={value}>
-                                        <b>{count}</b> {unit}
-                                    </span>
-                                );
-                            })}
+                        {stats.map((value) => {
+                            const [count, unit] = value.split(' ');
+                            return (
+                                <span key={value}>
+                                    <b>{count}</b> {unit}
+                                </span>
+                            );
+                        })}
                     </p>
                     <CoverActions
                         username={username}

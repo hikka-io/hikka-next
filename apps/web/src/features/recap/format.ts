@@ -129,6 +129,16 @@ export function monthly(data: Recap) {
     );
 }
 
+export function recapCover(data: Recap) {
+    const minutes = sum(monthly(data));
+    const stats = [
+        data.activity?.active_days && days(data.activity.active_days),
+        titles(completed(data)),
+        minutes && hours(minutes),
+    ].filter((value): value is string => !!value);
+    return { minutes, stats };
+}
+
 const kyivDate = new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
     month: '2-digit',
