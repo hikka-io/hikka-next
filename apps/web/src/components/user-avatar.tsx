@@ -69,7 +69,7 @@ const UserAvatar: FC<Props> = ({
                 className={cn(
                     'flex size-full items-center justify-center overflow-hidden bg-muted font-medium text-muted-foreground uppercase',
                     ring
-                        ? 'rounded-[max(var(--avatar-radius)-4px,var(--avatar-radius)/2)]'
+                        ? 'rounded-[max(var(--avatar-radius)-var(--spacing),var(--avatar-radius)/2)]'
                         : 'rounded-[inherit]',
                 )}
             >
