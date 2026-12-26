@@ -14,6 +14,7 @@ import {
     useKeyboardInset,
     useVisualViewportOffset,
 } from '@/services/hooks/use-visual-viewport';
+import { useSession } from '@/services/session';
 import { cn } from '@/utils/cn';
 
 import { ArticleKit } from './article-kit';
@@ -45,6 +46,7 @@ export function ArticlePlateEditor({
     onReady,
     editorId,
 }: ArticlePlateEditorProps) {
+    const role = useSession().user?.role;
     const editor = usePlateEditor({
         plugins: withoutTriggerPlugins(ArticleKit),
         value,
@@ -58,9 +60,10 @@ export function ArticlePlateEditor({
         editor.setOption(
             ImageGroupPlugin,
             'uploadImage',
-            (file: File, options) => uploadAttachmentImage(file, options),
+            (file: File, options) =>
+                uploadAttachmentImage(file, { ...options, role }),
         );
-    }, [editor]);
+    }, [editor, role]);
 
     useEffect(() => {
         onReady?.(editor);

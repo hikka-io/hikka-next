@@ -1,9 +1,10 @@
-import { UploadTypeEnum, uploadImage } from '@hikka/api';
+import { UploadTypeEnum, UserRoleEnum, uploadImage } from '@hikka/api';
 
 import { convertPngToJpeg } from '@/utils/image';
 
 // Mirrors `validate_upload_file` in the backend `app/upload/dependencies.py`.
-const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+const attachmentLimitMB = (role?: UserRoleEnum) =>
+    role === UserRoleEnum.ADMIN ? 10 : 2;
 const ATTACHMENT_SIDE = { min: 200, max: 2000 } as const;
 
 const JPEG_QUALITIES = [0.9, 0.8, 0.65] as const;
@@ -33,12 +34,9 @@ export function classifyAttachmentType(mime: string): AttachmentClassification {
     return 'convert';
 }
 
-function isWithinAttachmentSize(size: number): boolean {
-    return size <= ATTACHMENT_MAX_BYTES;
-}
-
 export const UPLOAD_VALIDATION_MESSAGES = {
-    'too-large': `Зображення завелике (максимум ${ATTACHMENT_MAX_BYTES / 1024 / 1024} МБ).`,
+    'too-large': (role?: UserRoleEnum) =>
+        `Зображення завелике (максимум ${attachmentLimitMB(role)} МБ).`,
     'too-small': `Зображення замале: щонайменше ${ATTACHMENT_SIDE.min}×${ATTACHMENT_SIDE.min} пікселів.`,
     'animation-too-big': `Анімація завелика: до ${ATTACHMENT_SIDE.max} пікселів по кожній стороні.`,
     'too-elongated': `Зображення надто видовжене: після зменшення до ${ATTACHMENT_SIDE.max} пікселів коротша сторона стане меншою за ${ATTACHMENT_SIDE.min}.`,
@@ -52,8 +50,9 @@ export type UploadValidationCode = keyof typeof UPLOAD_VALIDATION_MESSAGES;
 export class UploadValidationError extends Error {
     code: UploadValidationCode;
 
-    constructor(code: UploadValidationCode) {
-        super(UPLOAD_VALIDATION_MESSAGES[code]);
+    constructor(code: UploadValidationCode, role?: UserRoleEnum) {
+        const message = UPLOAD_VALIDATION_MESSAGES[code];
+        super(typeof message === 'function' ? message(role) : message);
         this.name = 'UploadValidationError';
         this.code = code;
     }
@@ -115,7 +114,10 @@ async function encodeJpeg(file: File, quality: number) {
  * until they fit; animations pass through untouched, so an oversized one is
  * rejected rather than flattened. Throws {@link UploadValidationError}.
  */
-export async function prepareAttachmentFile(file: File): Promise<File | Blob> {
+export async function prepareAttachmentFile(
+    file: File,
+    role?: UserRoleEnum,
+): Promise<File | Blob> {
     const classification = classifyAttachmentType(file.type);
 
     if (classification === 'reject') {
@@ -132,13 +134,15 @@ export async function prepareAttachmentFile(file: File): Promise<File | Blob> {
 
     const longest = Math.max(width, height);
     const oversized = longest > ATTACHMENT_SIDE.max;
-    const fits = !oversized && isWithinAttachmentSize(file.size);
+    const maxBytes = attachmentLimitMB(role) * 1024 * 1024;
+    const fits = !oversized && file.size <= maxBytes;
 
     if (classification === 'passthrough' && fits) return file;
 
     if (await isAnimated(file)) {
         throw new UploadValidationError(
             oversized ? 'animation-too-big' : 'too-large',
+            role,
         );
     }
 
@@ -152,10 +156,10 @@ export async function prepareAttachmentFile(file: File): Promise<File | Blob> {
             throw new UploadValidationError('decode-failed');
         });
 
-        if (isWithinAttachmentSize(encoded.size)) return encoded;
+        if (encoded.size <= maxBytes) return encoded;
     }
 
-    throw new UploadValidationError('too-large');
+    throw new UploadValidationError('too-large', role);
 }
 
 /** Whether trying the same file again can succeed (a network or server hiccup, not a rejected file). */
@@ -170,9 +174,9 @@ export const isRetryableUploadError = (code?: string) =>
  */
 export async function uploadAttachmentImage(
     file: File,
-    options?: UploadAttachmentOptions,
+    options?: UploadAttachmentOptions & { role?: UserRoleEnum },
 ): Promise<{ url: string }> {
-    const prepared = await prepareAttachmentFile(file);
+    const prepared = await prepareAttachmentFile(file, options?.role);
 
     const { data } = await uploadImage({
         path: { upload_type: UploadTypeEnum.ATTACHMENT },

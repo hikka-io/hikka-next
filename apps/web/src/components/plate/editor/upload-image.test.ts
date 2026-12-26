@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { UserRoleEnum } from '@hikka/api';
+
 import { prepareAttachmentFile } from './upload-image';
 
 const image = vi.hoisted(() => ({ width: 800, height: 600 }));
@@ -31,7 +33,7 @@ beforeEach(() => {
     vi.stubGlobal('Image', FakeImage);
     URL.createObjectURL = vi.fn(() => 'blob:image');
     URL.revokeObjectURL = vi.fn();
-    encode.mockImplementation(async () => ({ blob: blob(1000) }));
+    encode.mockReset().mockImplementation(async () => ({ blob: blob(1000) }));
     Object.assign(image, { width: 800, height: 600 });
 });
 
@@ -41,12 +43,22 @@ afterEach(() => {
 });
 
 describe('prepareAttachmentFile', () => {
-    it('passes a jpeg at the 10 MB limit through untouched', async () => {
-        const jpeg = file('image/jpeg', 10 * MB);
+    const limits = [
+        { role: UserRoleEnum.USER, limit: 2 },
+        { role: UserRoleEnum.MODERATOR, limit: 2 },
+        { role: UserRoleEnum.ADMIN, limit: 10 },
+        { role: undefined, limit: 2 },
+    ];
 
-        expect(await prepareAttachmentFile(jpeg)).toBe(jpeg);
-        expect(encode).not.toHaveBeenCalled();
-    });
+    it.each(limits)(
+        'passes a jpeg at the $limit MB limit through untouched for $role',
+        async ({ role, limit }) => {
+            const jpeg = file('image/jpeg', limit * MB);
+
+            expect(await prepareAttachmentFile(jpeg, role)).toBe(jpeg);
+            expect(encode).not.toHaveBeenCalled();
+        },
+    );
 
     it('rejects an image below the minimum side', async () => {
         image.height = 150;
@@ -66,27 +78,35 @@ describe('prepareAttachmentFile', () => {
         );
     });
 
-    it('compresses harder until the file fits 10 MB', async () => {
-        encode
-            .mockResolvedValueOnce({ blob: blob(10 * MB + 1) })
-            .mockResolvedValueOnce({ blob: blob(MB) });
+    it.each(limits)(
+        'compresses until the file fits $limit MB for $role',
+        async ({ role, limit }) => {
+            const oversized = limit * MB + 1;
+            encode
+                .mockResolvedValueOnce({ blob: blob(oversized) })
+                .mockResolvedValueOnce({ blob: blob(limit * MB) });
 
-        const prepared = await prepareAttachmentFile(
-            file('image/jpeg', 10 * MB + 1),
-        );
+            const prepared = await prepareAttachmentFile(
+                file('image/jpeg', oversized),
+                role,
+            );
 
-        expect(prepared.size).toBe(MB);
-        expect(encode.mock.calls.map(([options]) => options.quality)).toEqual([
-            0.9, 0.8,
-        ]);
-    });
+            expect(prepared.size).toBe(limit * MB);
+            expect(
+                encode.mock.calls.map(([options]) => options.quality),
+            ).toEqual([0.9, 0.8]);
+        },
+    );
 
-    it('rejects a gif one byte over 10 MB without flattening it', async () => {
-        await expect(
-            prepareAttachmentFile(file('image/gif', 10 * MB + 1)),
-        ).rejects.toThrow('максимум 10 МБ');
-        expect(encode).not.toHaveBeenCalled();
-    });
+    it.each(limits)(
+        'rejects a gif one byte over $limit MB for $role without flattening it',
+        async ({ role, limit }) => {
+            await expect(
+                prepareAttachmentFile(file('image/gif', limit * MB + 1), role),
+            ).rejects.toThrow(`максимум ${limit} МБ`);
+            expect(encode).not.toHaveBeenCalled();
+        },
+    );
 
     it('converts other formats to jpeg', async () => {
         await prepareAttachmentFile(file('image/png'));
