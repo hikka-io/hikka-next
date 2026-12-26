@@ -1,4 +1,4 @@
-import { isNotFound, redirect } from '@tanstack/react-router';
+import { isNotFound, notFound, redirect } from '@tanstack/react-router';
 
 import {
     API_LIMITS,
@@ -107,6 +107,15 @@ const containerOwner = (comments: CommentResponse[] | undefined) =>
             | undefined
     )?.container_data?.username;
 
+/** A thread is fetched by its comment alone, so a link can pair it with content it was not written under. */
+export function isCommentOf(
+    { content_type, preview }: CommentResponse,
+    type: string,
+    slug: string,
+) {
+    return content_type === type && (preview.slug ?? slug) === slug;
+}
+
 /** Containers have no comments page of their own: the discussion is part of the recap. */
 export async function redirectToContainer(
     slug: string,
@@ -125,8 +134,9 @@ export async function redirectToContainer(
               ),
     );
     const page = data.pages[0];
-    const username =
-        page && 'list' in page ? containerOwner(page.list) : undefined;
+    const list = page && 'list' in page ? page.list : [];
+    if (list[0] && !isCommentOf(list[0], 'container', slug)) throw notFound();
+    const username = containerOwner(list);
     if (!username) throw redirect({ to: '/' });
 
     throw redirect({
@@ -148,11 +158,14 @@ export function loadCommentsContent(
 }
 
 /**
- * The thread's root comment for the page title and head. A missing comment is a
- * 404; any other failure (hidden, malformed reference) leaves the page to the list.
+ * The thread's root comment for the page title and head. A missing comment, or
+ * one written under other content, is a 404; any other failure (hidden,
+ * malformed reference) leaves the page to the list.
  */
 export async function loadCommentThread(
     reference: string,
+    type: string,
+    slug: string,
     { queryClient, apiClient }: LoaderContext,
 ) {
     const thread = await ensureOr404(() =>
@@ -165,7 +178,11 @@ export async function loadCommentThread(
     });
     const page = thread?.pages[0];
 
-    return page && 'list' in page
-        ? page.list.find((comment) => comment.reference === reference)
-        : undefined;
+    const comment =
+        page && 'list' in page
+            ? page.list.find((item) => item.reference === reference)
+            : undefined;
+    if (comment && !isCommentOf(comment, type, slug)) throw notFound();
+
+    return comment;
 }

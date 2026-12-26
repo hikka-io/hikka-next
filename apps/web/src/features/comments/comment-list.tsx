@@ -3,7 +3,11 @@ import { type FC, useMemo, useState } from 'react';
 import { clamp } from '@antfu/utils';
 import { Star } from 'lucide-react';
 
-import type { CommentContentTypeEnum, CommentTypeEnum } from '@hikka/api';
+import {
+    type CommentContentTypeEnum,
+    type CommentTypeEnum,
+    HikkaApiError,
+} from '@hikka/api';
 import {
     buildCommentTree,
     type CommentNode,
@@ -15,6 +19,7 @@ import {
 import AntDesignArrowDownOutlined from '@/components/icons/ant-design/AntDesignArrowDownOutlined';
 import MaterialSymbolsAddCommentRounded from '@/components/icons/material-symbols/MaterialSymbolsAddCommentRounded';
 import MaterialSymbolsLockOpenRounded from '@/components/icons/material-symbols/MaterialSymbolsLockOpenRounded';
+import LoadError from '@/components/load-error';
 import LoadMoreButton from '@/components/load-more-button';
 import Block from '@/components/ui/block';
 import { Button } from '@/components/ui/button';
@@ -35,7 +40,11 @@ import { CommentListSkeleton } from './comment-skeleton';
 import CommentTree from './comment-tree';
 import { COMMENT_TYPE_OPTIONS } from './comment-type-options';
 import CommentsProvider from './comments-provider';
-import { COMMENT_PREVIEW_SIZE, commentListOptions } from './queries';
+import {
+    COMMENT_PREVIEW_SIZE,
+    commentListOptions,
+    isCommentOf,
+} from './queries';
 import ReviewStatsCard from './review/review-stats-card';
 import { useReviewStats } from './review/use-review-stats';
 import { type CommentSortProps, useCommentSort } from './use-comment-sort';
@@ -162,6 +171,8 @@ const CommentList: FC<Props> = ({
         hasNextPage,
         isFetchingNextPage,
         isLoading: isFetchingList,
+        error,
+        refetch,
         ref,
     } = comment_reference ? threadQuery : listQuery;
     const isLoading = isFetchingList || (deferred && listQuery.isPending);
@@ -176,9 +187,15 @@ const CommentList: FC<Props> = ({
     };
 
     const list: CommentNode[] | undefined = useMemo(
-        () => (rows ? buildCommentTree(rows) : isLoading ? undefined : []),
-        [rows, isLoading],
+        () => rows && buildCommentTree(rows),
+        [rows],
     );
+    const missingThread =
+        !!comment_reference &&
+        (rows?.[0]
+            ? !isCommentOf(rows[0], content_type, slug)
+            : error instanceof HikkaApiError && error.status === 404);
+    const comments = missingThread ? undefined : list;
 
     const typeTabs = showTypeTabs && (
         <ChipTabs
@@ -278,8 +295,22 @@ const CommentList: FC<Props> = ({
                     {isLoading && preview && previewTotal !== 0 && (
                         <Skeleton className="h-12 w-full rounded-lg" />
                     )}
-                    {list &&
-                        list.length === 0 &&
+                    {missingThread && (
+                        <EmptyState
+                            bordered
+                            icon={<MaterialSymbolsAddCommentRounded />}
+                            title={<span>Коментар не знайдено</span>}
+                            description="Його видалено, або він належить до іншого обговорення"
+                        />
+                    )}
+                    {!rows && error && !missingThread && (
+                        <LoadError
+                            title="Не вдалося завантажити коментарі"
+                            onRetry={() => refetch()}
+                        />
+                    )}
+                    {comments &&
+                        comments.length === 0 &&
                         (commentType === 'review' ? (
                             <EmptyState
                                 bordered
@@ -299,12 +330,12 @@ const CommentList: FC<Props> = ({
                                 description="Ви можете розпочати обговорення першим"
                             />
                         ))}
-                    {list && list.length > 0 && (
+                    {comments && comments.length > 0 && (
                         <CommentTree
                             slug={slug}
                             content_type={content_type}
                             contentTitle={contentTitle}
-                            comments={list}
+                            comments={comments}
                         />
                     )}
                     {hasNextPage && !preview && (
@@ -314,7 +345,7 @@ const CommentList: FC<Props> = ({
                             ref={ref}
                         />
                     )}
-                    {list && list.length !== 0 && preview && (
+                    {comments && comments.length !== 0 && preview && (
                         <Button
                             variant="outline"
                             render={

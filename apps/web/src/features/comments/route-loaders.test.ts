@@ -136,6 +136,8 @@ describe('comment thread loader', () => {
 
     const root = {
         reference: 'abc-123',
+        content_type: 'anime',
+        preview: { slug: 'test-slug' },
         author: { username: 'olexh' },
         review: null,
         hidden: false,
@@ -172,6 +174,33 @@ describe('comment thread loader', () => {
             content: { slug: 'test-slug' },
             comment: undefined,
         });
+    });
+
+    it.each([
+        ['content', { preview: { slug: 'other-slug' } }],
+        ['content type', { content_type: 'manga' }],
+    ])('does not show a comment of another %s', async (_, foreign) => {
+        const { context, info, thread } = fakeContext();
+        const rejection = runLoader(
+            ThreadRoute,
+            args(context, 'abc-123'),
+        ).catch((error) => error);
+
+        info.resolve({ slug: 'test-slug' });
+        thread.resolve(threadPage([{ ...root, ...foreign }]));
+
+        expect(isNotFound(await rejection)).toBe(true);
+    });
+
+    it('accepts a fresh comment whose preview is not generated yet', async () => {
+        const { context, info, thread } = fakeContext();
+        const result = runLoader(ThreadRoute, args(context, 'abc-123'));
+        const fresh = { ...root, preview: {} };
+
+        info.resolve({ slug: 'test-slug' });
+        thread.resolve(threadPage([fresh]));
+
+        await expect(result).resolves.toMatchObject({ comment: fresh });
     });
 
     it('turns a missing comment into notFound', async () => {
@@ -274,13 +303,17 @@ describe('container comment links', () => {
         route: { options: { beforeLoad?: unknown } },
         ctx: unknown,
     ) => (route.options.beforeLoad as Loader)(ctx);
-    const page = (username?: string) => ({
+    const page = (username?: string, slug = 'container-id') => ({
         pages: [
             {
                 list: [
                     {
                         reference: 'comment-1',
-                        preview: { container_data: { username, year: 2026 } },
+                        content_type: 'container',
+                        preview: {
+                            slug,
+                            container_data: { username, year: 2026 },
+                        },
                     },
                 ],
             },
@@ -313,6 +346,23 @@ describe('container comment links', () => {
             hash: 'discussion',
         });
         expect(started).toEqual(['thread']);
+    });
+
+    it('does not open a recap for a comment of another container', async () => {
+        const { context, thread } = fakeContext();
+        const result = target(
+            runBeforeLoad(ThreadRoute, {
+                params: {
+                    content_type: 'container',
+                    slug: 'container-id',
+                    _splat: 'comment-1',
+                },
+                context,
+            }),
+        );
+        thread.resolve(page('Reader', 'other-container'));
+
+        expect(isNotFound(await result)).toBe(true);
     });
 
     it('opens the discussion without a thread', async () => {

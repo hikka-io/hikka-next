@@ -36,7 +36,12 @@ export const Route = createFileRoute('/_pages/comments/$content_type/$slug/$')({
         const [content, comment] = await Promise.all([
             loadCommentsContent(content_type as ContentInfoType, slug, context),
             commentReference
-                ? loadCommentThread(commentReference, context)
+                ? loadCommentThread(
+                      commentReference,
+                      content_type,
+                      slug,
+                      context,
+                  )
                 : undefined,
         ]);
 
