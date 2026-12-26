@@ -43,6 +43,22 @@ const digits = [
     [14, 17, 17, 14, 17, 17, 14],
     [14, 17, 17, 15, 1, 2, 12],
 ];
+/** A number that changes on scroll: assistive technology reads only the result. */
+export function Counted({
+    children,
+    result,
+}: {
+    children: ReactNode;
+    result: ReactNode;
+}) {
+    return (
+        <>
+            <span aria-hidden>{children}</span>
+            <span className="sr-only">{result}</span>
+        </>
+    );
+}
+
 export function Folio({ children }: { children: string }) {
     const chapter = useContext(ChapterContext);
     const glyphs = Array.from(String(chapter), (n) => digits[Number(n)]);

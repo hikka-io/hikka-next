@@ -5,6 +5,7 @@ import {
     configureBrowserClient,
     createRequestClient,
     getUserDigestPrivacyQueryKey,
+    HikkaApiError,
 } from '@hikka/api';
 import { RECAP_NAME } from '@hikka/core';
 
@@ -33,9 +34,20 @@ import {
     traitName,
     traitValue,
 } from './ornament';
-import { loadRecap, recapOptions, recapPrivacyOptions } from './queries';
+import {
+    isRecapUnavailable,
+    loadRecap,
+    recapOptions,
+    recapPrivacyOptions,
+} from './queries';
 import { type Persona, recapSchema } from './types';
-import { inlineProgress, revealProgress, storyRange } from './use-progress';
+import {
+    chapterOffset,
+    chapterTop,
+    inlineProgress,
+    revealProgress,
+    storyRange,
+} from './use-progress';
 
 const base = {
     version: 2,
@@ -398,6 +410,22 @@ describe('profile ornament', () => {
     });
 });
 
+describe('reading place', () => {
+    it('stays on the same step of a chapter when the screen turns', () => {
+        const halfway = chapterOffset(-1000, 2844, 844);
+        expect(halfway).toBe(0.5);
+        expect(chapterTop(halfway, 1390, 390)).toBe(-500);
+    });
+    it('keeps a chapter that has just come into view at the same height', () => {
+        const below = chapterOffset(422, 2844, 844);
+        expect(chapterTop(below, 1390, 390)).toBe(195);
+    });
+    it('stays inside chapters shorter than the screen', () => {
+        expect(chapterTop(chapterOffset(-300, 600, 844), 600, 390)).toBe(-210);
+        expect(chapterTop(0.5, 300, 390)).toBe(-0);
+    });
+});
+
 describe('digest transport', () => {
     const username = 'reader';
     const path = { username, name: RECAP_NAME };
@@ -435,7 +463,7 @@ describe('digest transport', () => {
             'http://backend:8000/digests/reader/year-summary-2026',
         );
         expect(queryClient.getQueryData(key)).toEqual(digest);
-        writeDigestPrivacy(queryClient, path, { private: false });
+        await writeDigestPrivacy(queryClient, path, { private: false });
         expect(queryClient.getQueryData(key)).toEqual({
             ...digest,
             private: false,
@@ -443,6 +471,52 @@ describe('digest transport', () => {
         expect(
             queryClient.getQueryData(getUserDigestPrivacyQueryKey({ path })),
         ).toEqual({ private: false });
+    });
+    it('keeps the new visibility when an older request lands later, and moves the ring everywhere', async () => {
+        configureBrowserClient({ baseUrl });
+        const queryClient = new QueryClient();
+        const { queryKey } = recapOptions(username);
+        const feedKey = [{ _id: 'getFeed', baseUrl }];
+        const feed = (flags: string[]) => ({
+            pages: [
+                {
+                    list: [
+                        { author: { username: 'Reader', flags } },
+                        { author: { username: 'Other', flags: [RECAP_NAME] } },
+                    ],
+                },
+            ],
+        });
+        queryClient.setQueryData(queryKey, { private: false } as never);
+        queryClient.setQueryData(feedKey, feed(['admin', RECAP_NAME]));
+        let land = () => {};
+        const stale = queryClient
+            .fetchQuery({
+                queryKey: queryKey as readonly unknown[],
+                queryFn: () =>
+                    new Promise((resolve) => {
+                        land = () => resolve({ private: false });
+                    }),
+            })
+            .catch(() => undefined);
+
+        await writeDigestPrivacy(queryClient, path, { private: true });
+        land();
+        await stale;
+
+        expect(queryClient.getQueryData(queryKey)).toEqual({ private: true });
+        expect(queryClient.getQueryData(feedKey)).toEqual(feed(['admin']));
+        await writeDigestPrivacy(queryClient, path, { private: false });
+        expect(queryClient.getQueryData(feedKey)).toEqual(
+            feed(['admin', RECAP_NAME]),
+        );
+    });
+    it('closes a recap that became private but keeps it through other failures', () => {
+        const status = (code: number) => new HikkaApiError('', code, '');
+        expect(isRecapUnavailable(status(404), true)).toBe(true);
+        expect(isRecapUnavailable(status(503), true)).toBe(false);
+        expect(isRecapUnavailable(status(503), false)).toBe(true);
+        expect(isRecapUnavailable(null, true)).toBe(false);
     });
     it('does not cache a failed visibility check as an absent recap', async () => {
         configureBrowserClient({ baseUrl });

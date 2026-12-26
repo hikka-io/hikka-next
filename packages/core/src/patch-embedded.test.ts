@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    patchEmbeddedFlag,
     patchEmbeddedFollow,
     patchEmbeddedStatus,
     patchEmbeddedVote,
@@ -118,6 +119,37 @@ describe('patchEmbeddedFollow', () => {
                 is_followed: true,
             }),
         ).toBe(data);
+    });
+});
+
+describe('patchEmbeddedFlag', () => {
+    const user = (username: string, flags: string[]) => ({ username, flags });
+    const change = { username: 'reader', flag: 'recap', enabled: true };
+
+    it('adds and removes the flag on every copy, in any letter case', () => {
+        const other = user('Other', ['recap']);
+        const data = {
+            list: [
+                { author: user('Reader', ['admin']) },
+                { replies: [{ author: user('READER', ['recap']) }] },
+                { author: other },
+            ],
+        };
+
+        const added = patchEmbeddedFlag(data, change);
+        expect(added.list[0].author?.flags).toEqual(['admin', 'recap']);
+        expect(added.list[1]).toBe(data.list[1]);
+
+        const removed = patchEmbeddedFlag(added, { ...change, enabled: false });
+        expect(removed.list[0].author?.flags).toEqual(['admin']);
+        expect(removed.list[1].replies?.[0].author.flags).toEqual([]);
+        expect(removed.list[2].author).toBe(other);
+    });
+
+    it('returns the same object when nothing changes', () => {
+        const data = { list: [user('Reader', ['recap']), user('Other', [])] };
+
+        expect(patchEmbeddedFlag(data, change)).toBe(data);
     });
 });
 

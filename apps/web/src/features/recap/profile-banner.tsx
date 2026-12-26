@@ -18,7 +18,7 @@ import { Link } from '@/utils/navigation';
 
 import CardStack from './card-stack';
 import GallerySkeleton from './gallery-skeleton';
-import { recapOptions } from './queries';
+import { isRecapUnavailable, recapOptions } from './queries';
 import RecapLink from './recap-link';
 import { StitchBand, StitchedYear } from './stitches';
 import { useCardNavigation } from './use-card-navigation';
@@ -42,7 +42,7 @@ export default function ProfileBanner({
         setPosition((value) => value + delta),
     );
     // Opening the gallery is the only action here that needs the full story.
-    const { data, isError } = useQuery({
+    const { data, error } = useQuery({
         ...recapOptions(username),
         enabled: open && canPreview,
     });
@@ -117,7 +117,7 @@ export default function ProfileBanner({
                                 username={username}
                                 owner={owner}
                                 digest={data}
-                                error={isError}
+                                error={isRecapUnavailable(error, !!data)}
                             />
                         </Suspense>
                     </DialogContent>

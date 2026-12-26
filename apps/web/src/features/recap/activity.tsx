@@ -9,6 +9,7 @@ import {
 import { EPISODE_FORMS } from '@hikka/core';
 
 import {
+    Counted,
     Dot,
     Folio,
     moveAlongRow,
@@ -212,6 +213,28 @@ export function Year({
                 .reduce((a, b) => (a.count >= b.count ? a : b)),
         [values],
     );
+    const summary = (
+        <>
+            <h3 className="inline-flex flex-wrap items-center gap-3">
+                {days(total)} із {end}
+                <Dot />
+                {Math.round((total / end) * 100)}%
+            </h3>
+            <p>
+                Хрестик позначає день зі змінами у списках.{' '}
+                {streak && streak.length > 1 && 'Найдовшу серію обведено.'}
+            </p>
+            <p>
+                Найактивнішим був {peak.month} ({days(peak.count)}).
+            </p>
+            {streak && streak.length > 1 && (
+                <p>
+                    Найдовша серія тривала {days(streak.length)} (
+                    {day(streak.start)} – {day(streak.end)}).
+                </p>
+            )}
+        </>
+    );
     return (
         <section className="yr" ref={ref}>
             <div className="stage yr-stage">
@@ -219,10 +242,17 @@ export function Year({
                     <div className="yr-head">
                         <div>
                             <Folio>Полотно року</Folio>
-                            <h2 className="yr-date n">{labels[through - 1]}</h2>
+                            <h2 className="yr-date n">
+                                <Counted result={labels[end - 1]}>
+                                    {labels[through - 1]}
+                                </Counted>
+                            </h2>
                         </div>
                         <p className="yr-cnt n">
-                            Активних днів<b>{count}</b>
+                            Активних днів
+                            <b>
+                                <Counted result={total}>{count}</Counted>
+                            </b>
                         </p>
                     </div>
                     <Calendar
@@ -232,6 +262,7 @@ export function Year({
                         streak={streak}
                     />
                     <div className="yr-notes">
+                        {!done && <div className="sr-only">{summary}</div>}
                         <article
                             className="note"
                             key={
@@ -242,32 +273,7 @@ export function Year({
                             }
                         >
                             {done ? (
-                                <>
-                                    <h3 className="inline-flex flex-wrap items-center gap-3">
-                                        {days(total)} із {end}
-                                        <Dot />
-                                        {Math.round((total / end) * 100)}%
-                                    </h3>
-                                    <p>
-                                        Хрестик позначає день зі змінами у
-                                        списках.{' '}
-                                        {streak &&
-                                            streak.length > 1 &&
-                                            'Найдовшу серію обведено.'}
-                                    </p>
-                                    <p>
-                                        Найактивнішим був {peak.month} (
-                                        {days(peak.count)}).
-                                    </p>
-                                    {streak && streak.length > 1 && (
-                                        <p>
-                                            Найдовша серія тривала{' '}
-                                            {days(streak.length)} (
-                                            {day(streak.start)} –{' '}
-                                            {day(streak.end)}).
-                                        </p>
-                                    )}
-                                </>
+                                summary
                             ) : note ? (
                                 <TitlePreview
                                     item={note.title}
@@ -289,9 +295,13 @@ export function Year({
                                 </TitlePreview>
                             ) : (
                                 <h3>
-                                    {count
-                                        ? `${days(count)} зі змінами у списках`
-                                        : 'Перший хрестик з’явиться після оновлення списку'}
+                                    <Counted
+                                        result={`${days(total)} зі змінами у списках`}
+                                    >
+                                        {count
+                                            ? `${days(count)} зі змінами у списках`
+                                            : 'Перший хрестик з’явиться після оновлення списку'}
+                                    </Counted>
                                 </h3>
                             )}
                         </article>
@@ -377,6 +387,24 @@ export function Bars({
     );
 }
 
+function Total({ value, fraction }: { value: number; fraction: number }) {
+    return (
+        <Counted result={uk(Math.round(value))}>
+            {uk(Math.round(value * fraction))}
+        </Counted>
+    );
+}
+
+function clockLabel(minutes: number) {
+    const clock = new Date((start + Math.floor(minutes) * 60) * 1000);
+    const date = clock.toLocaleDateString('uk-UA', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+    });
+    return `${date}, ${clock.toISOString().slice(11, 16)}`;
+}
+
 export function Hours({ data }: { data: Recap }) {
     const { ref, progress } = useProgress();
     const values = monthly(data),
@@ -388,7 +416,6 @@ export function Hours({ data }: { data: Recap }) {
         ? values.map((v, i) => v - (data.time?.anime_by_month?.[i] ?? 0))
         : values;
     const hasReading = reading.some(Boolean);
-    const clock = new Date((start + Math.floor(total * fraction) * 60) * 1000);
     const longest = data.most_watched;
     return (
         <section ref={ref} className={fraction === 1 ? 'hrs done' : 'hrs'}>
@@ -404,12 +431,9 @@ export function Hours({ data }: { data: Recap }) {
                             : 'дивитися аніме без перерви, останній епізод закінчиться'}
                     </p>
                     <h2 className="hr-clock n">
-                        {clock.toLocaleDateString('uk-UA', {
-                            day: 'numeric',
-                            month: 'long',
-                            timeZone: 'UTC',
-                        })}
-                        , {clock.toISOString().slice(11, 16)}
+                        <Counted result={clockLabel(total)}>
+                            {clockLabel(total * fraction)}
+                        </Counted>
                     </h2>
                     <figure className="mo" data-inline="">
                         <figcaption className="cap">
@@ -432,23 +456,20 @@ export function Hours({ data }: { data: Recap }) {
                         <li>
                             <span>{minutesOnly ? 'Хвилин' : 'Годин'}</span>
                             <b className="n">
-                                {uk(
-                                    Math.round(
-                                        (total * fraction) /
-                                            (minutesOnly ? 1 : 60),
-                                    ),
-                                )}
+                                <Total
+                                    value={total / (minutesOnly ? 1 : 60)}
+                                    fraction={fraction}
+                                />
                             </b>
                         </li>
                         {!!data.time?.episodes && (
                             <li>
                                 <span>Епізодів</span>
                                 <b className="n">
-                                    {uk(
-                                        Math.round(
-                                            data.time.episodes * fraction,
-                                        ),
-                                    )}
+                                    <Total
+                                        value={data.time.episodes}
+                                        fraction={fraction}
+                                    />
                                 </b>
                             </li>
                         )}
@@ -456,11 +477,10 @@ export function Hours({ data }: { data: Recap }) {
                             <li>
                                 <span>Розділів</span>
                                 <b className="n">
-                                    {uk(
-                                        Math.round(
-                                            data.chapters_total * fraction,
-                                        ),
-                                    )}
+                                    <Total
+                                        value={data.chapters_total}
+                                        fraction={fraction}
+                                    />
                                 </b>
                             </li>
                         )}
@@ -687,7 +707,7 @@ export function Rhythm({
                             )}
                         </svg>
                         {hint.tooltip}
-                        <div className="rt-c">
+                        <div className="rt-c" aria-hidden>
                             <b>{hourLabel(hour)}</b>
                             <span>
                                 {sweep === 1

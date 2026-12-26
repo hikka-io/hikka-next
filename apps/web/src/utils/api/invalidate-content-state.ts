@@ -12,16 +12,18 @@ import {
     getUserDigestPrivacyQueryKey,
     type UserCollectionResponse,
     type UserCollectionsListResponse,
-    type UserResponse,
 } from '@hikka/api';
 import {
     ARTICLE_IDS,
     COLLECTION_IDS,
     COMMENT_LIST_IDS,
+    FLAG_EMBED_IDS,
     FOLLOW_EMBED_IDS,
     type InvalidateOptions,
     invalidateByIds,
     matchesPath,
+    patchEmbeddedFlag,
+    patchQueries,
     type QueryId,
     queryId,
     READ_EMBED_IDS,
@@ -30,35 +32,34 @@ import {
     WATCH_EMBED_IDS,
 } from '@hikka/core';
 
-export function writeDigestPrivacy(
+const FLAG_EMBED_SET = new Set<string>(FLAG_EMBED_IDS);
+
+// A digest request already in flight would land after this write and restore the old visibility.
+export async function writeDigestPrivacy(
     client: QueryClient,
     path: { username: string; name: string },
     privacy: { private: boolean },
 ) {
-    client.setQueryData<DigestResponse>(
-        getDigestQueryKey({ path }),
-        (previous) => (previous ? { ...previous, ...privacy } : previous),
+    const digest = getDigestQueryKey({ path });
+    const userPrivacy = getUserDigestPrivacyQueryKey({ path });
+    const ownPrivacy = getDigestPrivacyQueryKey({ path: { name: path.name } });
+    await Promise.all(
+        [digest, userPrivacy, ownPrivacy].map((queryKey) =>
+            client.cancelQueries({ queryKey }),
+        ),
     );
-    client.setQueryData(getUserDigestPrivacyQueryKey({ path }), privacy);
-    client.setQueryData(
-        getDigestPrivacyQueryKey({ path: { name: path.name } }),
-        privacy,
+    client.setQueryData<DigestResponse>(digest, (previous) =>
+        previous ? { ...previous, ...privacy } : previous,
     );
+    client.setQueryData(userPrivacy, privacy);
+    client.setQueryData(ownPrivacy, privacy);
     // The backend keeps the recap flag in step with its visibility.
-    client.setQueriesData<UserResponse>(
-        {
-            predicate: ({ queryKey }) =>
-                ['profile', 'userProfile'].includes(queryId(queryKey) ?? ''),
-        },
-        (previous) => {
-            if (previous?.username?.toLowerCase() !== path.username)
-                return previous;
-            const flags = previous.flags.filter((flag) => flag !== path.name);
-            return {
-                ...previous,
-                flags: privacy.private ? flags : [...flags, path.name],
-            };
-        },
+    patchQueries(client, FLAG_EMBED_SET, (data) =>
+        patchEmbeddedFlag(data, {
+            username: path.username,
+            flag: path.name,
+            enabled: !privacy.private,
+        }),
     );
 }
 

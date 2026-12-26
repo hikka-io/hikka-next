@@ -11,6 +11,7 @@ import { cn } from '@/utils/cn';
 import { Bars } from './activity';
 import {
     ChapterHead,
+    Counted,
     Dot,
     Folio,
     Poster,
@@ -87,7 +88,9 @@ function Comment({
                                 />
                                 <span className="sr-only">Баланс голосів </span>
                                 <b className="font-semibold text-xl">
-                                    {uk(votes)}
+                                    <Counted result={uk(comment.votes)}>
+                                        {uk(votes)}
+                                    </Counted>
                                 </b>
                             </span>
                             {comment.replies > 0 && (
@@ -103,7 +106,14 @@ function Comment({
                                             aria-hidden
                                             className="size-4!"
                                         />
-                                        {quantity(replies, ...REPLY_FORMS)}
+                                        <Counted
+                                            result={quantity(
+                                                comment.replies,
+                                                ...REPLY_FORMS,
+                                            )}
+                                        >
+                                            {quantity(replies, ...REPLY_FORMS)}
+                                        </Counted>
                                     </span>
                                 </>
                             )}

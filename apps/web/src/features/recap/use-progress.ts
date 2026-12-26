@@ -58,6 +58,20 @@ export function storyRange(distance: number, viewport: number) {
     return { start, length: end - start };
 }
 
+type Place = { id: string; offset: number };
+
+// Where the reader is, in units that survive a new layout: the share of the
+// chapter already scrolled, or of the screen while its top is still in view.
+export function chapterOffset(top: number, height: number, viewport: number) {
+    if (top >= 0) return -top / viewport;
+    return Math.min(1, -top / Math.max(1, height - viewport));
+}
+
+export function chapterTop(offset: number, height: number, viewport: number) {
+    if (offset <= 0) return -offset * viewport;
+    return -offset * Math.max(0, height - viewport);
+}
+
 // The rail and the small, reversible effects all read layout together.
 // Only visible targets need a CSS update. No React renders per stitch.
 export function useStoryScroll(
@@ -82,6 +96,7 @@ export function useStoryScroll(
         let width = 0;
         function sizeStory() {
             if (!root || (touch.matches && width === innerWidth)) return;
+            if (width) keepPlace();
             width = innerWidth;
             root.style.setProperty('--story-height', `${innerHeight}px`);
             root.toggleAttribute(
@@ -92,6 +107,31 @@ export function useStoryScroll(
                 'data-short-wide',
                 width >= 900 && innerHeight <= 800,
             );
+        }
+        let place: Place | undefined;
+        let restored = 0;
+        let restoring = 0;
+        // Pins are measured a frame after the resize, so wait for them.
+        function keepPlace() {
+            cancelAnimationFrame(restoring);
+            restoring = requestAnimationFrame(() => {
+                restoring = requestAnimationFrame(() => {
+                    restoring = 0;
+                    const page = place && document.getElementById(place.id);
+                    if (!place || !page) return;
+                    const rect = page.getBoundingClientRect();
+                    const top = chapterTop(
+                        place.offset,
+                        rect.height,
+                        innerHeight,
+                    );
+                    window.scrollTo({
+                        top: scrollY + rect.top - top,
+                        behavior: 'instant',
+                    });
+                    restored = scrollY;
+                });
+            });
         }
         let anchor = 0;
         let hidden = false;
@@ -128,6 +168,14 @@ export function useStoryScroll(
                 ] as const;
             });
             setCurrent(Math.max(0, index));
+            const page = pages[index];
+            if (page && !restoring && Math.abs(scrollY - restored) > 2) {
+                const rect = page.getBoundingClientRect();
+                place = {
+                    id: page.id,
+                    offset: chapterOffset(rect.top, rect.height, height),
+                };
+            }
             root?.parentElement?.classList.toggle('scrolled', y > 24);
             root?.parentElement?.classList.toggle('header-hidden', hidden);
             if (backdrop && !motion.matches)
@@ -167,9 +215,12 @@ export function useStoryScroll(
         window.addEventListener('resize', sizeStory, true);
         window.addEventListener('resize', schedule);
         motion.addEventListener('change', schedule);
+        motion.addEventListener('change', keepPlace);
         return () => {
             observer.disconnect();
             resize.disconnect();
+            motion.removeEventListener('change', keepPlace);
+            cancelAnimationFrame(restoring);
             window.removeEventListener('scroll', schedule);
             window.removeEventListener('resize', sizeStory, true);
             window.removeEventListener('resize', schedule);

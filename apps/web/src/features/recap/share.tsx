@@ -48,8 +48,8 @@ export default function Share({ hiddenDigest, ...source }: Props) {
     const privacy = useMutation({
         ...updateDigestPrivacyMutation(),
         meta: MUTATION_META_SKIP_ERROR_TOAST,
-        onSuccess: (result) => {
-            writeDigestPrivacy(client, recapDigestPath(username), result);
+        onSuccess: async (result) => {
+            await writeDigestPrivacy(client, recapDigestPath(username), result);
             toast.success(
                 result.private
                     ? 'Підсумки бачиш лише ти.'

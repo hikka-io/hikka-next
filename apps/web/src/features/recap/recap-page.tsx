@@ -46,6 +46,7 @@ import {
 import Gems from './gems';
 import { Franchises, Reading, Taste, Together } from './interests';
 import PersonaChapter from './persona';
+import { isRecapUnavailable } from './queries';
 import { Scores } from './scores';
 import Share from './share';
 import type { Recap } from './types';
@@ -62,7 +63,7 @@ export default function RecapPage({
     username: string;
     comment?: string;
 }) {
-    const { data, isError } = useRecap(username);
+    const { data, error } = useRecap(username);
     const { data: profile } = useQuery(
         userProfileOptions({ path: { username } }),
     );
@@ -73,7 +74,7 @@ export default function RecapPage({
             : undefined;
     if (isLoading && data?.private) return null;
     if (
-        isError ||
+        isRecapUnavailable(error, !!data) ||
         !data?.summary.success ||
         (data.private !== false && !ownerReference)
     )
@@ -401,12 +402,14 @@ function Navigation({
     );
     useMarkRecapSeen(ownerReference, sections[current]?.id);
     const router = useRouter();
+    const picked = useRef<HTMLElement>(null);
     // Chapters replace the history entry, so Back leaves the recap at once.
     function openChapter(event: MouseEvent, id: string) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
             return;
         event.preventDefault();
         const chapter = document.getElementById(id);
+        picked.current = chapter;
         chapter?.scrollIntoView();
         chapter?.focus({ preventScroll: true });
         router.replace('.', {
@@ -431,7 +434,12 @@ function Navigation({
                             @{username}
                         </Link>
                     </div>
-                    <DropdownMenu modal={false}>
+                    <DropdownMenu
+                        modal={false}
+                        onOpenChange={(open) => {
+                            if (open) picked.current = null;
+                        }}
+                    >
                         <DropdownMenuTrigger
                             aria-label="Перейти до розділу"
                             render={
@@ -447,7 +455,15 @@ function Navigation({
                             </span>
                             <List aria-hidden />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuContent
+                            align="end"
+                            className="w-56"
+                            finalFocus={() => {
+                                // Returned, the chapter would pass focus to its first link.
+                                picked.current?.focus({ preventScroll: true });
+                                return !picked.current;
+                            }}
+                        >
                             {sections.map(({ id, label }, i) => (
                                 <DropdownMenuLinkItem
                                     key={id}

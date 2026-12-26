@@ -146,7 +146,7 @@ describe('watch time', () => {
         expect(host.querySelector('figcaption')?.textContent).toContain(
             'Хвилини за місяцями',
         );
-        expect(host.querySelector('li b')?.textContent).toBe('21');
+        expect(host.querySelector('li b .sr-only')?.textContent).toBe('21');
         await mount(<Hours data={watchTime(100)} />);
         expect(host.querySelector('figcaption')?.textContent).toContain(
             'Години за місяцями',
@@ -170,6 +170,33 @@ describe('watch time', () => {
         });
         expect(document.activeElement).toBe(months[1]);
         expect(months[1].getAttribute('aria-label')).toContain('1 год 40 хв');
+    });
+});
+
+describe('numbers that count up on scroll', () => {
+    it('tells assistive technology the result from the start', async ({
+        onTestFinished,
+    }) => {
+        const rects = vi
+            .spyOn(Element.prototype, 'getBoundingClientRect')
+            .mockReturnValue(new DOMRect(0, 5000, 300, 200));
+        onTestFinished(() => rects.mockRestore());
+        vi.stubGlobal('matchMedia', () => ({
+            matches: false,
+            addEventListener() {},
+            removeEventListener() {},
+        }));
+        const watched = recapSchema.parse({
+            ...data,
+            time: { anime_by_month: Array(12).fill(600), episodes: 300 },
+        });
+        await mount(<Hours data={watched} />);
+        const read = (selector: string) =>
+            Array.from(host.querySelectorAll(selector), (el) => el.textContent);
+
+        expect(read('li b [aria-hidden]')).toEqual(['0', '0']);
+        expect(read('li b .sr-only')).toEqual(['120', '300']);
+        expect(read('.hr-clock .sr-only')).toEqual(['6 січня, 00:00']);
     });
 });
 
@@ -368,7 +395,9 @@ describe('community and contributions', () => {
         };
         await mount(<Community data={{ comment }} />);
         const replies = host.querySelector('.qt-m .lucide-message-circle');
-        expect(replies?.parentElement?.textContent).toBe('2 відповіді');
+        expect(
+            replies?.parentElement?.querySelector('.sr-only')?.textContent,
+        ).toBe('2 відповіді');
         expect(replies?.closest('button')).toBeNull();
         await mount(
             <Community data={{ comment: { ...comment, replies: 0 } }} />,
@@ -1537,7 +1566,7 @@ describe('recap navigation', () => {
         expect(replace).toHaveBeenCalledOnce();
     });
 
-    it('closes the chapter menu once a chapter is picked', async () => {
+    it('closes the chapter menu once a chapter is picked and focuses the chapter', async () => {
         Element.prototype.scrollIntoView = () => {};
         seedRecapPage(false);
         await mount(<RecapPage username={username} />);
@@ -1551,6 +1580,9 @@ describe('recap navigation', () => {
         await act(async () => item?.click());
         await vi.waitFor(() =>
             expect(document.querySelector('[role="menu"]')).toBeNull(),
+        );
+        await vi.waitFor(() =>
+            expect(document.activeElement?.id).toBe('share'),
         );
     });
 

@@ -2,6 +2,7 @@ import {
     type Client,
     getDigestOptions,
     getUserDigestPrivacyOptions,
+    HikkaApiError,
     userProfileOptions,
 } from '@hikka/api';
 import { nullOn404, RECAP_NAME } from '@hikka/core';
@@ -27,13 +28,21 @@ export function recapPrivacyOptions(username: string, client?: Client) {
     );
 }
 
+/** A failed refresh keeps the recap on screen, unless it was hidden or removed. */
+export function isRecapUnavailable(error: unknown, hasData: boolean) {
+    return (
+        !!error &&
+        (!hasData || (error instanceof HikkaApiError && error.status === 404))
+    );
+}
+
 export async function loadRecap(
     { queryClient, apiClient }: LoaderContext,
     username: string,
 ) {
     await Promise.all([
         ensureOr404(() =>
-            queryClient.ensureQueryData(recapOptions(username, apiClient)),
+            queryClient.fetchQuery(recapOptions(username, apiClient)),
         ),
         queryClient.prefetchQuery(
             userProfileOptions({ path: { username }, client: apiClient }),
