@@ -16,6 +16,15 @@ const { min: MIN, max: MAX } = API_LIMITS.articleTitle;
 const PARAGRAPH = { type: 'p', children: [{ text: 'Текст' }] };
 const BLANK = { type: 'p', children: [{ text: '' }] };
 
+const linkedText = (url: string, type = 'p') => ({
+    type,
+    children: [
+        { text: '' },
+        { type: 'a', url, children: [{ text: 'Джерело' }] },
+        { text: '' },
+    ],
+});
+
 const imageGroup = (...urls: string[]) => ({
     type: 'image_group',
     children: urls.map((url) => ({
@@ -59,6 +68,42 @@ describe('canSaveArticle', () => {
         ];
 
         expect(canSaveArticle(state({ document }))).toBe(false);
+    });
+
+    it.each(['h3', 'h4', 'h5'])(
+        'flags a link in a %s without dropping it',
+        (type) => {
+            const document = [linkedText('https://hikka.io', type)];
+
+            expect(canSaveArticle(state({ document }))).toBe(false);
+            expect(documentFacts(document).linkError).toContain('заголовка');
+            expect(documentFacts(document).submitted).toEqual(document);
+        },
+    );
+
+    it.each([
+        'ftp://example.org/archive',
+        '/anime',
+        '#reviews',
+        'https://example.org/'.padEnd(2084, 'a'),
+    ])('flags an unsupported link inside a blockquote', (url) => {
+        const document = [{ type: 'blockquote', children: [linkedText(url)] }];
+
+        expect(canSaveArticle(state({ document }))).toBe(false);
+        expect(documentFacts(document).linkError).toContain('Джерело');
+    });
+
+    it('allows a plain heading and links supported by the backend', () => {
+        const document = [
+            { type: 'h3', children: [{ text: 'Джерела' }] },
+            linkedText('https://hikka.io/anime?year=2026#reviews'),
+            linkedText('http://example.org'),
+            linkedText('mailto:editor@example.org'),
+            linkedText('https://example.org/'.padEnd(2083, 'a')),
+        ];
+
+        expect(canSaveArticle(state({ document }))).toBe(true);
+        expect(documentFacts(document).linkError).toBeUndefined();
     });
 
     it('rejects a document with nothing but blank blocks', () => {

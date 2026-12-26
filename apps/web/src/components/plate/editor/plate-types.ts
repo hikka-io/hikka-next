@@ -14,6 +14,12 @@ export const ARTICLE_BLOCK_PLACEHOLDER =
 
 export const ARTICLE_MARKS = [KEYS.bold, KEYS.italic] as const;
 
+export const HEADING_TYPES: ReadonlySet<string> = new Set([
+    KEYS.h3,
+    KEYS.h4,
+    KEYS.h5,
+]);
+
 export const CONTAINER_BLOCK_TYPES: ReadonlySet<string> = new Set([
     KEYS.blockquote,
     ELEMENT_SPOILER,

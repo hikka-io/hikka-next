@@ -22,7 +22,7 @@ const WORDS_PER_MINUTE = 200;
 const NEAR_LIMIT = 0.9;
 
 const ArticleVolume: FC = () => {
-    const { characters, words } = useArticleContext((state) =>
+    const { characters, words, linkError } = useArticleContext((state) =>
         documentFacts(state.document),
     );
     const minutes = Math.ceil(words / WORDS_PER_MINUTE);
@@ -75,6 +75,14 @@ const ArticleVolume: FC = () => {
                         SYMBOL_FORMS,
                     )}
                     , щоб зберегти статтю.
+                </p>
+            )}
+            {linkError && (
+                <p
+                    role="alert"
+                    className="wrap-anywhere text-destructive-foreground text-xs"
+                >
+                    {linkError}
                 </p>
             )}
         </PanelSection>

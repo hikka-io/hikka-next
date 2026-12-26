@@ -1,13 +1,16 @@
-import { ElementApi, NodeApi, type TElement, type Value } from 'platejs';
+import { ElementApi, KEYS, NodeApi, type TElement, type Value } from 'platejs';
 
 import {
     API_LIMITS,
     type ArticleArgs,
     type ArticleContentEnum,
 } from '@hikka/api';
-import { isValidTitleLength } from '@hikka/core';
+import { isValidTitleLength, parseUrl } from '@hikka/core';
 
-import { ELEMENT_IMAGE } from '@/components/plate/editor/plate-types';
+import {
+    ELEMENT_IMAGE,
+    HEADING_TYPES,
+} from '@/components/plate/editor/plate-types';
 import { getArticleDocument } from '@/components/plate/editor/value/submit-value';
 import { hasPendingUploads } from '@/components/plate/editor/value/upload-placeholders';
 
@@ -27,23 +30,44 @@ export type DocumentFacts = {
     pendingUploads: boolean;
     /** The backend rejects a document that uses one image twice. */
     duplicateImages: boolean;
+    linkError?: string;
 };
 
 const EMPTY_DOCUMENT: Value = [];
+const LINK_URL_MAX = 2083;
+const LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
 // Every edit makes a new document, so one analysis per document serves all the selectors reading it.
 const factsCache = new WeakMap<Value, DocumentFacts>();
 
-const imageUrls = (document: Value) => {
+// The backend accepts absolute HTTP(S) and mailto links outside headings.
+const inspectElements = (document: Value) => {
+    const root = { children: document } as TElement;
     const urls: string[] = [];
+    let linkError: string | undefined;
 
-    for (const [node] of NodeApi.nodes({ children: document } as TElement)) {
-        if (ElementApi.isElement(node) && node.type === ELEMENT_IMAGE) {
+    for (const [node, path] of NodeApi.elements(root)) {
+        if (node.type === ELEMENT_IMAGE) {
             urls.push(String(node.url ?? ''));
+        }
+        if (linkError || node.type !== KEYS.link) continue;
+
+        const inHeading = [...NodeApi.ancestors(root, path)].some(
+            ([parent]) =>
+                ElementApi.isElement(parent) && HEADING_TYPES.has(parent.type),
+        );
+        const label = NodeApi.string(node).slice(0, 40);
+        const url = String(node.url ?? '');
+        if (inHeading) {
+            linkError = `Перенесіть посилання «${label}» із заголовка в абзац або приберіть посилання.`;
+        } else if (url.length > LINK_URL_MAX) {
+            linkError = `Скоротіть адресу посилання «${label}» до ${LINK_URL_MAX} символів.`;
+        } else if (!LINK_PROTOCOLS.has(parseUrl(url)?.protocol ?? '')) {
+            linkError = `Для посилання «${label}» вкажіть повну адресу HTTP, HTTPS або mailto.`;
         }
     }
 
-    return urls;
+    return { duplicateImages: new Set(urls).size !== urls.length, linkError };
 };
 
 export function documentFacts(document = EMPTY_DOCUMENT): DocumentFacts {
@@ -52,14 +76,13 @@ export function documentFacts(document = EMPTY_DOCUMENT): DocumentFacts {
 
     const submitted = getArticleDocument(document);
     const texts = submitted.map((node) => NodeApi.string(node));
-    const urls = imageUrls(submitted);
 
     const facts: DocumentFacts = {
         submitted,
         characters: texts.reduce((sum, text) => sum + [...text].length, 0),
         words: texts.join(' ').split(/\s+/).filter(Boolean).length,
         pendingUploads: hasPendingUploads(document),
-        duplicateImages: new Set(urls).size !== urls.length,
+        ...inspectElements(submitted),
     };
 
     factsCache.set(document, facts);
@@ -74,7 +97,8 @@ export function canSaveArticle(state: ArticleState): boolean {
         !facts.pendingUploads &&
         facts.submitted.length > 0 &&
         facts.characters <= ARTICLE_TEXT_MAX &&
-        !facts.duplicateImages
+        !facts.duplicateImages &&
+        !facts.linkError
     );
 }
 

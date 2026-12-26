@@ -1,28 +1,21 @@
 import { Link } from 'lucide-react';
 import { useEditorRef } from 'platejs/react';
 
-import { LinkDialog, useLinkDialog } from './link-dialog';
+import { getLinkDialog } from './link-dialog';
 import { ToolbarButton } from './toolbar';
 
 export function LinkToolbarButton() {
     const editor = useEditorRef();
-    const dialog = useLinkDialog(editor);
 
+    // Clicking in the dialog dismisses the floating toolbar, so the editor owns it.
     return (
-        <>
-            <ToolbarButton
-                onClick={dialog.openDialog}
-                data-plate-focus
-                tooltip="Посилання"
-            >
-                <Link />
-            </ToolbarButton>
-            <LinkDialog
-                open={dialog.open}
-                onOpenChange={dialog.onOpenChange}
-                defaultValues={dialog.defaultValues}
-                onSubmit={dialog.onSubmit}
-            />
-        </>
+        <ToolbarButton
+            onClick={() => getLinkDialog(editor)?.()}
+            data-plate-focus
+            aria-label="Посилання"
+            tooltip="Посилання"
+        >
+            <Link />
+        </ToolbarButton>
     );
 }

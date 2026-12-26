@@ -18,12 +18,10 @@ import { contentPath } from '@hikka/core';
 import { userMentionUrl } from '@/utils/mentions';
 import { getSiteUrl } from '@/utils/url';
 
-import { CONTAINER_BLOCK_TYPES } from './plate-types';
+import { CONTAINER_BLOCK_TYPES, HEADING_TYPES } from './plate-types';
 
 // These use toggleList instead of insertNodes
 const LIST_TYPES: Set<string> = new Set([KEYS.ulClassic, KEYS.olClassic]);
-
-const HEADING_TYPES: ReadonlySet<string> = new Set([KEYS.h3, KEYS.h4, KEYS.h5]);
 
 const TEXT_BLOCK_TYPES: ReadonlySet<string> = new Set([
     KEYS.p,

@@ -15,6 +15,8 @@ import {
 } from '@/components/ui/responsive-modal';
 import { z } from '@/utils/i18n-zod';
 
+import { restoreSelection } from '../editor/transforms';
+
 export const linkFormSchema = z.object({
     url: z.string().url(),
     text: z.string().optional(),
@@ -46,7 +48,7 @@ export function getLinkDialogDefaults(editor: PlateEditor): FormValues {
     return { url: '', text: selectedText };
 }
 
-export function useLinkDialog(editor: PlateEditor) {
+function useLinkDialog(editor: PlateEditor) {
     const [state, setState] = useState<LinkDialogState>({
         open: false,
         defaultValues: { url: '', text: '' },
@@ -54,6 +56,7 @@ export function useLinkDialog(editor: PlateEditor) {
     const savedSelection = useRef<BaseRange | null>(null);
 
     const openDialog = useCallback(() => {
+        restoreSelection(editor);
         savedSelection.current = editor.selection
             ? { ...editor.selection }
             : null;
@@ -170,7 +173,7 @@ type LinkDialogProps = {
     onSubmit: (values: FormValues) => void;
 };
 
-export function LinkDialog({
+function LinkDialog({
     open,
     onOpenChange,
     defaultValues,
