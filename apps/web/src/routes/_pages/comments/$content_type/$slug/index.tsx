@@ -25,6 +25,7 @@ import { CommentList, UserCommentList } from '@/features/comments';
 import {
     commentListOptions,
     loadCommentsContent,
+    redirectToContainer,
     userCommentListOptions,
 } from '@/features/comments/queries';
 import {
@@ -43,7 +44,9 @@ import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/comments/$content_type/$slug/')({
     validateSearch: zodValidator(commentsSearchSchema),
-    beforeLoad: ({ params }) => {
+    beforeLoad: ({ params, context }) => {
+        if (params.content_type === ContentTypeEnum.CONTAINER)
+            return redirectToContainer(params.slug, undefined, context);
         if (!isContentInfoType(params.content_type))
             throw redirect({ to: '/' });
     },
@@ -174,11 +177,7 @@ function CommentsPage() {
     return (
         <ContentSubpage
             slug={slug}
-            contentType={
-                content_type as
-                    | CommentContentTypeEnum
-                    | typeof ContentTypeEnum.USER
-            }
+            contentType={content_type as ContentInfoType}
             title={isUser ? 'Коментарі' : 'Обговорення'}
             count={
                 content &&

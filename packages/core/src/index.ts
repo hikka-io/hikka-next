@@ -46,6 +46,7 @@ export * from './platform-icons';
 export * from './poster';
 export * from './query-groups';
 export * from './query-id';
+export * from './recap';
 export * from './review';
 export * from './schedule';
 export * from './search-schemas';

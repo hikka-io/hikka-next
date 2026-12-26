@@ -1,0 +1,19 @@
+.recap {
+    .cm {
+        min-height: 80svh;
+        border-top: 1px solid var(--line);
+        background: var(--bg);
+    }
+    .cm-in {
+        max-width: 768px;
+        margin-inline: auto;
+    }
+    .cm-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: clamp(24px, 3vw, 40px);
+    }
+}

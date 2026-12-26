@@ -8,12 +8,12 @@ import { FollowButton } from '@/components/action-buttons';
 import {
     HorizontalCard,
     HorizontalCardContainer,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import { MDViewer } from '@/components/markdown';
 import Block from '@/components/ui/block';
 import { Header, HeaderTitle } from '@/components/ui/header';
+import UserAvatarLink from '@/components/user-avatar-link';
 
 type Props = {};
 
@@ -28,12 +28,7 @@ const ArticleListPopularAuthors: FC<Props> = () => {
             <div className="flex flex-col gap-6">
                 {articleTop?.authors.slice(0, 4).map((author) => (
                     <HorizontalCard key={author.user.username}>
-                        <HorizontalCardImage
-                            imageRatio={1}
-                            className="w-10"
-                            image={author.user.avatar}
-                            href={`/u/${author.user.username}`}
-                        />
+                        <UserAvatarLink user={author.user} />
                         <HorizontalCardContainer>
                             <HorizontalCardTitle
                                 href={`/u/${author.user.username}`}

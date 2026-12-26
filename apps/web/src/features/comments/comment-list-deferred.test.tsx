@@ -26,7 +26,7 @@ vi.mock('@/utils/navigation', () => ({
 vi.mock('@/features/auth', () => ({ LoginButton: () => null }));
 vi.mock('@/features/filters', () => ({ Sort: () => null }));
 vi.mock('./comment-input', () => ({ default: () => null }));
-vi.mock('./comment-tree', () => ({ default: () => null }));
+vi.mock('./comment-tree', () => ({ default: () => 'дерево коментарів' }));
 vi.mock('./comments-provider', () => ({
     default: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -139,6 +139,53 @@ beforeEach(() => {
 afterEach(async () => {
     await act(async () => root.unmount());
     vi.unstubAllGlobals();
+});
+
+describe('CommentList failures', () => {
+    const respond = (body: unknown, status = 200) =>
+        fetchMock.mockImplementationOnce(async () =>
+            Response.json(body, { status }),
+        );
+    const renderThread = () =>
+        act(async () => {
+            root.render(
+                <QueryClientProvider client={queryClient}>
+                    <CommentList
+                        slug={SLUG}
+                        content_type="anime"
+                        comment_reference="abc-123"
+                    />
+                </QueryClientProvider>,
+            );
+        });
+
+    it('offers a retry instead of an empty discussion', async () => {
+        respond({ message: 'Unavailable', code: 'system' }, 503);
+        await render(false);
+        await settle();
+
+        expect(container.textContent).toContain(
+            'Не вдалося завантажити коментарі',
+        );
+        expect(container.textContent).not.toContain(EMPTY_STATE_TEXT);
+
+        await act(async () =>
+            [...container.querySelectorAll('button')]
+                .find((button) => button.textContent?.includes('Спробувати ще'))
+                ?.click(),
+        );
+        await settle();
+        expect(container.textContent).toContain(EMPTY_STATE_TEXT);
+    });
+
+    it('says that a linked comment is gone', async () => {
+        respond({ message: 'Not found', code: 'comment:not-found' }, 404);
+        await renderThread();
+        await settle();
+
+        expect(container.textContent).toContain('Коментар не знайдено');
+        expect(container.textContent).not.toContain('Не вдалося');
+    });
 });
 
 describe('CommentList preview', () => {

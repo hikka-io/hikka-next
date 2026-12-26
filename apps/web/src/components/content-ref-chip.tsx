@@ -12,6 +12,10 @@ type Props = {
     contentType?: ContentTypeEnum;
     slug?: string;
     title?: string;
+    /** Replaces the name of the content type. */
+    typeLabel?: string;
+    /** Replaces the content's own page. */
+    to?: string;
     className?: string;
     /** Makes the chip a button instead of a link to the content. */
     onClick?: () => void;
@@ -22,6 +26,8 @@ const ContentRefChip: FC<Props> = ({
     contentType,
     slug,
     title,
+    typeLabel,
+    to,
     className,
     onClick,
     ...props
@@ -38,7 +44,7 @@ const ContentRefChip: FC<Props> = ({
             )}
             render={
                 onClick ? undefined : (
-                    <Link to={contentPath(contentType, slug)} />
+                    <Link to={to ?? contentPath(contentType, slug)} />
                 )
             }
             onClick={onClick}
@@ -53,7 +59,7 @@ const ContentRefChip: FC<Props> = ({
             </span>
             <span className="size-1 shrink-0 rounded-full bg-muted-foreground" />
             <span className="shrink-0">
-                {CONTENT_TYPES[contentType].title_ua}
+                {typeLabel ?? CONTENT_TYPES[contentType].title_ua}
             </span>
         </Chip>
     );

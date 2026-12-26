@@ -77,6 +77,7 @@ const COMMENT_OPTIONS = toOptions({
     [FeedCommentContentTypeEnum.COLLECTION]: CONTENT_TYPES.collection.title_ua,
     [FeedCommentContentTypeEnum.ARTICLE]: CONTENT_TYPES.article.title_ua,
     [FeedCommentContentTypeEnum.EDIT]: CONTENT_TYPES.edit.title_ua,
+    [FeedCommentContentTypeEnum.CONTAINER]: CONTENT_TYPES.container.title_ua,
 } satisfies Record<FeedCommentContentTypeEnum, string>);
 
 const ARTICLE_CONTENT_OPTIONS = toOptions({

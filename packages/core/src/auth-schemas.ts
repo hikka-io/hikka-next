@@ -14,7 +14,7 @@ export const atMostSymbols = (max: number) => `Не більше ${max} симв
 export const USERNAME_HINT = `Латинські літери, цифри та _, від ${API_LIMITS.username.min} до ${API_LIMITS.username.max} символів`;
 
 const USERNAME_ALLOWED = /^[A-Za-z0-9_]*$/;
-const USERNAME_FIRST = /^[A-Za-z]/;
+const USERNAME_FIRST = /^[A-Za-z0-9]/;
 
 export const invalidUsernameCharacters = (value: string): string[] => [
     ...new Set([...value].filter((char) => !USERNAME_ALLOWED.test(char))),
@@ -25,7 +25,7 @@ const SHOWN_INVALID_CHARACTERS = 3;
 const showCharacter = (char: string) =>
     /\s/.test(char) ? 'пробіл' : `«${char}»`;
 
-/** `UsernameArgs.username` (signup only): letters, digits and `_`, starting with a letter. */
+/** `UsernameArgs.username`: letters, digits and `_`, with no leading underscore. */
 export const usernameSchema = z.string().superRefine((value, ctx) => {
     const issue = (message: string) =>
         ctx.addIssue({ code: z.ZodIssueCode.custom, message });
@@ -50,7 +50,7 @@ export const usernameSchema = z.string().superRefine((value, ctx) => {
     }
 
     if (!USERNAME_FIRST.test(value)) {
-        return issue('Має починатися з літери');
+        return issue('Має починатися з літери або цифри');
     }
 
     if (value.length < API_LIMITS.username.min) {

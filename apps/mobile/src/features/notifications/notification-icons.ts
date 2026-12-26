@@ -32,6 +32,7 @@ const TYPE_ICONS: Record<NotificationTypeEnum, LucideIcon> = {
     [NotificationTypeEnum.FOLLOW]: UserPlus,
     [NotificationTypeEnum.COLLECTION_VOTE]: Heart,
     [NotificationTypeEnum.THIRDPARTY_LOGIN]: LockKeyholeOpen,
+    [NotificationTypeEnum.CONTAINER_COMMENT]: MessageSquarePlus,
     [NotificationTypeEnum.ARTICLE_COMMENT]: MessageSquarePlus,
 };
 

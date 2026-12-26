@@ -28,6 +28,7 @@ import {
     mergePreferences,
 } from '@hikka/core';
 
+import { recapPrivacyOptions } from '@/features/recap/queries';
 import { scheduleOptions } from '@/features/schedule/queries';
 import type { LoaderContext } from '@/utils/api/loader-prefetch';
 import { getSessionFromPagesCache } from '@/utils/auth';
@@ -162,6 +163,11 @@ export async function loadHomePage({ queryClient, apiClient }: LoaderContext) {
                       path: { username },
                       client: apiClient,
                   }),
+              )
+            : undefined,
+        username
+            ? queryClient.prefetchQuery(
+                  recapPrivacyOptions(username, apiClient),
               )
             : undefined,
         feedArgs

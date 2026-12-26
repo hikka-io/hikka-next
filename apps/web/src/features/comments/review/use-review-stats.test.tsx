@@ -14,7 +14,11 @@ import {
     configureBrowserClient,
 } from '@hikka/api';
 
-import { contentInfoOptions } from '@/utils/api/content-queries';
+import {
+    type ContentInfoType,
+    contentInfoOptions,
+    isContentInfoType,
+} from '@/utils/api/content-queries';
 
 import { useReviewStats } from './use-review-stats';
 
@@ -32,9 +36,9 @@ const REVIEW_TYPES = [
     ContentTypeEnum.NOVEL,
 ] as const;
 
-const OTHER_TYPES = Object.values(CommentContentTypeEnum).filter(
-    (type) => !(REVIEW_TYPES as readonly string[]).includes(type),
-);
+const OTHER_TYPES = Object.values(CommentContentTypeEnum)
+    .filter(isContentInfoType)
+    .filter((type) => !(REVIEW_TYPES as readonly string[]).includes(type));
 
 const REVIEW_STATS = { recommended: 3, not_recommended: 1, mixed: 2 };
 
@@ -124,7 +128,7 @@ describe.each(OTHER_TYPES)('useReviewStats(%s)', (type) => {
     it('never fetches and ignores its cached info', async () => {
         const fetchSpy = vi.fn(() => new Promise<Response>(() => {}));
         vi.stubGlobal('fetch', fetchSpy);
-        const key = contentInfoOptions(type, SLUG).queryKey;
+        const key = contentInfoOptions(type as ContentInfoType, SLUG).queryKey;
         const queryClient = newQueryClient();
         queryClient.setQueryData(key, { comments_count: 5 } as never);
 
@@ -139,4 +143,14 @@ describe.each(OTHER_TYPES)('useReviewStats(%s)', (type) => {
                 .map((query) => query.queryHash),
         ).toEqual([hashKey(key)]);
     });
+});
+
+it('never fetches for a container, which has no info query', async () => {
+    const fetchSpy = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const renders = await mount(newQueryClient(), 'container');
+
+    expect(renders.at(-1)).toEqual(EMPTY);
+    expect(fetchSpy).not.toHaveBeenCalled();
 });

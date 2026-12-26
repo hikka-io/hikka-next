@@ -1,7 +1,14 @@
+import type { FC } from 'react';
+
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { Link, useCurrentUrl } from '@/utils/navigation';
 
-const LoginButton = (props: ButtonProps) => {
+type Props = ButtonProps & {
+    /** Id of the section to return to after logging in. */
+    returnTo?: string;
+};
+
+const LoginButton: FC<Props> = ({ returnTo, ...props }) => {
     const currentUrl = useCurrentUrl();
 
     return (
@@ -9,7 +16,16 @@ const LoginButton = (props: ButtonProps) => {
             size="md"
             variant="ghost"
             {...props}
-            render={<Link to="/login" search={{ callbackUrl: currentUrl }} />}
+            render={
+                <Link
+                    to="/login"
+                    search={{
+                        callbackUrl: returnTo
+                            ? `${currentUrl}#${returnTo}`
+                            : currentUrl,
+                    }}
+                />
+            }
         >
             Увійти
         </Button>

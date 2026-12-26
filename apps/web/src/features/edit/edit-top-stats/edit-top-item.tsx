@@ -7,7 +7,6 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import MaterialSymbolsKidStar from '@/components/icons/material-symbols/MaterialSymbolsKidStar';
@@ -17,6 +16,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { cn } from '@/utils/cn';
 
 type Props = {
@@ -31,12 +31,7 @@ const EditTopItem: FC<Props> = ({ user, rank, accepted, denied, closed }) => {
     return (
         <Card className="flex-1">
             <HorizontalCard>
-                <HorizontalCardImage
-                    className="w-10"
-                    image={user.avatar}
-                    imageRatio={1}
-                    href={`/u/${user.username}`}
-                />
+                <UserAvatarLink user={user} />
                 <HorizontalCardContainer>
                     <div className="inline-flex items-center justify-between">
                         <HorizontalCardTitle href={`/u/${user.username}`}>

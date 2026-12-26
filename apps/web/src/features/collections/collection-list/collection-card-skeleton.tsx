@@ -29,7 +29,7 @@ const CollectionCardSkeleton: FC<Props> = ({ className }) => (
                 STRIP_CONTAINER_CLASS_NAME,
             )}
         >
-            <Skeleton className="size-12 shrink-0" />
+            <Skeleton className="size-12 shrink-0 rounded-(--avatar-radius-lg)" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <Skeleton className="h-4.5 w-32 rounded-lg" />
                 <Skeleton className="my-0.5 h-3 w-20 rounded-lg" />

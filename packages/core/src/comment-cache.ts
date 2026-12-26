@@ -20,6 +20,7 @@ const COMMENT_IDS: readonly QueryId[] = [
     'getCollection',
     'getEdit',
     'getArticle',
+    'getDigest',
 ];
 
 const COMMENT_LIST_SET = new Set<string>(COMMENT_LIST_IDS);

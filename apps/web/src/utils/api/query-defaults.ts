@@ -61,6 +61,11 @@ export const QUERY_DEFAULT_TIERS = [
         ids: ['getFeed'],
         options: { refetchOnWindowFocus: true },
     },
+    {
+        // The owner can hide a recap at any moment.
+        ids: ['getDigest'],
+        options: { staleTime: 10 * 1000, refetchOnWindowFocus: true },
+    },
 ] as const satisfies readonly QueryDefaultTier[];
 
 // Generated keys are `[{ _id, baseUrl, ... }]`; `setQueryDefaults` matches `[{ _id }]` against them partially.

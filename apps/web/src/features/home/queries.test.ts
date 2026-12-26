@@ -161,6 +161,7 @@ const BASE_URL = 'https://api.example.test';
 const PROFILE: ProfileResponse = {
     reference: '7d2f6a4e-1c3b-4b8e-9f0a-5e6d7c8b9a01',
     updated: null,
+    flags: [],
     created: 1700000000,
     description: null,
     username: 'tester',
@@ -364,6 +365,7 @@ const EXPECTED_HOME_CALLS: Record<string, string[]> = {
         'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"userWatchList","baseUrl":"https://api.example.test","_infinite":true,"body":{"watch_status":"watching","sort":["watch_updated:desc"]},"path":{"username":"tester"}}]',
         'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"followingHistory","baseUrl":"https://api.example.test","_infinite":true,"query":{"size":3}}]',
         'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"followStats","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
+        'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"getUserDigestPrivacy","baseUrl":"https://api.example.test","path":{"username":"tester","name":"year-summary-2026"}}]',
         'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam {"body":{}} [{"_id":"getFeed","baseUrl":"https://api.example.test","_infinite":true,"body":{}}]',
         'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"animeSchedule","baseUrl":"https://api.example.test","_infinite":true,"body":{"airing_season":["summer",2026],"status":["ongoing","announced"],"only_watch":"<undefined>"}}]',
         'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"searchAnime","baseUrl":"https://api.example.test","_infinite":true,"body":{"season":["summer"],"media_type":["tv"],"years":[2026,2026],"genres":["-ecchi","-hentai"],"status":["ongoing"],"sort":["score:desc","scored_by:desc","native_score:desc","native_scored_by:desc"]},"query":{"size":5}}]',
@@ -421,6 +423,7 @@ describe('loadHomePage', () => {
             'userWatchList',
             'followingHistory',
             'followStats',
+            'getUserDigestPrivacy',
             'getFeed',
             'animeSchedule',
             'searchAnime',

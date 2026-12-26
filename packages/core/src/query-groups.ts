@@ -60,3 +60,11 @@ export const AVATAR_EMBED_IDS: readonly QueryId[] = [
     'followingList',
     'followersList',
 ];
+
+/** Queries that embed users with their flags. */
+export const FLAG_EMBED_IDS: readonly QueryId[] = [
+    ...AVATAR_EMBED_IDS,
+    'getFeed',
+    'profile',
+    USER_PROFILE_ID,
+];

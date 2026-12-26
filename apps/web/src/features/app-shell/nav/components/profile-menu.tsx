@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import MaterialSymbolsLogoutRounded from '@/components/icons/material-symbols/MaterialSymbolsLogoutRounded';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -12,6 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import UserAvatar from '@/components/user-avatar';
 import { Link } from '@/utils/navigation';
 
 import { useProfileMenu } from '../use-profile-menu';
@@ -33,19 +33,11 @@ const ProfileMenu = () => {
                         variant="ghost"
                         size="md"
                         className="relative size-10 rounded-md"
+                        aria-label="Меню профілю"
                     />
                 }
             >
-                <Avatar className="rounded-md">
-                    <AvatarImage
-                        src={user.avatar}
-                        className="rounded-md"
-                        alt="avatar"
-                    />
-                    <AvatarFallback className="rounded-md">
-                        {user.username[0]}
-                    </AvatarFallback>
-                </Avatar>
+                <UserAvatar user={user} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60 p-2">
                 <DropdownMenuItem

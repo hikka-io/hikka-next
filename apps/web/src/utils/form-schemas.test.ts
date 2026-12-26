@@ -35,7 +35,7 @@ const messages = (
 
 // The backend pattern, verbatim from hikka-io/hikka app/schemas.py
 // (UsernameArgs). The client schema must agree with it on every input.
-const BACKEND_USERNAME = /^[A-Za-z][A-Za-z0-9_]{4,63}$/;
+const BACKEND_USERNAME = /^[A-Za-z0-9][A-Za-z0-9_]{4,63}$/;
 
 describe('usernameSchema', () => {
     const samples = [
@@ -85,9 +85,9 @@ describe('usernameSchema', () => {
         expect(invalidUsernameCharacters('a.b.c-d')).toEqual(['.', '-']);
     });
 
-    it('explains the first-letter rule and the length', () => {
+    it('explains the first-character rule and the length', () => {
         expect(messages(usernameSchema, '_hikka')).toEqual([
-            'Має починатися з літери',
+            'Має починатися з літери або цифри',
         ]);
         expect(messages(usernameSchema, 'abc')).toEqual([
             'Щонайменше 5 символів',
@@ -304,7 +304,7 @@ describe('bounds follow API_LIMITS', () => {
         const { min, max } = API_LIMITS.username;
 
         expect(BACKEND_USERNAME.source).toBe(
-            `^[A-Za-z][A-Za-z0-9_]{${min - 1},${max - 1}}$`,
+            `^[A-Za-z0-9][A-Za-z0-9_]{${min - 1},${max - 1}}$`,
         );
     });
 

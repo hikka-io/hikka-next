@@ -19,6 +19,7 @@ export function getContentTitle(
     switch (content_type) {
         case ContentTypeEnum.COLLECTION:
         case ContentTypeEnum.ARTICLE:
+        case ContentTypeEnum.CONTAINER:
             return typeof record.title === 'string' ? record.title : '';
         case ContentTypeEnum.EDIT:
             return record.edit_id ? `Правка #${record.edit_id}` : '';

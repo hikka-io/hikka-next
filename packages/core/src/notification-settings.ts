@@ -43,6 +43,12 @@ const NOTIFICATION_SETTINGS = {
         description:
             'Ви отримаєте сповіщення, коли у вашій статті залишили коментар',
     },
+    container_comment: {
+        group: 'comments',
+        label: 'Коментар у підсумках',
+        description:
+            'Ви отримаєте сповіщення, коли у ваших підсумках залишили коментар',
+    },
     collection_vote: {
         group: 'votes',
         label: 'Оцінка колекції',

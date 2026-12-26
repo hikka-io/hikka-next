@@ -2,20 +2,18 @@ import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { profileUiOptions, type UiStylesOutput } from '@hikka/api';
 import {
-    DEFAULT_USER_UI,
-    mergePreferences,
-    mergeStyles,
-    type NameLanguage,
-    type TitleLanguage,
-} from '@hikka/core';
+    profileUiOptions,
+    type UiPreferencesOutput,
+    type UiStylesOutput,
+} from '@hikka/api';
+import { DEFAULT_USER_UI, mergePreferences, mergeStyles } from '@hikka/core';
 
 import { useAuthToken } from '@/features/auth';
 
 type SessionUI = {
-    titleLanguage: TitleLanguage;
-    nameLanguage: NameLanguage;
+    titleLanguage: NonNullable<UiPreferencesOutput['title_language']>;
+    nameLanguage: NonNullable<UiPreferencesOutput['name_language']>;
     showNsfw: boolean;
     styles: UiStylesOutput;
     isPending: boolean;
@@ -41,10 +39,8 @@ export function useSessionUI(): SessionUI {
         const preferences = mergePreferences(DEFAULTS, data?.preferences);
 
         return {
-            titleLanguage: (preferences.title_language ??
-                DEFAULTS.title_language) as TitleLanguage,
-            nameLanguage: (preferences.name_language ??
-                DEFAULTS.name_language) as NameLanguage,
+            titleLanguage: preferences.title_language ?? 'title_ua',
+            nameLanguage: preferences.name_language ?? 'name_ua',
             showNsfw: preferences.show_nsfw ?? false,
             styles: mergeStyles(DEFAULT_USER_UI.styles, data?.styles),
             isPending: hasToken && isPending,

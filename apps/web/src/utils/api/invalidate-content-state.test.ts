@@ -84,6 +84,7 @@ const COMMENT_IDS = [
     'getCollection',
     'getEdit',
     'getArticle',
+    'getDigest',
 ];
 const EDIT_LIST_IDS = [
     'getEdits',
@@ -218,7 +219,7 @@ describe('invalidation registry ids', () => {
             (id) => builders[`${id}QueryKey`]?.()[0]._id !== id,
         );
 
-        expect(registered.size).toBe(63);
+        expect(registered.size).toBe(64);
         expect(drifted).toEqual([]);
     });
 });

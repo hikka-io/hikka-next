@@ -6,9 +6,9 @@ import { format } from 'date-fns';
 import { type EditStatusEnum, getEditOptions } from '@hikka/api';
 
 import MaterialSymbolsHourglassEmptyRounded from '@/components/icons/material-symbols/MaterialSymbolsHourglassEmptyRounded';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Block from '@/components/ui/block';
 import { Header, HeaderActions, HeaderTitle } from '@/components/ui/header';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { Link } from '@/utils/navigation';
 
 import EditStatusBadge from './edit-status-badge';
@@ -38,20 +38,6 @@ const Username: FC<{ username: string | null }> = ({ username }) => (
         className="truncate font-medium text-sm hover:underline"
     >
         {username}
-    </Link>
-);
-
-const UserAvatar: FC<{ username: string | null; avatar: string | null }> = ({
-    username,
-    avatar,
-}) => (
-    <Link to={`/u/${username}`}>
-        <Avatar className="size-12 rounded-lg">
-            <AvatarImage src={avatar ?? undefined} />
-            <AvatarFallback className="rounded-lg text-sm">
-                {username?.[0]?.toUpperCase() ?? '?'}
-            </AvatarFallback>
-        </Avatar>
     </Link>
 );
 
@@ -109,12 +95,7 @@ const EditTimeline: FC<Props> = ({ editId }) => {
                     <TimelineNode
                         label="Автор"
                         showConnector={hasSecondNode}
-                        media={
-                            <UserAvatar
-                                username={author.username}
-                                avatar={author.avatar}
-                            />
-                        }
+                        media={<UserAvatarLink user={author} size="lg" />}
                     >
                         <Username username={author.username} />
                         <NodeMeta action="Створив правку" date={created} />
@@ -124,12 +105,7 @@ const EditTimeline: FC<Props> = ({ editId }) => {
                     <TimelineNode
                         label="Модератор"
                         showConnector={false}
-                        media={
-                            <UserAvatar
-                                username={moderator.username}
-                                avatar={moderator.avatar}
-                            />
-                        }
+                        media={<UserAvatarLink user={moderator} size="lg" />}
                     >
                         <Username username={moderator.username} />
                         <NodeMeta

@@ -1,10 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 
-import type {
-    CommentContentTypeEnum,
-    ContentTypeEnum,
-    EditContentTypeEnum,
-} from '@hikka/api';
 import { getContentTitle } from '@hikka/core';
 
 import { useSessionUI } from '@/services/session';
@@ -14,12 +9,7 @@ import {
     contentInfoOptions,
 } from '@/utils/api/content-queries';
 
-type HeaderContentType =
-    | CommentContentTypeEnum
-    | EditContentTypeEnum
-    | typeof ContentTypeEnum.USER;
-
-type UseContentParams<T extends HeaderContentType> = {
+type UseContentParams<T extends ContentInfoType> = {
     content_type: T;
     slug: string;
 };
@@ -43,7 +33,7 @@ const contentImage = <T extends ContentInfoType>(
     data: ContentInfo<T>,
 ) => CONTENT_IMAGE[type](data);
 
-export function useContent<T extends HeaderContentType>({
+export function useContent<T extends ContentInfoType>({
     content_type,
     slug,
 }: UseContentParams<T>) {

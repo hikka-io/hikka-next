@@ -30,6 +30,7 @@ describe('usernameSchema', () => {
     it('accepts what the API pattern accepts', () => {
         expect(messages(usernameSchema, 'hikka')).toEqual([]);
         expect(messages(usernameSchema, 'a_1234')).toEqual([]);
+        expect(messages(usernameSchema, '1abcde')).toEqual([]);
         expect(
             messages(usernameSchema, 'a'.repeat(API_LIMITS.username.max)),
         ).toEqual([]);
@@ -38,7 +39,7 @@ describe('usernameSchema', () => {
     it.each([
         ['', 'Вкажіть нікнейм'],
         ['abc', 'Щонайменше 5 символів'],
-        ['1abcde', 'Має починатися з літери'],
+        ['_abcde', 'Має починатися з літери або цифри'],
         ['a'.repeat(API_LIMITS.username.max + 1), 'Не більше 64 символів'],
         ['ab cde', 'Недопустимий символ: пробіл'],
         ['abcdé', 'Недопустимий символ: «é»'],

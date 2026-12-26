@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Card from '@/components/ui/card';
 import { Header, HeaderTitle } from '@/components/ui/header';
+import UserAvatar from '@/components/user-avatar';
 import { useSession } from '@/services/session';
 import { useCurrentUrl } from '@/utils/navigation';
 
@@ -24,12 +24,7 @@ const OAuthProfile: FC<Props> = () => {
     return (
         <Card className="w-full flex-row items-center justify-between">
             <div className="flex items-center gap-4">
-                <Avatar className="size-12 rounded-md">
-                    <AvatarImage src={user?.avatar} />
-                    <AvatarFallback className="size-12 rounded-md">
-                        {user?.username[0]}
-                    </AvatarFallback>
-                </Avatar>
+                <UserAvatar user={user} size="lg" />
                 <div className="flex flex-col">
                     <Header>
                         <HeaderTitle truncate>{user?.username}</HeaderTitle>

@@ -21,5 +21,5 @@ export const getSiteUrl = (): string => {
 export const validateRedirectUrl = (url: string): string => {
     const parsed = resolveSameOriginUrl(url, window.location.origin);
 
-    return parsed ? parsed.pathname + parsed.search : '/';
+    return parsed ? parsed.pathname + parsed.search + parsed.hash : '/';
 };

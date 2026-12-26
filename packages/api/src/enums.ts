@@ -29,6 +29,8 @@ export const ContentTypeEnum = {
     ARTICLE: 'article',
     COLLECTION: 'collection',
     EDIT: 'edit',
+    /** Comments attached to a page of its own, currently a year recap. */
+    CONTAINER: 'container',
     COMMENT: 'comment',
     USER: 'user',
     HISTORY: 'history',

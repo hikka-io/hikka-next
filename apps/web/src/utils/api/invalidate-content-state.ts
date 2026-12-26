@@ -5,7 +5,11 @@ import type {
 } from '@tanstack/react-query';
 
 import {
+    type DigestResponse,
+    getDigestPrivacyQueryKey,
+    getDigestQueryKey,
     getEditQueryKey,
+    getUserDigestPrivacyQueryKey,
     type UserCollectionResponse,
     type UserCollectionsListResponse,
 } from '@hikka/api';
@@ -13,10 +17,13 @@ import {
     ARTICLE_IDS,
     COLLECTION_IDS,
     COMMENT_LIST_IDS,
+    FLAG_EMBED_IDS,
     FOLLOW_EMBED_IDS,
     type InvalidateOptions,
     invalidateByIds,
     matchesPath,
+    patchEmbeddedFlag,
+    patchQueries,
     type QueryId,
     queryId,
     READ_EMBED_IDS,
@@ -24,6 +31,37 @@ import {
     USER_COLLECTIONS_ID,
     WATCH_EMBED_IDS,
 } from '@hikka/core';
+
+const FLAG_EMBED_SET = new Set<string>(FLAG_EMBED_IDS);
+
+// A digest request already in flight would land after this write and restore the old visibility.
+export async function writeDigestPrivacy(
+    client: QueryClient,
+    path: { username: string; name: string },
+    privacy: { private: boolean },
+) {
+    const digest = getDigestQueryKey({ path });
+    const userPrivacy = getUserDigestPrivacyQueryKey({ path });
+    const ownPrivacy = getDigestPrivacyQueryKey({ path: { name: path.name } });
+    await Promise.all(
+        [digest, userPrivacy, ownPrivacy].map((queryKey) =>
+            client.cancelQueries({ queryKey }),
+        ),
+    );
+    client.setQueryData<DigestResponse>(digest, (previous) =>
+        previous ? { ...previous, ...privacy } : previous,
+    );
+    client.setQueryData(userPrivacy, privacy);
+    client.setQueryData(ownPrivacy, privacy);
+    // The backend keeps the recap flag in step with its visibility.
+    patchQueries(client, FLAG_EMBED_SET, (data) =>
+        patchEmbeddedFlag(data, {
+            username: path.username,
+            flag: path.name,
+            enabled: !privacy.private,
+        }),
+    );
+}
 
 // Watch/read, follow, favourite, notification, comment and vote cache writers live in @hikka/core, shared with the mobile app.
 export {

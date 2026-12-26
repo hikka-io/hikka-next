@@ -54,7 +54,7 @@ describe('applyCommentVote', () => {
 describe('invalidateComments', () => {
     it('invalidates the comment lists and the counts on content', async () => {
         const queryClient = new QueryClient();
-        for (const id of ['thread', 'animeSlug', 'getFeed']) {
+        for (const id of ['thread', 'animeSlug', 'getDigest', 'getFeed']) {
             queryClient.setQueryData([{ _id: id }], {});
         }
 
@@ -65,6 +65,9 @@ describe('invalidateComments', () => {
         ).toBe(true);
         expect(
             queryClient.getQueryState([{ _id: 'animeSlug' }])?.isInvalidated,
+        ).toBe(true);
+        expect(
+            queryClient.getQueryState([{ _id: 'getDigest' }])?.isInvalidated,
         ).toBe(true);
         expect(
             queryClient.getQueryState([{ _id: 'getFeed' }])?.isInvalidated,

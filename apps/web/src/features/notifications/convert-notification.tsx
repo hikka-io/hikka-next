@@ -42,6 +42,9 @@ const NOTIFICATION_ICONS: Record<NotificationTypeEnum, ReactNode> = {
     [NotificationTypeEnum.ARTICLE_COMMENT]: (
         <MaterialSymbolsAddCommentRounded />
     ),
+    [NotificationTypeEnum.CONTAINER_COMMENT]: (
+        <MaterialSymbolsAddCommentRounded />
+    ),
     [NotificationTypeEnum.ARTICLE_VOTE]: <MaterialSymbolsFavoriteRounded />,
 };
 

@@ -48,8 +48,9 @@ const isEditor = (segment: string, slug: string) =>
 const BARE_ROUTES = new Set(['schedule']);
 
 // In-app routes deeper than `/<segment>/<slug>`: the comment pages and single threads.
+// A recap's comments (`container`) only exist on the site.
 const NESTED_ROUTE =
-    /^\/comments\/(latest|my|[a-z]+\/[^/?#]+(?:\/[^/?#]+)?)\/?$/;
+    /^\/comments\/(latest|my|(?!container\/)[a-z]+\/[^/?#]+(?:\/[^/?#]+)?)\/?$/;
 
 type LinkTarget =
     | { kind: 'route'; href: string }

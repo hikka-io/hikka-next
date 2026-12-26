@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 
 import { USER_ROLE } from '@hikka/core';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserAvatar from '@/components/user-avatar';
 import type { SessionUser } from '@/services/session';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
@@ -39,12 +39,7 @@ const ProfileIdentity: FC<Props> = ({
                 className,
             )}
         >
-            <Avatar className="size-10 rounded-md">
-                <AvatarImage src={user.avatar} alt="pfp" />
-                <AvatarFallback className="rounded-md">
-                    {user.username[0]}
-                </AvatarFallback>
-            </Avatar>
+            <UserAvatar user={user} />
             <div className="flex flex-col overflow-hidden">
                 <span className="truncate font-medium text-sm">
                     {user.username}

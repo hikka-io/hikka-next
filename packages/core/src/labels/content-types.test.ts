@@ -19,6 +19,7 @@ describe('content type labels', () => {
             ['character', 'Персонаж'],
             ['person', 'Людина'],
             ['edit', 'Правка'],
+            ['container', 'Підсумки'],
             ['comment', 'Коментар'],
             ['collection', 'Колекція'],
             ['manga', 'Манґа'],

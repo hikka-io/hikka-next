@@ -7,11 +7,11 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
 import Card from '@/components/ui/card';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { useParams } from '@/utils/navigation';
 
@@ -26,11 +26,7 @@ const CollectionViewAuthor = () => {
     return (
         <Card>
             <HorizontalCard>
-                <HorizontalCardImage
-                    image={collection?.author.avatar}
-                    imageRatio={1}
-                    to={`/u/${collection?.author.username}`}
-                />
+                <UserAvatarLink story user={collection?.author} size="lg" />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle
                         href={`/u/${collection?.author.username}`}

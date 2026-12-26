@@ -1,0 +1,78 @@
+.recap-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.recap-gallery-stage {
+    position: relative;
+    container-type: size;
+    height: max(7rem, min(100dvh - 10rem, 46rem, 151vw));
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    isolation: isolate;
+    overflow: clip;
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        black min(7%, 3.5rem),
+        black max(93%, 100% - 3.5rem),
+        transparent
+    );
+}
+
+.recap-slide {
+    --portrait: min(84cqw, 56.25cqh);
+    --wide: min(84cqw, 80cqh);
+    --center: var(--portrait);
+    --offset: calc(var(--center) * 0.5 + 42% + clamp(8px, 2.5cqw, 20px));
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--portrait);
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: var(--base-radius);
+    background: black;
+    border: 1px solid rgb(255 255 255 / 22%);
+    pointer-events: auto;
+    opacity: 0.48;
+    transform: translate(calc(-50% + var(--distance) * var(--offset)), -50%)
+        scale(0.84) rotate(calc(var(--distance) * 4deg));
+    transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
+    cursor: pointer;
+}
+
+.recap-gallery-stage[data-wide="true"] .recap-slide {
+    --center: var(--wide);
+}
+.recap-slide[data-wide="true"] {
+    width: var(--wide);
+    aspect-ratio: 4 / 5;
+}
+.recap-slide:has(canvas[width]) .recap-card-skeleton {
+    display: none;
+}
+
+.recap-slide:hover {
+    opacity: 0.8;
+}
+.recap-slide[data-active="true"] {
+    z-index: 1;
+    border-color: rgb(255 255 255 / 30%);
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    cursor: default;
+    box-shadow: 0 0 22px #0003;
+}
+.recap-slide:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .recap-slide {
+        transition: none;
+    }
+}

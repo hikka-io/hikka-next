@@ -81,6 +81,7 @@ const PersonCharactersList: FC<{
             <div className="flex gap-2">
                 {list.slice(0, 5).map(({ character }) => (
                     <EntityCard
+                        containerClassName="rounded-(--base-radius)"
                         className="w-10"
                         key={character.slug}
                         entity={contentEntity(character)}
@@ -90,6 +91,7 @@ const PersonCharactersList: FC<{
                 ))}
                 {list.length > 5 && (
                     <PosterCard
+                        containerClassName="rounded-(--base-radius)"
                         className="w-10"
                         href={`/people/${slug}`}
                         image={

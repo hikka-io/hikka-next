@@ -2,12 +2,7 @@ import type { FC } from 'react';
 
 import { FieldGroup } from '@expo/ui';
 
-import {
-    NAME_LANGUAGE_OPTIONS,
-    type NameLanguage,
-    TITLE_LANGUAGE_OPTIONS,
-    type TitleLanguage,
-} from '@hikka/core';
+import { NAME_LANGUAGE_OPTIONS, TITLE_LANGUAGE_OPTIONS } from '@hikka/core';
 
 import {
     clearNsfwConsent,
@@ -42,7 +37,7 @@ const GeneralSettings: FC = () => {
                     title="Назви контенту"
                     value={ui.titleLanguage}
                     options={TITLE_LANGUAGE_OPTIONS}
-                    onValueChange={(title_language: TitleLanguage) =>
+                    onValueChange={(title_language) =>
                         update({ preferences: { title_language } })
                     }
                 />
@@ -50,7 +45,7 @@ const GeneralSettings: FC = () => {
                     title="Імена"
                     value={ui.nameLanguage}
                     options={NAME_LANGUAGE_OPTIONS}
-                    onValueChange={(name_language: NameLanguage) =>
+                    onValueChange={(name_language) =>
                         update({ preferences: { name_language } })
                     }
                 />

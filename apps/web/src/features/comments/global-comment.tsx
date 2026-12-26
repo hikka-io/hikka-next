@@ -3,19 +3,19 @@ import type { FC } from 'react';
 import { ArrowBigUp } from 'lucide-react';
 
 import type { CommentResponse } from '@hikka/api';
-import { CONTENT_TYPE_LINKS, CONTENT_TYPES } from '@hikka/core';
+import { CONTENT_TYPES, contentPath, recapReference } from '@hikka/core';
 
 import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import { MDViewer } from '@/components/markdown';
 import RelativeTime from '@/components/relative-time';
 import { Badge } from '@/components/ui/badge';
 import { StatItem } from '@/components/ui/stat-item';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { Link } from '@/utils/navigation';
 
 type Props = {
@@ -27,16 +27,12 @@ const GlobalComment: FC<Props> = ({ comment, href }) => {
     // `preview` is an opaque record on CommentResponse; narrow it.
     const contentType = comment.content_type;
     const preview = comment.preview as { slug?: string; title?: string };
+    const recap = recapReference(preview);
 
     return (
         <div className="flex size-full flex-col items-start gap-4">
             <HorizontalCard className="w-full gap-3">
-                <HorizontalCardImage
-                    className="w-10"
-                    image={comment.author.avatar}
-                    imageRatio={1}
-                    to={`/u/${comment.author.username}`}
-                />
+                <UserAvatarLink story user={comment.author} />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle href={`/u/${comment.author.username}`}>
                         {comment.author.username}
@@ -66,16 +62,19 @@ const GlobalComment: FC<Props> = ({ comment, href }) => {
             </Link>
             <div className="flex w-full items-center gap-2">
                 <Badge variant="secondary" className="shrink-0">
-                    {CONTENT_TYPES[contentType].title_ua}
+                    {recap?.typeLabel ?? CONTENT_TYPES[contentType].title_ua}
                 </Badge>
                 <Link
-                    to={`${CONTENT_TYPE_LINKS[contentType]}/${preview.slug}`}
+                    to={
+                        recap?.to ??
+                        contentPath(contentType, preview.slug ?? '')
+                    }
                     className="flex items-center gap-1 text-primary-foreground hover:underline"
                 >
                     <small className="line-clamp-1">
                         {contentType === 'edit'
                             ? `#${preview.slug}`
-                            : preview.title}
+                            : (recap?.title ?? preview.title)}
                     </small>
                 </Link>
             </div>

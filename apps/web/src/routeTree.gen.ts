@@ -17,6 +17,7 @@ import { Route as PagesOauthRouteImport } from './routes/_pages/oauth'
 import { Route as PagesScheduleRouteImport } from './routes/_pages/schedule'
 import { Route as PagesSettingsRouteImport } from './routes/_pages/settings'
 import { Route as AnimeSitemapDotxmlRouteImport } from './routes/anime/sitemap[.]xml'
+import { Route as ApiRecapPosterRouteImport } from './routes/api/recap-poster'
 import { Route as AuthGoogleRouteImport } from './routes/auth/google'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as MangaSitemapDotxmlRouteImport } from './routes/manga/sitemap[.]xml'
@@ -56,6 +57,7 @@ import { Route as ApiOgMangaRouteImport } from './routes/api/og/manga'
 import { Route as ApiOgNovelRouteImport } from './routes/api/og/novel'
 import { Route as AuthActivateTokenRouteImport } from './routes/auth/activate.$token'
 import { Route as AuthResetTokenRouteImport } from './routes/auth/reset.$token'
+import { Route as Recap2026UsernameRouteImport } from './routes/recap/2026/$username'
 import { Route as PagesAuthResetTokenRouteImport } from './routes/_pages/_auth/reset_.$token'
 import { Route as PagesAnimeSlugIndexRouteImport } from './routes/_pages/anime/$slug/index'
 import { Route as PagesAnimeSlugCharactersRouteImport } from './routes/_pages/anime/$slug/characters'
@@ -140,6 +142,11 @@ const PagesSettingsRoute = PagesSettingsRouteImport.update({
 const AnimeSitemapDotxmlRoute = AnimeSitemapDotxmlRouteImport.update({
   id: '/anime/sitemap.xml',
   path: '/anime/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecapPosterRoute = ApiRecapPosterRouteImport.update({
+  id: '/api/recap-poster',
+  path: '/api/recap-poster',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthGoogleRoute = AuthGoogleRouteImport.update({
@@ -337,6 +344,11 @@ const AuthActivateTokenRoute = AuthActivateTokenRouteImport.update({
 const AuthResetTokenRoute = AuthResetTokenRouteImport.update({
   id: '/auth/reset/$token',
   path: '/auth/reset/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Recap2026UsernameRoute = Recap2026UsernameRouteImport.update({
+  id: '/recap/2026/$username',
+  path: '/recap/2026/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PagesAuthResetTokenRoute = PagesAuthResetTokenRouteImport.update({
@@ -603,6 +615,7 @@ export interface FileRoutesByFullPath {
   '/schedule': typeof PagesScheduleRoute
   '/settings': typeof PagesSettingsRouteWithChildren
   '/anime/sitemap.xml': typeof AnimeSitemapDotxmlRoute
+  '/api/recap-poster': typeof ApiRecapPosterRoute
   '/auth/google': typeof AuthGoogleRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/manga/sitemap.xml': typeof MangaSitemapDotxmlRoute
@@ -633,6 +646,7 @@ export interface FileRoutesByFullPath {
   '/api/og/novel': typeof ApiOgNovelRoute
   '/auth/activate/$token': typeof AuthActivateTokenRoute
   '/auth/reset/$token': typeof AuthResetTokenRoute
+  '/recap/2026/$username': typeof Recap2026UsernameRoute
   '/anime/': typeof PagesAnimeIndexRoute
   '/articles/': typeof PagesArticlesIndexRoute
   '/characters/': typeof PagesCharactersIndexRoute
@@ -696,6 +710,7 @@ export interface FileRoutesByTo {
   '/oauth': typeof PagesOauthRoute
   '/schedule': typeof PagesScheduleRoute
   '/anime/sitemap.xml': typeof AnimeSitemapDotxmlRoute
+  '/api/recap-poster': typeof ApiRecapPosterRoute
   '/auth/google': typeof AuthGoogleRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/manga/sitemap.xml': typeof MangaSitemapDotxmlRoute
@@ -717,6 +732,7 @@ export interface FileRoutesByTo {
   '/api/og/novel': typeof ApiOgNovelRoute
   '/auth/activate/$token': typeof AuthActivateTokenRoute
   '/auth/reset/$token': typeof AuthResetTokenRoute
+  '/recap/2026/$username': typeof Recap2026UsernameRoute
   '/anime': typeof PagesAnimeIndexRoute
   '/articles': typeof PagesArticlesIndexRoute
   '/characters': typeof PagesCharactersIndexRoute
@@ -783,6 +799,7 @@ export interface FileRoutesById {
   '/_pages/schedule': typeof PagesScheduleRoute
   '/_pages/settings': typeof PagesSettingsRouteWithChildren
   '/anime/sitemap.xml': typeof AnimeSitemapDotxmlRoute
+  '/api/recap-poster': typeof ApiRecapPosterRoute
   '/auth/google': typeof AuthGoogleRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/manga/sitemap.xml': typeof MangaSitemapDotxmlRoute
@@ -814,6 +831,7 @@ export interface FileRoutesById {
   '/api/og/novel': typeof ApiOgNovelRoute
   '/auth/activate/$token': typeof AuthActivateTokenRoute
   '/auth/reset/$token': typeof AuthResetTokenRoute
+  '/recap/2026/$username': typeof Recap2026UsernameRoute
   '/_pages/anime/': typeof PagesAnimeIndexRoute
   '/_pages/articles/': typeof PagesArticlesIndexRoute
   '/_pages/characters/': typeof PagesCharactersIndexRoute
@@ -880,6 +898,7 @@ export interface FileRouteTypes {
     | '/schedule'
     | '/settings'
     | '/anime/sitemap.xml'
+    | '/api/recap-poster'
     | '/auth/google'
     | '/auth/logout'
     | '/manga/sitemap.xml'
@@ -910,6 +929,7 @@ export interface FileRouteTypes {
     | '/api/og/novel'
     | '/auth/activate/$token'
     | '/auth/reset/$token'
+    | '/recap/2026/$username'
     | '/anime/'
     | '/articles/'
     | '/characters/'
@@ -973,6 +993,7 @@ export interface FileRouteTypes {
     | '/oauth'
     | '/schedule'
     | '/anime/sitemap.xml'
+    | '/api/recap-poster'
     | '/auth/google'
     | '/auth/logout'
     | '/manga/sitemap.xml'
@@ -994,6 +1015,7 @@ export interface FileRouteTypes {
     | '/api/og/novel'
     | '/auth/activate/$token'
     | '/auth/reset/$token'
+    | '/recap/2026/$username'
     | '/anime'
     | '/articles'
     | '/characters'
@@ -1059,6 +1081,7 @@ export interface FileRouteTypes {
     | '/_pages/schedule'
     | '/_pages/settings'
     | '/anime/sitemap.xml'
+    | '/api/recap-poster'
     | '/auth/google'
     | '/auth/logout'
     | '/manga/sitemap.xml'
@@ -1090,6 +1113,7 @@ export interface FileRouteTypes {
     | '/api/og/novel'
     | '/auth/activate/$token'
     | '/auth/reset/$token'
+    | '/recap/2026/$username'
     | '/_pages/anime/'
     | '/_pages/articles/'
     | '/_pages/characters/'
@@ -1152,6 +1176,7 @@ export interface RootRouteChildren {
   PagesRoute: typeof PagesRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AnimeSitemapDotxmlRoute: typeof AnimeSitemapDotxmlRoute
+  ApiRecapPosterRoute: typeof ApiRecapPosterRoute
   AuthGoogleRoute: typeof AuthGoogleRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
   MangaSitemapDotxmlRoute: typeof MangaSitemapDotxmlRoute
@@ -1161,6 +1186,7 @@ export interface RootRouteChildren {
   ApiOgNovelRoute: typeof ApiOgNovelRoute
   AuthActivateTokenRoute: typeof AuthActivateTokenRoute
   AuthResetTokenRoute: typeof AuthResetTokenRoute
+  Recap2026UsernameRoute: typeof Recap2026UsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1219,6 +1245,13 @@ declare module '@tanstack/react-router' {
       path: '/anime/sitemap.xml'
       fullPath: '/anime/sitemap.xml'
       preLoaderRoute: typeof AnimeSitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recap-poster': {
+      id: '/api/recap-poster'
+      path: '/api/recap-poster'
+      fullPath: '/api/recap-poster'
+      preLoaderRoute: typeof ApiRecapPosterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/google': {
@@ -1492,6 +1525,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/reset/$token'
       fullPath: '/auth/reset/$token'
       preLoaderRoute: typeof AuthResetTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recap/2026/$username': {
+      id: '/recap/2026/$username'
+      path: '/recap/2026/$username'
+      fullPath: '/recap/2026/$username'
+      preLoaderRoute: typeof Recap2026UsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_pages/_auth/reset_/$token': {
@@ -2118,6 +2158,7 @@ const rootRouteChildren: RootRouteChildren = {
   PagesRoute: PagesRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AnimeSitemapDotxmlRoute: AnimeSitemapDotxmlRoute,
+  ApiRecapPosterRoute: ApiRecapPosterRoute,
   AuthGoogleRoute: AuthGoogleRoute,
   AuthLogoutRoute: AuthLogoutRoute,
   MangaSitemapDotxmlRoute: MangaSitemapDotxmlRoute,
@@ -2127,6 +2168,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOgNovelRoute: ApiOgNovelRoute,
   AuthActivateTokenRoute: AuthActivateTokenRoute,
   AuthResetTokenRoute: AuthResetTokenRoute,
+  Recap2026UsernameRoute: Recap2026UsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

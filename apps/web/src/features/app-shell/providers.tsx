@@ -1,5 +1,7 @@
 import type { FC, PropsWithChildren } from 'react';
 
+import { useMatches } from '@tanstack/react-router';
+
 import { applyDefaultLocale } from '@hikka/core';
 
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -16,8 +18,12 @@ type Props = PropsWithChildren & {
 };
 
 const Providers: FC<Props> = ({ children, serverTheme }) => {
+    const forcedTheme = useMatches({
+        select: (matches) => matches.at(-1)?.staticData.forcedTheme,
+    });
     return (
         <ThemeProvider
+            forcedTheme={forcedTheme}
             attribute="class"
             defaultTheme={serverTheme ?? 'dark'}
             enableSystem

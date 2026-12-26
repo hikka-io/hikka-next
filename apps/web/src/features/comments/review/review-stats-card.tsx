@@ -9,7 +9,6 @@ import SegmentedBar from '@/components/ui/segmented-bar';
 import {
     Tooltip,
     TooltipContent,
-    TooltipPortal,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/utils/cn';
@@ -32,35 +31,82 @@ type Props = {
     stats: ReviewStatsResponse;
     value: Verdict | null;
     onChange: (verdict: Verdict | null) => void;
+    /** Show one author's verdicts across titles. */
+    singleAuthor?: boolean;
     className?: string;
 };
 
-const ReviewStatsCard: FC<Props> = ({ stats, value, onChange, className }) => {
+const ReviewStatsCard: FC<Props> = ({
+    stats,
+    value,
+    onChange,
+    singleAuthor,
+    className,
+}) => {
     const [hovered, setHovered] = useState<Verdict | null>(null);
 
     const total = getReviewTotal(stats);
-    const verdict = getReviewVerdict(stats);
+    if (!total) return null;
+
+    const share = (v: Verdict) =>
+        `${Math.round(((stats[v] ?? 0) / total) * 100)}%`;
+    const highlight = hovered ?? (singleAuthor ? value : null);
+    const selected =
+        singleAuthor &&
+        (highlight
+            ? REVIEW_VERDICTS.find((option) => option.value === highlight)
+            : REVIEW_VERDICTS.reduce((leading, option) =>
+                  (stats[option.value] ?? 0) > (stats[leading.value] ?? 0)
+                      ? option
+                      : leading,
+              ));
 
     return (
         <Card
-            className={cn('gap-3 p-3 sm:flex-row sm:items-center', className)}
+            className={cn(
+                'gap-3 p-3',
+                !singleAuthor && 'sm:flex-row sm:items-center',
+                className,
+            )}
         >
             <div className="flex min-w-0 items-center gap-3 sm:flex-1">
                 <SegmentedBar
-                    className="w-24 shrink-0 sm:w-40"
-                    dimmedKey={hovered}
+                    className={
+                        singleAuthor
+                            ? 'w-[30%] max-w-40 shrink-0'
+                            : 'w-24 shrink-0 sm:w-40'
+                    }
+                    dimmedKey={highlight}
                     segments={REVIEW_VERDICTS.map((option) => ({
                         key: option.value,
                         count: stats[option.value] ?? 0,
                         className: BAR_CLASS[option.value],
                     }))}
                 />
-                <span className="truncate font-medium text-sm">{verdict}</span>
+                <span
+                    className={cn(
+                        'font-medium text-sm',
+                        !singleAuthor && 'truncate',
+                    )}
+                >
+                    {selected
+                        ? `${share(selected.value)} «${selected.label}»`
+                        : getReviewVerdict(stats)}
+                </span>
             </div>
-            <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
-                {REVIEW_VERDICTS.map(({ value: v, statsLabel, icon: Icon }) => {
+            <div
+                className={cn(
+                    'grid grid-cols-3 gap-2',
+                    !singleAuthor && 'sm:flex sm:shrink-0',
+                )}
+            >
+                {REVIEW_VERDICTS.map((option) => {
+                    const { value: v, icon: Icon } = option;
                     const count = stats[v] ?? 0;
                     const isActive = value === v;
+                    const name = singleAuthor
+                        ? `«${option.label}»`
+                        : option.statsLabel;
 
                     return (
                         <Tooltip key={v}>
@@ -68,7 +114,7 @@ const ReviewStatsCard: FC<Props> = ({ stats, value, onChange, className }) => {
                                 render={
                                     <Chip
                                         aria-pressed={isActive}
-                                        aria-label={`${statsLabel}: ${count}`}
+                                        aria-label={`${name}: ${count}`}
                                         onClick={() =>
                                             onChange(isActive ? null : v)
                                         }
@@ -93,9 +139,9 @@ const ReviewStatsCard: FC<Props> = ({ stats, value, onChange, className }) => {
                                 side="bottom"
                                 className="flex items-center gap-1.5"
                             >
-                                {statsLabel}
+                                {name}
                                 <div className="size-1 shrink-0 rounded-full bg-current opacity-50" />
-                                {Math.round((count / total) * 100)}%
+                                {share(v)}
                             </TooltipContent>
                         </Tooltip>
                     );

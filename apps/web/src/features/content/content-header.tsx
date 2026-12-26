@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-import { type CommentContentTypeEnum, ContentTypeEnum } from '@hikka/api';
+import { ContentTypeEnum } from '@hikka/api';
 import { contentPath } from '@hikka/core';
 
 import PosterCard from '@/components/content-card/poster-card';
@@ -10,6 +10,7 @@ import { ChipTabs } from '@/components/ui/chip-tabs';
 import { Header, HeaderActions, HeaderTitle } from '@/components/ui/header';
 import TextLink from '@/components/ui/text-link';
 import { usePageTitleAnchor } from '@/features/app-shell';
+import type { ContentInfoType } from '@/utils/api/content-queries';
 import { cn } from '@/utils/cn';
 import { findCurrentNavRoute, usePathname } from '@/utils/navigation';
 
@@ -18,7 +19,7 @@ import { useContent } from './use-content';
 
 type Props = {
     slug: string;
-    content_type: CommentContentTypeEnum | typeof ContentTypeEnum.USER;
+    content_type: ContentInfoType;
     title?: string;
     count?: number;
     actions?: ReactNode;

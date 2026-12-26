@@ -9,10 +9,14 @@ import {
     type ReviewResponse,
     type VoteContentTypeEnum,
 } from '@hikka/api';
-import { getFeedItemCommentsPath, getFeedItemPath } from '@hikka/core';
+import {
+    getFeedItemCommentsPath,
+    getFeedItemPath,
+    recapReference,
+} from '@hikka/core';
 
 import { VoteCommentsFooter } from '@/components/action-buttons';
-import { HorizontalCardImage } from '@/components/horizontal-card';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useTitle } from '@/services/session';
 
 import FeedItemArticle from './feed-item-article';
@@ -40,6 +44,8 @@ type Reference = {
     contentType?: ContentTypeEnum;
     slug?: string;
     title?: string;
+    typeLabel?: string;
+    to?: string;
 };
 
 function getStats(item: FeedItemResponse): {
@@ -105,6 +111,7 @@ const FeedItem: FC<Props> = ({ item }) => {
             contentType: item.content_type as ContentTypeEnum,
             slug: preview.slug,
             title: preview.title,
+            ...recapReference(preview),
         };
         review = item.review ?? undefined;
     } else if (item.data_type === ContentTypeEnum.ARTICLE) {
@@ -121,12 +128,10 @@ const FeedItem: FC<Props> = ({ item }) => {
 
     return (
         <article className="flex items-start gap-4 py-4">
-            <HorizontalCardImage
-                className="w-10 shrink-0 sm:w-12"
-                image={item.author.avatar}
-                imageClassName="sm:rounded-lg"
-                imageRatio={1}
-                href={`/u/${item.author.username}`}
+            <UserAvatarLink
+                story
+                user={item.author}
+                className="sm:size-12 sm:[--avatar-radius:var(--avatar-radius-lg)]"
             />
 
             <div className="flex min-w-0 flex-1 flex-col gap-3">

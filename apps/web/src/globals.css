@@ -416,6 +416,10 @@
     --border: oklch(0.905 0.005 286);
     --input: oklch(0.9 0.005 286);
     --radius: 0.625rem;
+    --avatar-radius-xs: var(--radius-sm);
+    --avatar-radius-sm: var(--radius-md);
+    --avatar-radius-md: var(--radius-md);
+    --avatar-radius-lg: var(--radius);
 
     /* Soft elevation shadow for cards/panels */
     --shadow-card:

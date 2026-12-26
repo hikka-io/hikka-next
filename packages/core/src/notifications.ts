@@ -141,6 +141,7 @@ export const NOTIFICATION_TITLES: Record<NotificationTypeEnum, string> = {
     [NotificationTypeEnum.COLLECTION_VOTE]: 'Нова оцінка у колекції',
     [NotificationTypeEnum.THIRDPARTY_LOGIN]: 'Стороння авторизація',
     [NotificationTypeEnum.ARTICLE_COMMENT]: 'Новий коментар у статті',
+    [NotificationTypeEnum.CONTAINER_COMMENT]: 'Новий коментар у підсумках',
 };
 
 // Vote types are `neutral` here and overridden by the vote builder from the score sign.
@@ -156,6 +157,7 @@ export const NOTIFICATION_ACCENTS: Record<
     [NotificationTypeEnum.EDIT_COMMENT]: 'info',
     [NotificationTypeEnum.COLLECTION_COMMENT]: 'info',
     [NotificationTypeEnum.ARTICLE_COMMENT]: 'info',
+    [NotificationTypeEnum.CONTAINER_COMMENT]: 'info',
     [NotificationTypeEnum.HIKKA_UPDATE]: 'primary',
     [NotificationTypeEnum.SCHEDULE_ANIME]: 'warning',
     [NotificationTypeEnum.FOLLOW]: 'primary',
@@ -406,6 +408,7 @@ export const convertNotification = (
         case NotificationTypeEnum.EDIT_COMMENT:
         case NotificationTypeEnum.COLLECTION_COMMENT:
         case NotificationTypeEnum.ARTICLE_COMMENT:
+        case NotificationTypeEnum.CONTAINER_COMMENT:
             return createCommentNotification(
                 notification as NotificationOf<NotificationCommentData>,
                 COMMENT_GENERIC_COPY,

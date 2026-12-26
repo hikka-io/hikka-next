@@ -6,11 +6,11 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import MaterialSymbolsStarRounded from '@/components/icons/material-symbols/MaterialSymbolsStarRounded';
 import { Badge } from '@/components/ui/badge';
+import UserAvatarLink from '@/components/user-avatar-link';
 
 type Props = {
     user: FollowingUser;
@@ -24,12 +24,7 @@ const FollowingItem: FC<Props> = ({ user, className }) => {
 
     return (
         <HorizontalCard className={className}>
-            <HorizontalCardImage
-                className="w-10"
-                image={user.avatar}
-                imageRatio={1}
-                href={`/u/${user.username}`}
-            />
+            <UserAvatarLink user={user} />
             <HorizontalCardContainer>
                 <HorizontalCardTitle href={`/u/${user.username}`}>
                     {user.username}

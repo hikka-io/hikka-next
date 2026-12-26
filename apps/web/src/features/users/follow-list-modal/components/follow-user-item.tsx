@@ -6,10 +6,10 @@ import { FollowButton } from '@/components/action-buttons';
 import {
     HorizontalCard,
     HorizontalCardContainer,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import { MDViewer } from '@/components/markdown';
+import UserAvatarLink from '@/components/user-avatar-link';
 
 type Props = {
     user: FollowUserResponse;
@@ -18,11 +18,7 @@ type Props = {
 const FollowUserItem: FC<Props> = ({ user }) => {
     return (
         <HorizontalCard>
-            <HorizontalCardImage
-                image={user.avatar}
-                imageRatio={1}
-                href={`/u/${user.username}`}
-            />
+            <UserAvatarLink user={user} size="lg" />
             <HorizontalCardContainer>
                 <HorizontalCardTitle href={`/u/${user.username}`}>
                     {user.username}

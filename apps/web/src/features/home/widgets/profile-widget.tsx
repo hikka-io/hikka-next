@@ -5,9 +5,9 @@ import { Settings } from 'lucide-react';
 
 import { followStatsOptions } from '@hikka/api';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Card from '@/components/ui/card';
+import UserAvatar from '@/components/user-avatar';
 import { LoginButton } from '@/features/auth';
 import { FollowListModal } from '@/features/users';
 import { useCloseOnRouteChange } from '@/services/hooks/use-close-on-route-change';
@@ -57,12 +57,7 @@ const ProfileWidget: FC<WidgetProps> = () => {
                 <div className="flex w-full items-center justify-between gap-2">
                     <div className="flex items-center gap-4">
                         <Link to={`/u/${user.username}`}>
-                            <Avatar className="size-12 rounded-lg">
-                                <AvatarImage src={user.avatar} />
-                                <AvatarFallback className="rounded-lg">
-                                    {user.username[0]}
-                                </AvatarFallback>
-                            </Avatar>
+                            <UserAvatar user={user} size="lg" />
                         </Link>
                         <div className="flex flex-col gap-2">
                             <Link

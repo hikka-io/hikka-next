@@ -17,6 +17,8 @@ type Reference = {
     contentType?: ContentTypeEnum;
     slug?: string;
     title?: string;
+    typeLabel?: string;
+    to?: string;
 };
 
 type Props = {
@@ -54,6 +56,8 @@ const FeedItemHeader: FC<Props> = ({
                         contentType={reference.contentType}
                         slug={reference.slug}
                         title={reference.title}
+                        typeLabel={reference.typeLabel}
+                        to={reference.to}
                     />
                 )}
             </div>

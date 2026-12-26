@@ -11,14 +11,15 @@ import {
     userReferenceOptions,
     userWatchStatsOptions,
 } from '@hikka/api';
-import { isUserReference } from '@hikka/core';
+import { hasPublicRecap, isUserReference, recapPath } from '@hikka/core';
 
 import { FollowButton } from '@/components/action-buttons';
 import { RoleBadge } from '@/components/badges';
 import ContentTypeIcon from '@/components/content-type-icon';
 import { MDViewer } from '@/components/markdown';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
+import UserAvatar from '@/components/user-avatar';
+import { Link } from '@/utils/navigation';
 
 import HoverCardWrapper from './hover-card-wrapper';
 import { UserTooltipSkeleton } from './tooltip-skeleton';
@@ -85,15 +86,7 @@ const TooltipData: FC<TooltipDataProps> = ({ username: usernameOrRef }) => {
                 <div className="flex items-center justify-between">
                     <div className="flex gap-2">
                         <div className="relative">
-                            <Avatar className="rounded-md">
-                                <AvatarImage
-                                    className="rounded-md"
-                                    src={user?.avatar}
-                                />
-                                <AvatarFallback className="rounded-md">
-                                    {username[0]}
-                                </AvatarFallback>
-                            </Avatar>
+                            <UserAvatar user={user ?? { username }} />
                             {user?.active && (
                                 <div className="absolute -right-1 -bottom-1 z-1 size-3 rounded-full border border-border bg-success-foreground" />
                             )}
@@ -132,6 +125,14 @@ const TooltipData: FC<TooltipDataProps> = ({ username: usernameOrRef }) => {
                     </span>
                 </span>
             </div>
+            {hasPublicRecap(user) && (
+                <Link
+                    to={recapPath(username)}
+                    className="w-fit text-primary-foreground text-xs hover:underline"
+                >
+                    Підсумки 2026
+                </Link>
+            )}
             <Separator className="-mx-4 w-auto" />
             <div className="flex justify-between font-semibold text-sm">
                 <div className="flex flex-1 items-center gap-2">
