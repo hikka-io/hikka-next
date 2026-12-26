@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { CornerDownRight } from 'lucide-react';
 
 import type { CommentResponse, ContentTypeEnum } from '@hikka/api';
+import { recapReference } from '@hikka/core';
 
 import AuthorMetaRow from '@/components/author-meta-row';
 import { ReviewBadge } from '@/components/badges';
@@ -86,6 +87,7 @@ const UserComment: FC<Props> = ({ comment }) => {
                             }
                             slug={preview.slug}
                             title={preview.title}
+                            {...recapReference(preview)}
                         />
                     </div>
                 </div>

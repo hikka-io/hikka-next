@@ -9,7 +9,11 @@ import {
     type ReviewResponse,
     type VoteContentTypeEnum,
 } from '@hikka/api';
-import { getFeedItemCommentsPath, getFeedItemPath } from '@hikka/core';
+import {
+    getFeedItemCommentsPath,
+    getFeedItemPath,
+    recapReference,
+} from '@hikka/core';
 
 import { VoteCommentsFooter } from '@/components/action-buttons';
 import UserAvatarLink from '@/components/user-avatar-link';
@@ -40,6 +44,8 @@ type Reference = {
     contentType?: ContentTypeEnum;
     slug?: string;
     title?: string;
+    typeLabel?: string;
+    to?: string;
 };
 
 function getStats(item: FeedItemResponse): {
@@ -105,6 +111,7 @@ const FeedItem: FC<Props> = ({ item }) => {
             contentType: item.content_type as ContentTypeEnum,
             slug: preview.slug,
             title: preview.title,
+            ...recapReference(preview),
         };
         review = item.review ?? undefined;
     } else if (item.data_type === ContentTypeEnum.ARTICLE) {
