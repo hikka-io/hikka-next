@@ -1,0 +1,322 @@
+.recap {
+    .cr {
+        padding-top: 0;
+    }
+    .score-highlights {
+        display: grid;
+        column-gap: 24px;
+        border-top: 1px solid var(--line);
+        padding-top: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    }
+    .score-highlights .title-preview {
+        padding: 12px 0;
+    }
+    .rr:only-child {
+        grid-column: 1 / 9;
+    }
+    .cr-all {
+        margin-top: 24px;
+        border-top: 1px solid var(--line);
+    }
+    .cr-all summary {
+        cursor: pointer;
+        padding: 14px 0;
+        font-size: 14px;
+        color: var(--mut);
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+    }
+    .cr-all summary::-webkit-details-marker {
+        display: none;
+    }
+    .cr-all summary::after {
+        content: "+";
+        color: var(--dim);
+    }
+    .cr-all[open] summary::after {
+        content: "−";
+    }
+    .cr-all summary:hover {
+        color: var(--fg);
+    }
+    .cr-all :is(th, td) {
+        padding: 8px 4px;
+    }
+    .cr-all th {
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .rr-l {
+        margin-top: 16px;
+    }
+
+    /* Reviews and changes in ratings */
+    .rv2 {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+        row-gap: 64px;
+        margin-top: clamp(72px, 8vw, 120px);
+        padding-top: 32px;
+        border-top: 1px solid var(--line);
+        align-items: start;
+    }
+    .rvw {
+        grid-column: 1 / 6;
+    }
+    .big-n {
+        font-size: clamp(24px, 2.6vw, 36px);
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+        font-weight: 500;
+        color: var(--dim);
+        max-width: 18ch;
+        text-wrap: balance;
+    }
+    .big-n b {
+        color: var(--fg);
+        font-weight: 600;
+    }
+    .rr {
+        grid-column: 7 / 13;
+    }
+    .rr-l li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 56px;
+        gap: 16px;
+        align-items: center;
+        padding: 11px 0;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+    }
+    .rr-l li:last-child {
+        border-bottom: 1px solid var(--line);
+    }
+    .rr-l .t {
+        color: var(--mut);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .rr-tr {
+        margin-inline: 6px;
+        position: relative;
+        height: 16px;
+    }
+    .rr-tr::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 7px;
+        height: 2px;
+        background: var(--line);
+        border-radius: 1px;
+    }
+    .rr-tr i {
+        position: absolute;
+        top: 8px;
+        width: 12px;
+        height: 12px;
+        margin: -6px 0 0 -6px;
+        border-radius: 50%;
+    }
+    .rr-tr .a {
+        left: calc(var(--a) * 1%);
+        border: 2px solid oklch(0.6 0.01 286);
+        background: #000;
+    }
+    .rr-tr .b {
+        left: calc((var(--a) + (var(--b) - var(--a)) * var(--k, 1)) * 1%);
+        background: var(--c);
+        box-shadow: 0 0 0 3px #000;
+    }
+    .rr-tr .g {
+        top: 7px;
+        height: 2px;
+        margin: 0;
+        width: auto;
+        border-radius: 1px;
+        background: var(--c);
+        left: calc(
+            min(var(--a), var(--a) + (var(--b) - var(--a)) * var(--k, 1)) *
+            1%
+        );
+        right: calc(
+            100% -
+            max(var(--a), var(--a) + (var(--b) - var(--a)) * var(--k, 1)) *
+            1%
+        );
+    }
+    .rr-l em {
+        white-space: nowrap;
+        font-style: normal;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--c);
+        font-weight: 500;
+    }
+
+    .odd {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: var(--r-lg);
+        background: var(--card);
+        border: 1px solid var(--line);
+    }
+    .odd .po {
+        width: 56px;
+    }
+    .odd b {
+        display: block;
+        font-size: 16px;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+        font-weight: 600;
+    }
+    .odd p {
+        font-size: 14px;
+        color: var(--mut);
+        margin-top: 10px;
+        line-height: 1.45;
+    }
+    .comparison {
+        height: calc(225 * var(--story-vh));
+    }
+    /* Let the highlights follow the caption as soon as the chart unpins. */
+    .comparison-stage {
+        min-height: auto;
+        padding-block: clamp(80px, calc(16 * var(--story-vh)), 196px) 20px;
+    }
+    .comparison-stage .chapter-head {
+        margin-bottom: 16px;
+    }
+    /* Reserve three title lines so the chart stays still as selection changes. */
+    .comparison-stage figcaption {
+        min-height: 112px;
+    }
+    .score-reference {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    @container (width < 400px) {
+        .score-reference {
+            flex-basis: 100%;
+        }
+        .score-reference > [aria-hidden] {
+            display: none;
+        }
+    }
+
+    .score-chart {
+        container-type: inline-size;
+        display: flex;
+        position: relative;
+        margin: 36px 8px 24px 30px;
+        height: clamp(140px, calc(30 * var(--story-vh)), 350px);
+    }
+    .guide {
+        position: absolute;
+        left: -28px;
+        right: 0;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: var(--mut);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .guide::after {
+        content: "";
+        flex: 1;
+        border-top: 1px dashed var(--line2);
+    }
+    .score-chart button {
+        --fill: clamp(0, var(--position) - var(--i), 1);
+        --distance: max(var(--active) - var(--i), var(--i) - var(--active));
+        --active-point: max(0, 1 - var(--distance));
+        --end: calc(var(--from) + var(--travel) * var(--fill));
+        --diameter: clamp(5px, calc(64cqw / var(--count)), 12px);
+        height: 100%;
+        flex: 1;
+        position: relative;
+        min-width: 0;
+        background: linear-gradient(
+            transparent,
+            color-mix(
+                in srgb,
+                var(--fg) calc(var(--active-point) * 7%),
+                transparent
+            ),
+            transparent
+        );
+    }
+    .score-chart button:is(:hover, :focus-visible) {
+        --fill: 1;
+    }
+    .score-chart button > * {
+        position: absolute;
+        left: 50%;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+    }
+    .score-chart button span {
+        width: clamp(1px, calc(var(--diameter) * 0.15), 2px);
+        background: var(--tone);
+        border-radius: 0;
+        --top: min(var(--from), var(--end));
+        top: var(--top);
+        height: calc(max(var(--from), var(--end)) - var(--top));
+        transform: translateX(-50%);
+    }
+    .score-chart i {
+        top: var(--from);
+        width: calc(var(--diameter) * 0.77);
+        height: calc(var(--diameter) * 0.77);
+        border: clamp(1px, calc(var(--diameter) * 0.15), 2px) solid var(--mut);
+        background: var(--bg);
+        opacity: clamp(0.16, var(--fill) * 3, 1);
+    }
+    .score-chart b {
+        top: var(--end);
+        width: var(--diameter);
+        height: var(--diameter);
+        background: var(--tone);
+        opacity: clamp(0, var(--fill) * 4, 1);
+        outline: calc(var(--active-point) * 2px) solid var(--fg);
+    }
+
+    @media (width < 900px) {
+        .rvw,
+        .rr,
+        .rr:only-child {
+            grid-column: 1 / -1;
+        }
+        .rr-l li {
+            grid-template-columns: minmax(0, 1fr) max-content;
+            row-gap: 8px;
+        }
+        .rr-l .rr-tr {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+        .comparison .chapter-head .h {
+            font-size: 26px;
+        }
+        .comparison .chapter-head .lead {
+            font-size: 14px;
+        }
+    }
+
+    :where([data-short]) {
+        .comparison .chapter-head {
+            row-gap: 12px;
+        }
+    }
+}

@@ -6,10 +6,10 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import { MaterialSymbolsKidStar } from '@/components/icons/material-symbols/MaterialSymbolsKidStar';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { cn } from '@/utils/cn';
 
 type Props = {
@@ -29,11 +29,7 @@ const EditTopListItem: FC<Props> = ({
 }) => {
     return (
         <HorizontalCard>
-            <HorizontalCardImage
-                image={user.avatar}
-                imageRatio={1}
-                href={`/u/${user.username}`}
-            />
+            <UserAvatarLink user={user} size="lg" />
             <HorizontalCardContainer>
                 <HorizontalCardTitle href={`/u/${user.username}`}>
                     {user.username}

@@ -5,7 +5,7 @@ import MaterialSymbolsGridViewRounded from '@/components/icons/material-symbols/
 import MaterialSymbolsMoreHoriz from '@/components/icons/material-symbols/MaterialSymbolsMoreHoriz';
 import MaterialSymbolsNotificationsRounded from '@/components/icons/material-symbols/MaterialSymbolsNotificationsRounded';
 import MaterialSymbolsSearchRounded from '@/components/icons/material-symbols/MaterialSymbolsSearchRounded';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserAvatar from '@/components/user-avatar';
 import {
     NotificationCountBadge,
     NotificationsMenu,
@@ -125,15 +125,11 @@ const MobileTabBar = () => {
                     <button type="button" className={tabClassName}>
                         <Tab label="Ще">
                             {user ? (
-                                <Avatar className="size-[22px] rounded-sm">
-                                    <AvatarImage
-                                        src={user.avatar}
-                                        alt="avatar"
-                                    />
-                                    <AvatarFallback className="rounded-sm text-[0.625rem]">
-                                        {user.username[0]}
-                                    </AvatarFallback>
-                                </Avatar>
+                                <UserAvatar
+                                    user={user}
+                                    size="xs"
+                                    className="size-[22px]"
+                                />
                             ) : (
                                 <MaterialSymbolsMoreHoriz />
                             )}

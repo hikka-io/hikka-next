@@ -7,7 +7,7 @@ import { PlateElement } from 'platejs/react';
 import { userProfileOptions, userReferenceOptions } from '@hikka/api';
 import { isUserReference, userUrlTarget } from '@hikka/core';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserAvatar from '@/components/user-avatar';
 
 const mentionTarget = (element: TLinkElement) => {
     const label = element.children
@@ -35,10 +35,12 @@ function MentionAvatar({ target }: { target: string }) {
     const user = referenced ?? profile;
 
     return (
-        <Avatar className="mr-1 size-5 self-center" contentEditable={false}>
-            <AvatarImage src={user?.avatar} />
-            <AvatarFallback>{user?.username?.[0]}</AvatarFallback>
-        </Avatar>
+        <UserAvatar
+            user={user}
+            size="xs"
+            className="mr-1 self-center"
+            contentEditable={false}
+        />
     );
 }
 

@@ -5,6 +5,7 @@ export const CONTENT_TYPE_LINKS: Record<ContentTypeEnum, string> = {
     [ContentTypeEnum.CHARACTER]: '/characters',
     [ContentTypeEnum.ANIME]: '/anime',
     [ContentTypeEnum.EDIT]: '/edit',
+    [ContentTypeEnum.CONTAINER]: '/comments/container',
     [ContentTypeEnum.COMMENT]: '/comments',
     [ContentTypeEnum.COLLECTION]: '/collections',
     [ContentTypeEnum.MANGA]: '/manga',

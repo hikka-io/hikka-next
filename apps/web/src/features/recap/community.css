@@ -1,0 +1,351 @@
+.recap {
+    /* community */
+    .sv {
+        position: relative;
+        padding-bottom: clamp(64px, 7vw, 104px);
+    }
+    .vo-sc {
+        height: calc(210 * var(--story-vh));
+    }
+    .vo-stage .folio {
+        margin-bottom: clamp(28px, calc(5 * var(--story-vh)), 56px);
+    }
+    .qt-on {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: clamp(20px, calc(3 * var(--story-vh)), 32px);
+    }
+    .qt-on .po {
+        width: 36px;
+    }
+    .qt-k {
+        display: block;
+        font-size: 12px;
+        color: var(--dim);
+    }
+    .qt-on b {
+        display: block;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--pink);
+        margin-top: 1px;
+    }
+    .qt-t {
+        border: 0;
+        padding: 0;
+        font-size: clamp(1.75rem, min(4vw, calc(6 * var(--story-vh))), 3.5rem);
+        font-weight: 500;
+        font-style: normal;
+        letter-spacing: -0.03em;
+        line-height: 1.14;
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+        max-width: 28ch;
+    }
+    .qt-t span {
+        color: oklch(0.34 0.006 286);
+        transition: color 0.25s;
+    }
+    .qt-t span.on {
+        color: var(--fg);
+    }
+    .qt-m {
+        margin-top: clamp(24px, calc(3.6 * var(--story-vh)), 40px);
+    }
+    .sv-g {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+        row-gap: 56px;
+        margin-top: clamp(24px, 4vw, 64px);
+    }
+    .vt {
+        grid-column: 1 / 6;
+    }
+    .vt:only-child {
+        grid-column: 1 / 9;
+    }
+    .vt-n {
+        display: flex;
+        gap: 48px;
+        align-items: flex-end;
+    }
+    .vt-n div {
+        display: grid;
+        gap: 6px;
+    }
+    .vt-n b {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+        font-weight: 600;
+    }
+    .vt-n span {
+        font-size: 12px;
+        color: var(--dim);
+    }
+    .vt-c {
+        display: grid;
+        gap: 18px;
+        margin-top: 28px;
+    }
+    .vt-f {
+        font-size: 14px;
+        color: var(--mut);
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+    }
+    .vt-f b {
+        color: var(--fg);
+        font-weight: 500;
+    }
+    .pl {
+        grid-column: 7 / 13;
+    }
+    .pl-l li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+    }
+    .pl-l li:last-child {
+        border-bottom: 1px solid var(--line);
+    }
+    .pl-person {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        min-height: 3rem;
+        padding-left: calc(3rem + 12px);
+    }
+    .pl-profile [data-slot="avatar"] {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        translate: 0 -50%;
+    }
+    .pl-l b {
+        display: block;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    .pl-l small {
+        display: block;
+        font-size: 12px;
+        color: var(--dim);
+        margin-top: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .pl-n {
+        text-align: right;
+        font-size: 12px;
+        color: var(--mut);
+    }
+    .pl-n b {
+        color: var(--fg);
+        font-size: 18px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* contribution */
+    .ct-g {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+        row-gap: 40px;
+        align-items: start;
+    }
+    .df {
+        grid-column: 1 / 7;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r-lg);
+        padding: 22px 24px 26px;
+    }
+    .df-h {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: center;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+    }
+    .df-h .po {
+        width: 40px;
+    }
+    .df-h b {
+        font-weight: 500;
+        display: block;
+    }
+    .df-h small {
+        font-size: 12px;
+        color: var(--dim);
+    }
+    .df-t {
+        font-size: clamp(16px, 1.25vw, 18px);
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+        margin-top: 18px;
+        text-wrap: pretty;
+    }
+    .df-t :is(del, ins) {
+        display: block;
+        text-decoration: none;
+    }
+    .df-t del + ins {
+        margin-top: 12px;
+    }
+    .df-word {
+        --word: clamp(0, (var(--k, 1) - var(--at)) * 5, 1);
+    }
+    del .df-word {
+        color: color-mix(
+            in oklab,
+            var(--mut),
+            var(--rose) calc(48% * var(--word))
+        );
+        text-decoration: line-through;
+        text-decoration-color: color-mix(
+            in oklab,
+            var(--rose) calc(85% * var(--word)),
+            transparent
+        );
+        text-decoration-thickness: 0.08em;
+    }
+    ins .df-word {
+        opacity: var(--word);
+        background: linear-gradient(
+            transparent 67%,
+            color-mix(in oklab, var(--mint) 23%, transparent) 67%
+        );
+        box-decoration-break: clone;
+    }
+
+    .qu {
+        grid-column: 8 / 13;
+    }
+    .qu-l {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--mut);
+    }
+    .qu-l span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .qu-l b {
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--fg);
+    }
+    .qu-l .stitch {
+        width: 14px;
+    }
+
+    .qu:only-child {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: clamp(20px, 4vw, 56px);
+        flex-wrap: wrap;
+    }
+    .qu:only-child .qu-l {
+        margin-top: 0;
+    }
+    .quilt {
+        display: grid;
+        width: min(100%, calc(var(--columns) * 32px));
+        grid-template-columns: repeat(var(--columns), 1fr);
+        color: var(--mint);
+    }
+    .quilt i {
+        --thread: clamp(0, (var(--k, 1) - var(--at) * 0.86) / 0.14, 1);
+        width: 100%;
+    }
+    .quilt .other {
+        color: var(--mut);
+    }
+    .qu .translated {
+        color: var(--v1);
+    }
+    .qu:only-child .qu-l span:first-child {
+        flex-direction: column;
+        align-items: start;
+    }
+    .qu:only-child .qu-l span:first-child b {
+        color: var(--mint);
+        font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+        letter-spacing: -0.03em;
+        line-height: 1;
+    }
+
+    .df-h:not(:has(.po)) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    @media (width < 480px) {
+        .df-h {
+            grid-template-columns: 40px minmax(0, 1fr);
+            gap: 8px 12px;
+        }
+        .df-h:not(:has(.po)) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .df-h > :last-child {
+            grid-column: -2;
+        }
+    }
+
+    @media (width < 900px) {
+        .vo-stage .folio {
+            margin-bottom: 24px;
+        }
+        .qt-t {
+            max-width: none;
+            font-size: clamp(22px, 6vw, 36px);
+        }
+        .vt,
+        .pl {
+            grid-column: 1 / -1;
+        }
+        .vt-n {
+            gap: 32px;
+        }
+        .df,
+        .qu {
+            grid-column: 1 / -1;
+        }
+        .df {
+            padding: 18px 18px 22px;
+        }
+        .vt:only-child {
+            grid-column: 1 / -1;
+        }
+    }
+    .vo-sc[data-long] {
+        height: auto;
+    }
+    .vo-sc[data-long] .vo-stage {
+        position: static;
+        min-height: auto;
+    }
+    .vo-sc[data-long] .qt-t {
+        max-width: 60ch;
+        font-size: clamp(1.0625rem, 2.1vw, 1.625rem);
+        font-weight: 450;
+        letter-spacing: -0.015em;
+        line-height: 1.45;
+    }
+}

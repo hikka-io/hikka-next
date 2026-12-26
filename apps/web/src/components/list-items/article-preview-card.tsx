@@ -6,9 +6,9 @@ import type { ArticleCategoryEnum, ArticlePreviewResponse } from '@hikka/api';
 import { ARTICLE_CATEGORY, CONTENT_TYPE_LINKS } from '@hikka/core';
 
 import RelativeTime from '@/components/relative-time';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { StatItem, StatItemGroup } from '@/components/ui/stat-item';
+import UserAvatar from '@/components/user-avatar';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
 
@@ -57,16 +57,7 @@ const ArticlePreviewCard: FC<Props> = ({ article, className }) => {
                     to={`/u/${article.author.username}`}
                     className="relative z-10 flex min-w-0 items-center gap-2 text-muted-foreground text-xs transition-colors duration-100 hover:text-foreground"
                 >
-                    <Avatar className="size-5 shrink-0 rounded-sm">
-                        <AvatarImage
-                            className="size-5 rounded-sm"
-                            src={article.author.avatar}
-                        />
-                        <AvatarFallback
-                            className="size-5 rounded-sm text-[10px]"
-                            title={article.author.username?.[0]}
-                        />
-                    </Avatar>
+                    <UserAvatar user={article.author} size="xs" />
                     <span className="truncate">{article.author.username}</span>
                 </Link>
                 <div className="flex shrink-0 items-center gap-2">

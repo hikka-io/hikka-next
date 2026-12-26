@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import type { CommentContentTypeEnum, ContentTypeEnum } from '@hikka/api';
+import { type CommentContentTypeEnum, ContentTypeEnum } from '@hikka/api';
 import {
     commentExcerpt,
     commentThreadTitle,
@@ -13,6 +13,7 @@ import { CommentList, useCommentThread } from '@/features/comments';
 import {
     loadCommentsContent,
     loadCommentThread,
+    redirectToContainer,
 } from '@/features/comments/queries';
 import { ContentSubpage, useContentTitle } from '@/features/content';
 import {
@@ -23,7 +24,9 @@ import {
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/comments/$content_type/$slug/$')({
-    beforeLoad: ({ params }) => {
+    beforeLoad: ({ params, context }) => {
+        if (params.content_type === ContentTypeEnum.CONTAINER)
+            return redirectToContainer(params.slug, params._splat, context);
         if (!isContentInfoType(params.content_type))
             throw redirect({ to: '/' });
     },
@@ -33,7 +36,12 @@ export const Route = createFileRoute('/_pages/comments/$content_type/$slug/$')({
         const [content, comment] = await Promise.all([
             loadCommentsContent(content_type as ContentInfoType, slug, context),
             commentReference
-                ? loadCommentThread(commentReference, context)
+                ? loadCommentThread(
+                      commentReference,
+                      content_type,
+                      slug,
+                      context,
+                  )
                 : undefined,
         ]);
 
@@ -82,7 +90,7 @@ function CommentsThreadPage() {
     return (
         <ContentSubpage
             slug={slug}
-            contentType={content_type as CommentContentTypeEnum}
+            contentType={content_type as ContentInfoType}
             title={title}
             count={replies > 0 ? replies : undefined}
         >

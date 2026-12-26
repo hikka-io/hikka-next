@@ -7,10 +7,10 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
@@ -36,13 +36,7 @@ const CollectionCard: FC<Props> = ({ collection, className }) => {
             <HorizontalCard
                 className={cn(CARD_ROWS.author, STRIP_CONTAINER_CLASS_NAME)}
             >
-                <HorizontalCardImage
-                    className="w-12"
-                    image={collection.author.avatar}
-                    imageClassName="sm:rounded-lg"
-                    imageRatio={1}
-                    to={`/u/${collection.author.username}`}
-                />
+                <UserAvatarLink story user={collection.author} size="lg" />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle
                         href={`/u/${collection.author.username}`}

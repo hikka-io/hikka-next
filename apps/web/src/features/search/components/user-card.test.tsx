@@ -20,6 +20,7 @@ vi.mock('@/components/content-card/poster-card', () => ({
 const user = (role: string): UserResponse => ({
     reference: 'reference',
     updated: null,
+    flags: [],
     created: 1700000000,
     description: null,
     username: 'someone',

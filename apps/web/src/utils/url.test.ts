@@ -5,10 +5,10 @@ import { validateRedirectUrl } from './url';
 describe('validateRedirectUrl', () => {
     const origin = window.location.origin;
 
-    it('keeps the path and search of a same-origin target', () => {
+    it('keeps the path, search and hash of a same-origin target', () => {
         expect(validateRedirectUrl('/anime?page=2')).toBe('/anime?page=2');
         expect(validateRedirectUrl(`${origin}/u/someone?tab=1#top`)).toBe(
-            '/u/someone?tab=1',
+            '/u/someone?tab=1#top',
         );
         expect(validateRedirectUrl('anime')).toBe('/anime');
     });

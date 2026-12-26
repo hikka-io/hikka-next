@@ -162,6 +162,7 @@ describe('sdk response validation', () => {
         author: {
             reference: 'user',
             updated: null,
+            flags: [],
             created: 1700000000,
             description: null,
             username: 'user',
@@ -184,6 +185,7 @@ describe('sdk response validation', () => {
         title: 'Колекція',
         nsfw: false,
         comments_count: 0,
+        favourites_count: 0,
         vote_score: 0,
         my_score: 0,
         collection: content.map(entry),

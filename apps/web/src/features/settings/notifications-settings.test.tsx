@@ -51,6 +51,11 @@ const GROUPS = [
                 'Ви отримаєте сповіщення, коли у вашій статті залишили коментар',
             ],
             [
+                'container_comment',
+                'Коментар у підсумках',
+                'Ви отримаєте сповіщення, коли у ваших підсумках залишили коментар',
+            ],
+            [
                 'edit_comment',
                 'Коментар у правці',
                 'Ви отримаєте сповіщення, коли вам залишать коментар у правці',
@@ -207,7 +212,7 @@ describe('notifications settings', () => {
         );
 
         expect(groups).toEqual(GROUPS);
-        expect(container.querySelectorAll('[role="switch"]')).toHaveLength(13);
+        expect(container.querySelectorAll('[role="switch"]')).toHaveLength(14);
     });
 
     it('sends nothing as ignored while every switch is on', async () => {

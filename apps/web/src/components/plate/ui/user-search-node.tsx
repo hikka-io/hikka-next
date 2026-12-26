@@ -7,7 +7,7 @@ import { PlateElement } from 'platejs/react';
 import { API_LIMITS, searchUsersOptions } from '@hikka/api';
 import { getDeclensionWord, SYMBOL_FORMS } from '@hikka/core';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserAvatar from '@/components/user-avatar';
 import { DEBOUNCE_MS, useDebounce } from '@/services/hooks/use-debounce';
 
 import { insertMentionLink } from '../editor/transforms';
@@ -69,12 +69,7 @@ export function UserSearchInputElement(props: PlateElementProps) {
                                 value={user.username ?? ''}
                                 onClick={() => insertMentionLink(editor, user)}
                             >
-                                <Avatar className="size-5">
-                                    <AvatarImage src={user.avatar} />
-                                    <AvatarFallback>
-                                        {user.username?.[0]}
-                                    </AvatarFallback>
-                                </Avatar>
+                                <UserAvatar user={user} size="xs" />
                                 {user.username}
                             </InlineComboboxItem>
                         ))}

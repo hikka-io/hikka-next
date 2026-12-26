@@ -206,7 +206,7 @@ describe('API_LIMITS', () => {
         const { min, max } = limitAt(path) as Required<Range>;
 
         expect(String(zodV3.pattern(field(ref)))).toBe(
-            `/^[A-Za-z][A-Za-z0-9_]{${min - 1},${max - 1}}$/`,
+            `/^[A-Za-z0-9][A-Za-z0-9_]{${min - 1},${max - 1}}$/`,
         );
     });
 

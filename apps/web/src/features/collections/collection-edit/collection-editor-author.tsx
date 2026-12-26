@@ -11,10 +11,10 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import Card from '@/components/ui/card';
+import UserAvatarLink from '@/components/user-avatar-link';
 
 import { useCollectionContext } from './collection-provider';
 import CollectionSaveStatus from './collection-save-status';
@@ -37,12 +37,7 @@ const CollectionEditorAuthor: FC<Props> = ({ author }) => {
     return (
         <Card className="gap-0 overflow-hidden p-0">
             <HorizontalCard className="surface p-4">
-                <HorizontalCardImage
-                    image={author.avatar}
-                    imageClassName="sm:rounded-lg"
-                    imageRatio={1}
-                    href={`/u/${author.username}`}
-                />
+                <UserAvatarLink user={author} size="lg" />
                 <HorizontalCardContainer className="gap-1">
                     <HorizontalCardTitle href={`/u/${author.username}`}>
                         {author.username}

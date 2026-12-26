@@ -12,11 +12,11 @@ import {
     HorizontalCard,
     HorizontalCardContainer,
     HorizontalCardDescription,
-    HorizontalCardImage,
     HorizontalCardTitle,
 } from '@/components/horizontal-card';
 import RelativeTime from '@/components/relative-time';
 import TextLink from '@/components/ui/text-link';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { cn } from '@/utils/cn';
 
@@ -49,12 +49,10 @@ const ArticleAuthorCard: FC<Props> = ({
 
     return (
         <HorizontalCard className={cn('p-4', className)}>
-            <HorizontalCardImage
-                className={preview ? 'w-10' : ''}
-                image={article.author.avatar}
-                imageClassName="sm:rounded-lg"
-                imageRatio={1}
-                href={`/u/${article.author.username}`}
+            <UserAvatarLink
+                story
+                user={article.author}
+                size={preview ? 'md' : 'lg'}
             />
             <HorizontalCardContainer className="gap-1">
                 <HorizontalCardTitle href={`/u/${article.author.username}`}>

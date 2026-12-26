@@ -44,6 +44,7 @@ vi.mock('@/components/content-card/poster-card', () => ({
 const author: UserResponse = {
     reference: 'reference',
     updated: null,
+    flags: [],
     created: 1700000000,
     description: null,
     username: 'someone',

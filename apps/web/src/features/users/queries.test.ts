@@ -463,6 +463,7 @@ const EXPECTED_LIST_CALLS: Record<string, string[]> = {
 };
 
 const EXPECTED_PROFILE_CALLS = [
+    'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"getUserDigestPrivacy","baseUrl":"https://api.example.test","path":{"username":"tester","name":"year-summary-2026"}}]',
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"userWatchStats","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"serviceUserStats","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"serviceUserActivity","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
@@ -805,7 +806,7 @@ describe('user list loader', () => {
 });
 
 describe('profile loader', () => {
-    it('requests the sized previews and the rendered stats', async () => {
+    it('requests recap visibility, the sized previews and the rendered stats', async () => {
         const calls = await runLoader(ProfileRoute, { username });
 
         expect(calls).toEqual(EXPECTED_PROFILE_CALLS);

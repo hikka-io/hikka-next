@@ -1,5 +1,7 @@
 export type StatusField = 'watch' | 'read';
 
+export type FlagChange = { username: string; flag: string; enabled: boolean };
+
 export type FollowChange = { username: string; is_followed: boolean };
 
 /**
@@ -74,6 +76,28 @@ export function patchEmbeddedFollow<T>(
         if (record.username !== username || record.is_followed === is_followed)
             return record;
         return { ...record, is_followed };
+    });
+}
+
+/** Add or remove a flag on every embedded user object of `username`, in any letter case. */
+export function patchEmbeddedFlag<T>(
+    node: T,
+    { username, flag, enabled }: FlagChange,
+): T {
+    return patchTree(node, (record) => {
+        if (typeof record.username !== 'string' || !Array.isArray(record.flags))
+            return undefined;
+        if (
+            record.username.toLowerCase() !== username.toLowerCase() ||
+            record.flags.includes(flag) === enabled
+        )
+            return record;
+        return {
+            ...record,
+            flags: enabled
+                ? [...record.flags, flag]
+                : record.flags.filter((item) => item !== flag),
+        };
     });
 }
 

@@ -8,7 +8,9 @@ import {
 
 import {
     type ContentInfo,
+    type ContentInfoType,
     contentInfoOptions,
+    isContentInfoType,
 } from '@/utils/api/content-queries';
 
 type Params = {
@@ -29,14 +31,19 @@ const REVIEW_CONTENT_TYPES = new Set<CommentContentTypeEnum>([
     ContentTypeEnum.NOVEL,
 ]);
 
-const select = (data: ContentInfo<CommentContentTypeEnum>): Result =>
+const select = (data: ContentInfo<ContentInfoType>): Result =>
     'review_stats' in data
         ? { stats: data.review_stats, commentsCount: data.comments_count }
         : EMPTY;
 
 export function useReviewStats({ content_type, slug }: Params): Result {
     const { data } = useQuery({
-        ...contentInfoOptions(content_type, slug),
+        ...contentInfoOptions(
+            isContentInfoType(content_type)
+                ? content_type
+                : ContentTypeEnum.ANIME,
+            slug,
+        ),
         enabled: REVIEW_CONTENT_TYPES.has(content_type),
         select,
     });

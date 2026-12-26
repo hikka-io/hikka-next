@@ -12,12 +12,12 @@ import MaterialSymbolsFavoriteRounded from '@/components/icons/material-symbols/
 import MaterialSymbolsHeartMinusRounded from '@/components/icons/material-symbols/MaterialSymbolsHeartMinusRounded';
 import MaterialSymbolsPlayArrowRounded from '@/components/icons/material-symbols/MaterialSymbolsPlayArrowRounded';
 import MaterialSymbolsStarRounded from '@/components/icons/material-symbols/MaterialSymbolsStarRounded';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import UserAvatar from '@/components/user-avatar';
 import { cn } from '@/utils/cn';
 import { Link } from '@/utils/navigation';
 
@@ -94,12 +94,7 @@ const HistoryNode: FC<Props> = ({ entry, user }) => {
                     />
                 }
             >
-                <Avatar className="size-8 rounded-md">
-                    <AvatarImage className="rounded-md" src={user.avatar} />
-                    <AvatarFallback className="rounded-md text-xs">
-                        {user.username?.[0]}
-                    </AvatarFallback>
-                </Avatar>
+                <UserAvatar user={user} size="sm" />
                 <span
                     className={cn(
                         'absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-sm',

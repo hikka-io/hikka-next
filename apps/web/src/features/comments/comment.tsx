@@ -12,11 +12,11 @@ import {
     REPLY_FORMS,
 } from '@hikka/core';
 
-import { HorizontalCardImage } from '@/components/horizontal-card';
 import { MDViewer } from '@/components/markdown';
 import TextExpand from '@/components/text-expand';
 import Spinner from '@/components/ui/spinner';
 import { StatItem } from '@/components/ui/stat-item';
+import UserAvatarLink from '@/components/user-avatar-link';
 import { useSession } from '@/services/session';
 import { cn } from '@/utils/cn';
 
@@ -127,11 +127,10 @@ const Comment: FC<Props> = ({ comment, slug, content_type, contentTitle }) => {
         >
             <div className="flex gap-4">
                 <div className="relative isolate w-10 shrink-0">
-                    <HorizontalCardImage
-                        className="relative z-10 w-10"
-                        image={comment.author.avatar}
-                        imageRatio={1}
-                        to={`/u/${comment.author.username}`}
+                    <UserAvatarLink
+                        story
+                        user={comment.author}
+                        className="z-10"
                     />
                     {(hasReplies || hasMoreReplies) && (
                         <button

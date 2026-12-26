@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 
-import { MessageCircle } from 'lucide-react';
+import { CalendarHeart, MessageCircle } from 'lucide-react';
 
 import { ContentTypeEnum } from '@hikka/api';
 
@@ -23,6 +23,7 @@ export const CONTENT_TYPE_ICONS = {
     [ContentTypeEnum.PERSON]: MaterialSymbolsPerson,
     [ContentTypeEnum.COLLECTION]: MaterialSymbolsStack,
     [ContentTypeEnum.ARTICLE]: MaterialSymbolsDynamicFeedRounded,
+    [ContentTypeEnum.CONTAINER]: CalendarHeart,
     [ContentTypeEnum.COMMENT]: MessageCircle,
     [ContentTypeEnum.EDIT]: MaterialSymbolsEditRounded,
     [ContentTypeEnum.USER]: MaterialSymbolsAccountBox,

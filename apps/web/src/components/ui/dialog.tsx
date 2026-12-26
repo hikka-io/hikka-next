@@ -50,16 +50,18 @@ function DialogOverlay({
 function DialogContent({
     className,
     children,
+    overlayClassName,
     showCloseButton = true,
     ...props
 }: DialogPrimitive.Popup.Props & {
+    overlayClassName?: string;
     showCloseButton?: boolean;
 }) {
     const [container, setContainer] = React.useState<HTMLElement | null>(null);
 
     return (
         <DialogPortal>
-            <DialogOverlay />
+            <DialogOverlay className={overlayClassName} />
             <DialogPrimitive.Popup
                 ref={setContainer}
                 data-slot="dialog-content"

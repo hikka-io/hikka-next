@@ -70,6 +70,7 @@ const slug = 'test-slug';
 const PROFILE: ProfileResponse = {
     reference: '7d2f6a4e-1c3b-4b8e-9f0a-5e6d7c8b9a01',
     updated: null,
+    flags: [],
     created: 1700000000,
     description: null,
     username: 'tester',
