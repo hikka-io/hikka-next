@@ -3,7 +3,7 @@ import { UploadTypeEnum, uploadImage } from '@hikka/api';
 import { convertPngToJpeg } from '@/utils/image';
 
 // Mirrors `validate_upload_file` in the backend `app/upload/dependencies.py`.
-const ATTACHMENT_MAX_BYTES = 2 * 1024 * 1024;
+const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
 const ATTACHMENT_SIDE = { min: 200, max: 2000 } as const;
 
 const JPEG_QUALITIES = [0.9, 0.8, 0.65] as const;

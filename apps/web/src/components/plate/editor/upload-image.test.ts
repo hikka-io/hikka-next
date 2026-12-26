@@ -41,8 +41,8 @@ afterEach(() => {
 });
 
 describe('prepareAttachmentFile', () => {
-    it('passes a fitting jpeg through untouched', async () => {
-        const jpeg = file('image/jpeg');
+    it('passes a jpeg at the 10 MB limit through untouched', async () => {
+        const jpeg = file('image/jpeg', 10 * MB);
 
         expect(await prepareAttachmentFile(jpeg)).toBe(jpeg);
         expect(encode).not.toHaveBeenCalled();
@@ -66,19 +66,26 @@ describe('prepareAttachmentFile', () => {
         );
     });
 
-    it('compresses harder until the file fits 2 MB', async () => {
+    it('compresses harder until the file fits 10 MB', async () => {
         encode
-            .mockResolvedValueOnce({ blob: blob(3 * MB) })
+            .mockResolvedValueOnce({ blob: blob(10 * MB + 1) })
             .mockResolvedValueOnce({ blob: blob(MB) });
 
         const prepared = await prepareAttachmentFile(
-            file('image/jpeg', 3 * MB),
+            file('image/jpeg', 10 * MB + 1),
         );
 
         expect(prepared.size).toBe(MB);
         expect(encode.mock.calls.map(([options]) => options.quality)).toEqual([
             0.9, 0.8,
         ]);
+    });
+
+    it('rejects a gif one byte over 10 MB without flattening it', async () => {
+        await expect(
+            prepareAttachmentFile(file('image/gif', 10 * MB + 1)),
+        ).rejects.toThrow('максимум 10 МБ');
+        expect(encode).not.toHaveBeenCalled();
     });
 
     it('converts other formats to jpeg', async () => {
