@@ -1,10 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { ContentTypeEnum, serviceUserStatsOptions } from '@hikka/api';
+import { serviceUserStatsOptions } from '@hikka/api';
 import { favoritesSearchSchema } from '@hikka/core';
 
 import { UserFavorites } from '@/features/users';
-import { userFavouritesOptions } from '@/features/users/queries';
+import {
+    loadUserFavouritesTab,
+    userFavouritesOptions,
+} from '@/features/users/queries';
 import { awaitOnServer } from '@/utils/api/loader-prefetch';
 import { generateHeadMeta } from '@/utils/metadata';
 
@@ -13,20 +16,27 @@ export const Route = createFileRoute('/_pages/u/$username/favorites')({
     loaderDeps: ({ search }) => ({ type: search.type }),
     loader: async ({ params, deps, context: { queryClient, apiClient } }) => {
         const { username } = params;
-        const stats = serviceUserStatsOptions({
-            path: { username },
-            client: apiClient,
-        });
-        const list = userFavouritesOptions(
-            username,
-            deps.type ?? ContentTypeEnum.ANIME,
-            {},
-            apiClient,
-        );
+        const prefetchFavourites = async () => {
+            const type =
+                deps.type ??
+                (await loadUserFavouritesTab(username, {
+                    queryClient,
+                    apiClient,
+                }));
+
+            await queryClient.prefetchInfiniteQuery(
+                userFavouritesOptions(username, type, {}, apiClient),
+            );
+        };
 
         await awaitOnServer([
-            queryClient.prefetchQuery(stats),
-            queryClient.prefetchInfiniteQuery(list),
+            queryClient.prefetchQuery(
+                serviceUserStatsOptions({
+                    path: { username },
+                    client: apiClient,
+                }),
+            ),
+            prefetchFavourites(),
         ]);
     },
     head: ({ params }) =>

@@ -15,11 +15,14 @@ import {
     getCollectionsInfiniteOptions,
     type MainContentTypeEnum,
     paginationPageParam,
+    profileUiOptions,
     type ReadContentTypeEnum,
+    type UserCustomizationResponse,
     type UserReadListError,
     type UserReadListResponse,
     type UserReadStatsError,
     type UserReadStatsResponse,
+    type UserUiError,
     type UserWatchListError,
     type UserWatchListResponse,
     type UserWatchStatsError,
@@ -27,6 +30,7 @@ import {
     userHistoryInfiniteOptions,
     userReadListInfiniteOptions,
     userReadStatsOptions,
+    userUiOptions,
     userWatchListInfiniteOptions,
     userWatchStatsOptions,
 } from '@hikka/api';
@@ -37,6 +41,9 @@ import {
     userArticlesListArgs,
     userCollectionsListArgs,
 } from '@hikka/core';
+
+import type { LoaderContext } from '@/utils/api/loader-prefetch';
+import { getSessionFromPagesCache } from '@/utils/auth';
 
 const HISTORY_PREVIEW_SIZE = 3;
 const ARTICLES_PREVIEW_SIZE = 3;
@@ -178,6 +185,48 @@ export function userFavouritesOptions(
         }),
         ...paginationPageParam(),
     };
+}
+
+type UserCustomizationOptions = UseQueryOptions<
+    UserCustomizationResponse,
+    UserUiError,
+    UserCustomizationResponse,
+    | ReturnType<typeof profileUiOptions>['queryKey']
+    | ReturnType<typeof userUiOptions>['queryKey']
+>;
+
+/** The viewer's own profile reads the session copy, which the settings write to at once. */
+export function userCustomizationOptions(
+    username: string,
+    viewer: string | null | undefined,
+    client?: Client,
+): UserCustomizationOptions {
+    const options =
+        username === viewer
+            ? profileUiOptions({ client })
+            : userUiOptions({ path: { username }, client });
+
+    return options as unknown as UserCustomizationOptions;
+}
+
+/** The favourites tab the owner picked for their profile. */
+export function userFavouritesTab(
+    customization: UserCustomizationResponse | undefined,
+): FavouriteContentTypeEnum {
+    return customization?.preferences.favourites_tab ?? ContentTypeEnum.ANIME;
+}
+
+/** Never rejects: without the customization the favourites open on the default tab. */
+export async function loadUserFavouritesTab(
+    username: string,
+    { queryClient, apiClient }: LoaderContext,
+) {
+    const viewer = getSessionFromPagesCache(queryClient)?.username;
+    const customization = await queryClient
+        .ensureQueryData(userCustomizationOptions(username, viewer, apiClient))
+        .catch(() => undefined);
+
+    return userFavouritesTab(customization);
 }
 
 export type FollowListKind = 'followers' | 'followings';

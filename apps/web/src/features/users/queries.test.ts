@@ -1,7 +1,13 @@
-import { createElement } from 'react';
+import { act, type ComponentProps, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { CancelledError, hashKey, QueryClient } from '@tanstack/react-query';
+import {
+    CancelledError,
+    hashKey,
+    QueryClient,
+    QueryClientProvider,
+} from '@tanstack/react-query';
 import { isRedirect } from '@tanstack/react-router';
 import {
     afterEach,
@@ -30,11 +36,15 @@ import {
     type MangaMediaEnum,
     type NovelMediaEnum,
     paginationPageParam,
+    profileQueryKey,
+    profileUiQueryKey,
     type ReadContentTypeEnum,
     type ReadStatusEnum,
     type SeasonEnum,
+    serviceUserStatsOptions,
     userHistoryInfiniteOptions,
     userReadListInfiniteOptions,
+    userUiQueryKey,
     userWatchListInfiniteOptions,
     type WatchStatusEnum,
 } from '@hikka/api';
@@ -52,6 +62,7 @@ import { Route as ListRoute } from '../../routes/_pages/u/$username/list/$conten
 import { useUserList } from './list/use-user-list';
 import UserArticles from './profile/user-articles';
 import UserCollections from './profile/user-collections';
+import UserFavorites from './profile/user-favorites';
 import FavoriteSection from './profile/user-favorites/favorite-section';
 import UserHistory from './profile/user-history';
 import {
@@ -63,12 +74,18 @@ import {
     userListOptions,
 } from './queries';
 
+(
+    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
 const mocks = vi.hoisted(() => ({
     params: {} as Record<string, string>,
     search: {} as Record<string, unknown>,
     list: undefined as unknown[] | undefined,
     infiniteListCalls: [] as unknown[][],
     visible: false,
+    favouritesTab: null as string | null,
+    viewer: undefined as string | undefined,
 }));
 
 vi.mock('@/utils/navigation', async (importOriginal) => ({
@@ -89,7 +106,9 @@ vi.mock('@/services/session/use-session', async (importOriginal) => ({
     ...(await importOriginal<
         typeof import('@/services/session/use-session')
     >()),
-    useSession: () => ({ user: undefined }),
+    useSession: () => ({
+        user: mocks.viewer ? { username: mocks.viewer } : undefined,
+    }),
 }));
 
 vi.mock('@/services/hooks/use-close-on-route-change', () => ({
@@ -139,6 +158,9 @@ function recordingQueryClient() {
         calls.push(
             `${method} ${Object.keys(options).join(',')} ${serialize(options.initialPageParam)} ${serialize(options.queryKey)}`,
         );
+        if (['userUi', 'profileUi'].includes(queryId(options))) {
+            return { preferences: { favourites_tab: mocks.favouritesTab } };
+        }
         return method.includes('Infinite') ? { pages: [], pageParams: [] } : {};
     };
 
@@ -186,9 +208,13 @@ async function runLoader(
     params: Record<string, string>,
     deps?: unknown,
     side: 'server' | 'client' = 'server',
+    viewer?: string,
 ) {
     if (side === 'server') vi.stubGlobal('window', undefined);
     const { queryClient, calls } = recordingQueryClient();
+    if (viewer) {
+        queryClient.setQueryData(profileQueryKey(), { username: viewer });
+    }
     const beforeLoad = route.options.beforeLoad as
         | ((ctx: unknown) => unknown)
         | undefined;
@@ -315,6 +341,8 @@ beforeEach(() => {
     mocks.list = undefined;
     mocks.infiniteListCalls = [];
     mocks.visible = false;
+    mocks.favouritesTab = null;
+    mocks.viewer = undefined;
 });
 
 afterEach(() => {
@@ -462,14 +490,18 @@ const EXPECTED_LIST_CALLS: Record<string, string[]> = {
     ],
 };
 
+const USER_UI_CALL =
+    'ensureQueryData queryFn,queryKey "<undefined>" [{"_id":"userUi","baseUrl":"https://api.example.test","path":{"username":"tester"}}]';
+
 const EXPECTED_PROFILE_CALLS = [
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"getUserDigestPrivacy","baseUrl":"https://api.example.test","path":{"username":"tester","name":"year-summary-2026"}}]',
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"userWatchStats","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"serviceUserStats","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"serviceUserActivity","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
-    'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"favouriteList","baseUrl":"https://api.example.test","_infinite":true,"path":{"username":"tester","content_type":"anime"},"query":{"size":6}}]',
+    USER_UI_CALL,
     'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"userHistory","baseUrl":"https://api.example.test","_infinite":true,"path":{"username":"tester"},"query":{"size":3}}]',
     'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"getArticles","baseUrl":"https://api.example.test","_infinite":true,"body":{"author":"tester"},"query":{"size":3}}]',
+    'prefetchInfiniteQuery queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"favouriteList","baseUrl":"https://api.example.test","_infinite":true,"path":{"username":"tester","content_type":"anime"},"query":{"size":6}}]',
 ];
 
 const EXPECTED_LAYOUT_CALLS = [
@@ -477,8 +509,9 @@ const EXPECTED_LAYOUT_CALLS = [
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"followStats","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
 ];
 
-const favouritesCalls = (method: string, type: string) => [
+const favouritesCalls = (method: string, type: string, picked = false) => [
     'prefetchQuery queryFn,queryKey "<undefined>" [{"_id":"serviceUserStats","baseUrl":"https://api.example.test","path":{"username":"tester"}}]',
+    ...(picked ? [USER_UI_CALL] : []),
     `${method} queryFn,queryKey,initialPageParam,getNextPageParam 1 [{"_id":"favouriteList","baseUrl":"https://api.example.test","_infinite":true,"path":{"username":"tester","content_type":"${type}"}}]`,
 ];
 
@@ -620,12 +653,13 @@ describe('profile sub-route loaders', () => {
     });
 
     it.each([
-        [undefined, 'anime'],
-        ['manga', 'manga'],
-        ['collection', 'collection'],
+        [undefined, null, 'anime'],
+        [undefined, 'manga', 'manga'],
+        ['collection', 'manga', 'collection'],
     ])(
-        'awaits the stats and the %s favourites on the server',
-        async (type, expected) => {
+        'awaits the stats and the favourites on the server: type %s, pick %s',
+        async (type, pick, expected) => {
+            mocks.favouritesTab = pick;
             const calls = await runLoader(
                 FavoritesRoute,
                 { username },
@@ -635,7 +669,7 @@ describe('profile sub-route loaders', () => {
             );
 
             expect(calls).toEqual(
-                favouritesCalls('prefetchInfiniteQuery', expected),
+                favouritesCalls('prefetchInfiniteQuery', expected, !type),
             );
         },
     );
@@ -670,23 +704,29 @@ describe('profile sub-route loaders', () => {
         expect(loaderDeps({ search: {} })).toEqual({ type: undefined });
     });
 
-    it('prefetches the favourites on the client without waiting', async () => {
-        const { queryClient, calls } = pendingQueryClient();
-        const loader = FavoritesRoute.options.loader as (
-            ctx: unknown,
-        ) => Promise<unknown>;
+    it.each([
+        ['novel', 'favouriteList'],
+        [undefined, 'userUi'],
+    ])(
+        'prefetches the favourites on the client without waiting: type %s',
+        async (type, expected) => {
+            const { queryClient, calls } = pendingQueryClient();
+            const loader = FavoritesRoute.options.loader as (
+                ctx: unknown,
+            ) => Promise<unknown>;
 
-        const settled = await settlesWithin(
-            loader({
-                params: { username },
-                deps: { type: 'novel' },
-                context: { queryClient, apiClient: ssrRequestClient() },
-            }),
-        );
+            const settled = await settlesWithin(
+                loader({
+                    params: { username },
+                    deps: { type },
+                    context: { queryClient, apiClient: ssrRequestClient() },
+                }),
+            );
 
-        expect(settled).toBe(true);
-        expect(calls).toEqual(['serviceUserStats', 'favouriteList']);
-    });
+            expect(settled).toBe(true);
+            expect(calls).toEqual(['serviceUserStats', expected]);
+        },
+    );
 
     it('prefetches the favourites on the client with prefetch calls', async () => {
         const calls = await runLoader(
@@ -812,6 +852,38 @@ describe('profile loader', () => {
         expect(calls).toEqual(EXPECTED_PROFILE_CALLS);
     });
 
+    it('prefetches the favourites tab the owner picked', async () => {
+        mocks.favouritesTab = 'manga';
+
+        const calls = await runLoader(ProfileRoute, { username });
+
+        expect(calls).toEqual(
+            EXPECTED_PROFILE_CALLS.map((call) =>
+                call.replace(
+                    '"content_type":"anime"',
+                    '"content_type":"manga"',
+                ),
+            ),
+        );
+    });
+
+    it.each([
+        [username, 'profileUi'],
+        ['visitor', 'userUi'],
+    ])('reads the pick for the viewer %s from %s', async (viewer, id) => {
+        const calls = await runLoader(
+            ProfileRoute,
+            { username },
+            undefined,
+            'server',
+            viewer,
+        );
+
+        expect(
+            calls.filter((call) => call.startsWith('ensureQueryData')),
+        ).toEqual([expect.stringContaining(`"_id":"${id}"`)]);
+    });
+
     it('leaves the collections and the read stats to the client', async () => {
         const calls = await runLoader(ProfileRoute, { username });
 
@@ -829,6 +901,9 @@ describe('profile loader', () => {
         Object.assign(queryClient, {
             fetchInfiniteQuery: async (options: RecordedOptions) => {
                 calls.push(queryId(options));
+                throw new CancelledError();
+            },
+            ensureQueryData: async () => {
                 throw new CancelledError();
             },
             prefetchQuery: async () => {},
@@ -990,6 +1065,113 @@ describe('profile previews', () => {
                       .queryKey,
         );
         expect(extra).toBeUndefined();
+    });
+});
+
+describe('UserFavorites', () => {
+    type FavouritesProps = ComponentProps<typeof UserFavorites>;
+    type Setup = {
+        pick?: FavouriteContentTypeEnum | null;
+        counts?: Partial<Record<FavouriteContentTypeEnum, number>>;
+        viewer?: string;
+        props?: FavouritesProps;
+    };
+
+    const favourites = ({
+        pick,
+        counts = { anime: 6, manga: 8, person: 4 },
+        viewer,
+    }: Setup) => {
+        mocks.params = { username };
+        mocks.viewer = viewer;
+        const path = { username };
+        const client = new QueryClient({
+            defaultOptions: { queries: { staleTime: Infinity } },
+        });
+        client.setQueryData(serviceUserStatsOptions({ path }).queryKey, {
+            favourites_count: counts,
+        } as never);
+        if (pick !== undefined) {
+            client.setQueryData(
+                viewer === username
+                    ? profileUiQueryKey()
+                    : userUiQueryKey({ path }),
+                { preferences: { favourites_tab: pick }, styles: {} },
+            );
+        }
+
+        return (props: FavouritesProps = {}) =>
+            createElement(
+                QueryClientProvider,
+                { client },
+                createElement(UserFavorites, props),
+            );
+    };
+
+    const requestedTabs = () =>
+        (mocks.infiniteListCalls as [CapturedOptions][]).map(
+            ([{ queryKey }]) =>
+                (queryKey[0] as { path: { content_type: string } }).path
+                    .content_type,
+        );
+
+    it.each<[string, Setup, string[]]>([
+        ['the pick for a visitor', { pick: 'manga' }, ['manga']],
+        [
+            'the pick for a logged-in visitor',
+            { pick: 'manga', viewer: 'visitor' },
+            ['manga'],
+        ],
+        [
+            'the pick for the owner',
+            { pick: 'manga', viewer: username },
+            ['manga'],
+        ],
+        ['anime until the owner picks a tab', { pick: null }, ['anime']],
+        [
+            'the type from the link over the pick',
+            { pick: 'manga', props: { extended: true, type: 'anime' } },
+            ['anime'],
+        ],
+        [
+            'the first filled tab when the pick is empty',
+            { pick: 'manga', counts: { manga: 0, character: 26 } },
+            ['character'],
+        ],
+        [
+            'an empty pick for the owner',
+            {
+                pick: 'manga',
+                counts: { anime: 6, manga: 0 },
+                viewer: username,
+            },
+            ['manga'],
+        ],
+        ['no tab until the pick is known', {}, []],
+        [
+            'the type from the link before the pick is known',
+            { props: { extended: true, type: 'person' } },
+            ['person'],
+        ],
+    ])('opens %s', (_, { props, ...setup }, expected) => {
+        renderToStaticMarkup(favourites(setup)(props));
+
+        expect(requestedTabs()).toEqual(expected);
+    });
+
+    it('returns to the pick when the link drops the type', async () => {
+        const render = favourites({ pick: 'manga' });
+        const root = createRoot(document.createElement('div'));
+
+        await act(async () =>
+            root.render(render({ extended: true, type: 'person' })),
+        );
+        expect(requestedTabs().at(-1)).toBe('person');
+
+        await act(async () => root.render(render({ extended: true })));
+        expect(requestedTabs().at(-1)).toBe('manga');
+
+        await act(async () => root.unmount());
     });
 });
 

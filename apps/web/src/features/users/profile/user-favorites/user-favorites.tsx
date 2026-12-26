@@ -4,65 +4,31 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 
 import {
-    ContentTypeEnum,
     type FavouriteContentTypeEnum,
     serviceUserStatsOptions,
 } from '@hikka/api';
-import { CONTENT_TYPES } from '@hikka/core';
 
-import { CONTENT_TYPE_ICONS } from '@/components/icons/content-type-icons';
 import MaterialSymbolsStack from '@/components/icons/material-symbols/MaterialSymbolsStack';
 import Block from '@/components/ui/block';
-import { type ChipTabOption, ChipTabs } from '@/components/ui/chip-tabs';
+import { ChipTabs } from '@/components/ui/chip-tabs';
 import EmptyState from '@/components/ui/empty-state';
 import { Header, HeaderTitle } from '@/components/ui/header';
 import { useSession } from '@/services/session';
 import { useParams } from '@/utils/navigation';
 
+import { userCustomizationOptions, userFavouritesTab } from '../../queries';
+import { FAVORITE_OPTIONS } from './favorite-options';
 import FavoriteSection from './favorite-section';
-
-const CONTENT_OPTIONS: ChipTabOption<FavouriteContentTypeEnum>[] = [
-    {
-        label: CONTENT_TYPES[ContentTypeEnum.ANIME].plural,
-        value: ContentTypeEnum.ANIME,
-        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.ANIME],
-    },
-    {
-        label: CONTENT_TYPES[ContentTypeEnum.MANGA].plural,
-        value: ContentTypeEnum.MANGA,
-        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.MANGA],
-    },
-    {
-        label: CONTENT_TYPES[ContentTypeEnum.NOVEL].plural,
-        value: ContentTypeEnum.NOVEL,
-        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.NOVEL],
-    },
-    {
-        label: CONTENT_TYPES[ContentTypeEnum.CHARACTER].plural,
-        value: ContentTypeEnum.CHARACTER,
-        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.CHARACTER],
-    },
-    {
-        label: CONTENT_TYPES[ContentTypeEnum.PERSON].plural,
-        value: ContentTypeEnum.PERSON,
-        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.PERSON],
-    },
-    {
-        label: CONTENT_TYPES[ContentTypeEnum.COLLECTION].plural,
-        value: ContentTypeEnum.COLLECTION,
-        icon: CONTENT_TYPE_ICONS[ContentTypeEnum.COLLECTION],
-    },
-];
+import FavoriteSkeleton from './favorite-skeleton';
 
 type Props = {
     extended?: boolean;
+    /** The tab from the URL; the extended page keeps its selection there. */
     type?: FavouriteContentTypeEnum;
 };
 
 const UserFavorites: FC<Props> = ({ extended, type }) => {
-    const [content, setContent] = useState<FavouriteContentTypeEnum>(
-        type ?? ContentTypeEnum.ANIME,
-    );
+    const [selected, setSelected] = useState<FavouriteContentTypeEnum>();
     const params = useParams();
     const navigate = useNavigate();
 
@@ -73,12 +39,19 @@ const UserFavorites: FC<Props> = ({ extended, type }) => {
     );
 
     const { user: loggedUser } = useSession();
+    const { data: customization, isPending: isPickPending } = useQuery(
+        userCustomizationOptions(String(params.username), loggedUser?.username),
+    );
+    const chosen = type ?? selected;
+    const content = chosen ?? userFavouritesTab(customization);
+    // No tab opens until the pick is known, so its list is the only one requested.
+    const isTabPending = !chosen && isPickPending;
     const isOwner =
         !!loggedUser?.username && loggedUser.username === params.username;
 
     const counts = stats?.favourites_count;
     const total = counts
-        ? CONTENT_OPTIONS.reduce(
+        ? FAVORITE_OPTIONS.reduce(
               (sum, option) => sum + (counts[option.value] ?? 0),
               0,
           )
@@ -86,30 +59,30 @@ const UserFavorites: FC<Props> = ({ extended, type }) => {
     // Empty categories are dropped for visitors; the owner keeps every tab.
     const visibleOptions =
         counts && !isOwner
-            ? CONTENT_OPTIONS.filter(
+            ? FAVORITE_OPTIONS.filter(
                   (option) => (counts[option.value] ?? 0) > 0,
               )
-            : CONTENT_OPTIONS;
+            : FAVORITE_OPTIONS;
     const options = counts
         ? visibleOptions.map((option) => ({
               ...option,
               count: counts[option.value] ?? 0,
           }))
         : visibleOptions;
-    // `content` may point at a dropped tab (deep link, or the `anime` default).
+    // `content` may point at a dropped tab (deep link, or the owner's pick).
     const activeContent =
         options.find((option) => option.value === content)?.value ??
         options[0]?.value;
 
     const handleContentChange = (value: FavouriteContentTypeEnum) => {
-        setContent(value);
-
         if (extended) {
             navigate({
                 to: '.',
                 search: { type: value },
                 replace: true,
             });
+        } else {
+            setSelected(value);
         }
     };
 
@@ -150,15 +123,19 @@ const UserFavorites: FC<Props> = ({ extended, type }) => {
             </Header>
             <ChipTabs
                 options={options}
-                value={activeContent}
+                value={isTabPending ? null : activeContent}
                 onValueChange={handleContentChange}
             />
-            <FavoriteSection
-                key={activeContent}
-                type={activeContent}
-                extended={extended}
-                total={counts?.[activeContent]}
-            />
+            {isTabPending ? (
+                <FavoriteSkeleton extended={extended} />
+            ) : (
+                <FavoriteSection
+                    key={activeContent}
+                    type={activeContent}
+                    extended={extended}
+                    total={counts?.[activeContent]}
+                />
+            )}
         </Block>
     );
 };

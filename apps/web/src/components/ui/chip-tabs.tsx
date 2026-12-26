@@ -22,7 +22,8 @@ export type ChipTabOption<T extends string> = {
 
 type Props<T extends string> = {
     options: ChipTabOption<T>[];
-    value: T;
+    /** `null` leaves every tab inactive. */
+    value: T | null;
     onValueChange?: (value: T) => void;
     className?: string;
 };
