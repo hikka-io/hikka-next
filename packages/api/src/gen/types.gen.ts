@@ -6115,6 +6115,17 @@ export type UiPreferencesInput = {
      */
     name_language?: 'name_ua' | 'name_en' | 'name_native' | null;
     /**
+     * Favourites Tab
+     */
+    favourites_tab?:
+        | 'collection'
+        | 'character'
+        | 'person'
+        | 'anime'
+        | 'manga'
+        | 'novel'
+        | null;
+    /**
      * Effect
      */
     effect?: 'snowfall' | 'sakura' | null;
@@ -6157,6 +6168,17 @@ export type UiPreferencesOutput = {
      * Name Language
      */
     name_language?: 'name_ua' | 'name_en' | 'name_native' | null;
+    /**
+     * Favourites Tab
+     */
+    favourites_tab?:
+        | 'collection'
+        | 'character'
+        | 'person'
+        | 'anime'
+        | 'manga'
+        | 'novel'
+        | null;
     /**
      * Effect
      */

@@ -15,6 +15,23 @@ describe('applySessionUIPatch', () => {
         );
         expect(payload.styles).toEqual({});
         expect(payload.preferences).toEqual(next.preferences);
+        expect(payload.preferences).not.toHaveProperty('favourites_tab');
+    });
+
+    it('sends the saved document along with the favourites tab', () => {
+        const saved = {
+            styles: { brand: { l: 0.5, c: 0.2, h: 10 } },
+            preferences: { title_language: 'title_en' as const },
+        };
+        const { payload } = applySessionUIPatch(saved, {
+            preferences: { favourites_tab: 'character' },
+        });
+
+        expect(payload.styles).toEqual(saved.styles);
+        expect(payload.preferences).toMatchObject({
+            title_language: 'title_en',
+            favourites_tab: 'character',
+        });
     });
 
     it('sends only the styles that differ from the defaults', () => {

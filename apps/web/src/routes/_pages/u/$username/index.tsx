@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import {
-    ContentTypeEnum,
     serviceUserActivityOptions,
     serviceUserStatsOptions,
     userWatchStatsOptions,
@@ -18,6 +17,7 @@ import {
     UserListStats,
 } from '@/features/users';
 import {
+    loadUserFavouritesTab,
     userArticlesPreviewOptions,
     userFavouritesOptions,
     userHistoryPreviewOptions,
@@ -39,13 +39,16 @@ export const Route = createFileRoute('/_pages/u/$username/')({
             queryClient.prefetchQuery(
                 serviceUserActivityOptions({ path, client: apiClient }),
             ),
-            queryClient.prefetchInfiniteQuery(
-                userFavouritesOptions(
-                    username,
-                    ContentTypeEnum.ANIME,
-                    { preview: true },
-                    apiClient,
-                ),
+            loadUserFavouritesTab(username, { queryClient, apiClient }).then(
+                (type) =>
+                    queryClient.prefetchInfiniteQuery(
+                        userFavouritesOptions(
+                            username,
+                            type,
+                            { preview: true },
+                            apiClient,
+                        ),
+                    ),
             ),
             queryClient.prefetchInfiniteQuery(
                 userHistoryPreviewOptions(username, apiClient),
@@ -72,7 +75,7 @@ function UserPage() {
                 </div>
                 <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-8">
                     <div className="order-3 lg:order-0">
-                        <UserFavorites />
+                        <UserFavorites key={username} />
                     </div>
                     <div className="order-4 lg:order-0">
                         <UserArticles />

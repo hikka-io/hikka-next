@@ -8,7 +8,10 @@ export { default as UserListNavbar } from './list/user-list-navbar';
 export { default as UserActivity } from './profile/user-activity';
 export { default as UserArticles } from './profile/user-articles';
 export { default as UserCollections } from './profile/user-collections';
-export { default as UserFavorites } from './profile/user-favorites';
+export {
+    default as UserFavorites,
+    FAVORITE_OPTIONS,
+} from './profile/user-favorites';
 export { default as UserHistory } from './profile/user-history';
 export {
     default as UserListStats,

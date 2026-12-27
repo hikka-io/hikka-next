@@ -1,5 +1,6 @@
 import { useRouter } from '@tanstack/react-router';
 
+import { ContentTypeEnum, type FavouriteContentTypeEnum } from '@hikka/api';
 import {
     NAME_LANGUAGE_OPTIONS,
     SECONDARY_TITLE_LANGUAGE_OPTIONS,
@@ -21,6 +22,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { FAVORITE_OPTIONS } from '@/features/users';
 import { useSessionUI, useUpdateSessionUI } from '@/services/session';
 import { useTheme } from '@/services/theme-provider';
 import { clearNsfwConsent } from '@/utils/cookies';
@@ -64,6 +66,13 @@ const GeneralSettings = () => {
                     | 'name_ua'
                     | 'name_en'
                     | 'name_native',
+            },
+        });
+
+    const handleChangeFavouritesTab = (value: string[]) =>
+        update({
+            preferences: {
+                favourites_tab: value[0] as FavouriteContentTypeEnum,
             },
         });
 
@@ -173,6 +182,45 @@ const GeneralSettings = () => {
                                     ({ value, label }) => (
                                         <SelectItem key={value} value={value}>
                                             {label}
+                                        </SelectItem>
+                                    ),
+                                )}
+                            </SelectGroup>
+                        </SelectList>
+                    </SelectContent>
+                </Select>
+            </div>
+
+            <div className="flex w-full flex-col gap-2">
+                <div className="flex flex-col gap-1">
+                    <Label>Вкладка улюблених за замовчуванням</Label>
+                    <span className="text-muted-foreground text-xs">
+                        Відкривається першою у вашому профілі для всіх
+                        відвідувачів
+                    </span>
+                </div>
+
+                <Select
+                    value={[
+                        preferences.favourites_tab ?? ContentTypeEnum.ANIME,
+                    ]}
+                    onValueChange={handleChangeFavouritesTab}
+                >
+                    <SelectTrigger>
+                        <SelectValue placeholder="Виберіть вкладку..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectList>
+                            <SelectGroup>
+                                {FAVORITE_OPTIONS.map(
+                                    ({ value, label, icon: Icon }) => (
+                                        <SelectItem key={value} value={value}>
+                                            <div className="flex items-center gap-2">
+                                                {Icon && (
+                                                    <Icon className="text-[1.2rem]" />
+                                                )}
+                                                {label}
+                                            </div>
                                         </SelectItem>
                                     ),
                                 )}
