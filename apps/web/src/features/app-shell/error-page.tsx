@@ -8,9 +8,10 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import Image from '@/components/ui/image';
-import { Link } from '@/utils/navigation';
+import { useCurrentUrl } from '@/utils/navigation';
 
 const ErrorPage: React.FC<ErrorComponentProps> = (props) => {
+    const currentUrl = useCurrentUrl();
     const details =
         props.error instanceof Error
             ? (props.error.stack ?? props.error.message)
@@ -47,34 +48,38 @@ const ErrorPage: React.FC<ErrorComponentProps> = (props) => {
                         Щось пішло не так
                     </h1>
                     <p className="text-muted-foreground">
-                        Сталася непередбачена помилка. Спробуйте ще раз або
-                        поверніться на головну.
+                        Не вдалося відкрити сторінку. Оновіть її або поверніться
+                        на головну.
                     </p>
                 </div>
 
                 {details && (
-                    <Collapsible defaultOpen className="w-full">
+                    <Collapsible className="w-full">
                         <CollapsibleTrigger className="group flex w-full items-center justify-center gap-1 text-muted-foreground text-sm transition-colors hover:text-foreground">
                             Технічні деталі
                             <MaterialSymbolsKeyboardArrowDownRounded className="size-5 transition-transform group-data-open:rotate-180" />
                         </CollapsibleTrigger>
                         <CollapsibleContent>
-                            <pre className="mt-3 max-h-48 select-text overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border surface-inset p-4 text-left font-mono text-muted-foreground text-xs">
+                            <pre className="surface-inset mt-3 max-h-48 select-text overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border p-4 text-left font-mono text-muted-foreground text-xs">
                                 {details}
                             </pre>
                         </CollapsibleContent>
                     </Collapsible>
                 )}
 
+                {/* Native links recover even when the router or hydration failed. */}
                 <div className="flex w-full flex-col gap-4 sm:flex-row">
                     <Button
-                        className="flex-1"
-                        variant="outline"
-                        onClick={() => props.reset()}
+                        className="sm:flex-1"
+                        render={<a href={currentUrl.replace(/^[/\\]+/, '/')} />}
                     >
-                        Спробувати ще раз
+                        Оновити сторінку
                     </Button>
-                    <Button className="flex-1" render={<Link to="/" />}>
+                    <Button
+                        className="sm:flex-1"
+                        variant="outline"
+                        render={<a href="/" />}
+                    >
                         На головну
                     </Button>
                 </div>

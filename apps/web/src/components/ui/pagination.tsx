@@ -1,10 +1,4 @@
-import {
-    type ChangeEvent,
-    type FC,
-    useCallback,
-    useEffect,
-    useState,
-} from 'react';
+import { type ChangeEvent, useState } from 'react';
 
 import { range } from '@antfu/utils';
 
@@ -12,7 +6,6 @@ import { POSITIVE_INTEGER_PATTERN } from '@hikka/core';
 
 import AntDesignArrowLeftOutlined from '@/components/icons/ant-design/AntDesignArrowLeftOutlined';
 import AntDesignArrowRightOutlined from '@/components/icons/ant-design/AntDesignArrowRightOutlined';
-import { useIsDesktop } from '@/services/hooks/use-media-query';
 import { cn } from '@/utils/cn';
 
 import { Button } from './button';
@@ -28,58 +21,18 @@ type Props = {
 
 type PaginationType = number | 'empty' | 'input';
 
-const PaginationEmpty: FC = () => {
-    return (
-        <Button
-            size="icon-md"
-            variant="ghost"
-            disabled
-            className={cn('size-9 sm:size-10')}
-        >
-            ...
-        </Button>
-    );
-};
+const PAGE_CONTROL_SIZE = 'h-10 w-9 min-w-0 shrink sm:w-10';
 
-type PaginationButtonProps = {
-    value: number;
-    page: number;
-    setPage: (page: number) => void;
-};
+// Keep both neighbours visible even when both ends of the list have gaps.
+function paginationItems(page: number, pages: number): PaginationType[] {
+    if (pages <= 7) return range(1, pages + 1);
+    if (page <= 4) return [1, 2, 3, 4, 5, 'input', pages];
+    if (page >= pages - 3) return [1, 'input', ...range(pages - 4, pages + 1)];
 
-const PaginationButton: FC<PaginationButtonProps> = ({
-    value,
-    page,
-    setPage,
-}) => {
-    return (
-        <Button
-            size="icon-md"
-            variant="ghost"
-            disabled={!value}
-            onClick={() => value && setPage(value)}
-            className={cn(
-                'size-9 sm:size-10',
-                value === page &&
-                    cn('border', SELECTED_TINT, SELECTED_TINT_HOVER),
-            )}
-        >
-            {value}
-        </Button>
-    );
-};
+    return [1, 'empty', page - 1, page, page + 1, 'input', pages];
+}
 
-type PaginationInputProps = {
-    pages: number;
-    page: number;
-    setPage: (page: number) => void;
-};
-
-const PaginationInput: FC<PaginationInputProps> = ({
-    page,
-    setPage,
-    pages,
-}) => {
+const PaginationInput = ({ setPage, pages }: Omit<Props, 'page'>) => {
     const [pageToMove, setPageToMove] = useState<string>('');
 
     const handleMoveToPage = (event: ChangeEvent<HTMLInputElement>) => {
@@ -92,12 +45,11 @@ const PaginationInput: FC<PaginationInputProps> = ({
         setPageToMove(value);
     };
 
-    useEffect(() => {
-        setPageToMove('');
-    }, [page]);
-
     return (
         <Input
+            aria-label={`Перейти до сторінки від 1 до ${pages}`}
+            inputMode="numeric"
+            enterKeyHint="go"
             value={pageToMove}
             placeholder="..."
             onChange={handleMoveToPage}
@@ -111,101 +63,89 @@ const PaginationInput: FC<PaginationInputProps> = ({
                 }
             }}
             className={cn(
-                'size-9 text-center sm:size-10',
-                pageToMove && 'w-16 sm:w-16',
+                PAGE_CONTROL_SIZE,
+                'px-0.5 text-center',
+                pageToMove && 'w-14 sm:w-16',
             )}
         />
     );
 };
 
 const Pagination = ({ page, pages, setPage }: Props) => {
-    const isDesktop = useIsDesktop();
-
-    const generatePaginationArr = useCallback(() => {
-        const pagArr: PaginationType[] = [1];
-
-        if (pages >= 7) {
-            if (pages - page <= 2) {
-                pagArr.push('input');
-                pagArr.push(
-                    ...range(pages - 4 + (isDesktop ? 0 : 2), pages + 1),
-                );
-
-                return pagArr;
-            }
-
-            if (page < 5 - Number(!isDesktop)) {
-                pagArr.push(...range(2, 6 - (isDesktop ? 0 : 2)));
-                pagArr.push('input');
-                pagArr.push(pages);
-
-                return pagArr;
-            }
-
-            pagArr.push('empty');
-            pagArr.push(
-                ...range(
-                    page - Number(isDesktop),
-                    page + 1 + Number(isDesktop),
-                ),
-            );
-            pagArr.push('input');
-            pagArr.push(pages);
-
-            return pagArr;
-        }
-
-        pagArr.push(...range(2, pages + 1));
-
-        return pagArr;
-    }, [page, pages, isDesktop]);
-
     return (
-        <div className="flex w-full justify-center gap-2">
+        <nav
+            aria-label="Сторінки"
+            className="flex w-full items-center justify-center gap-0.5 sm:gap-2"
+        >
             <Button
+                aria-label="Попередня сторінка"
                 size="icon-md"
                 variant="ghost"
                 onClick={() => setPage(page - 1)}
                 disabled={page === 1}
-                className={cn('size-9 text-xs sm:size-10')}
+                className={PAGE_CONTROL_SIZE}
             >
                 <AntDesignArrowLeftOutlined />
             </Button>
-            {generatePaginationArr().map((value, index) => {
+            {paginationItems(page, pages).map((value) => {
                 if (typeof value === 'number') {
                     return (
-                        <PaginationButton
-                            key={index}
-                            value={value}
-                            page={page}
-                            setPage={setPage}
-                        />
+                        <Button
+                            key={value}
+                            size="icon-md"
+                            variant="ghost"
+                            aria-current={value === page ? 'page' : undefined}
+                            onClick={() => setPage(value)}
+                            className={cn(
+                                PAGE_CONTROL_SIZE,
+                                'tabular-nums max-sm:text-xs',
+                                value === page &&
+                                    cn(
+                                        'border',
+                                        SELECTED_TINT,
+                                        SELECTED_TINT_HOVER,
+                                    ),
+                            )}
+                        >
+                            {value}
+                        </Button>
                     );
                 }
 
                 if (value === 'empty') {
-                    return <PaginationEmpty key={index} />;
+                    return (
+                        <span
+                            key={value}
+                            aria-hidden
+                            className={cn(
+                                PAGE_CONTROL_SIZE,
+                                'grid place-items-center text-muted-foreground',
+                            )}
+                        >
+                            …
+                        </span>
+                    );
                 }
 
                 return (
                     <PaginationInput
-                        page={page}
+                        key={`jump-${page}`}
                         setPage={setPage}
                         pages={pages}
-                        key={index}
                     />
                 );
             })}
             <Button
+                aria-label="Наступна сторінка"
                 size="icon-md"
                 variant="ghost"
                 onClick={() => setPage(page + 1)}
                 disabled={page === pages}
-                className={cn('size-9 text-xs sm:size-10')}
+                className={PAGE_CONTROL_SIZE}
             >
                 <AntDesignArrowRightOutlined />
             </Button>
-        </div>
+        </nav>
     );
 };
 
@@ -219,8 +159,11 @@ export const StickyPagination = ({ page, pages, setPage }: Props) => {
     }
 
     return (
-        <div className="sticky bottom-[calc(var(--tab-bar-height)+1rem)] z-10 mx-auto flex w-fit items-center">
-            <Card variant="glass" className="flex-row gap-2 px-3 py-2">
+        <div className="sticky bottom-[calc(var(--tab-bar-height)+1rem)] z-10 mx-auto flex w-fit max-w-full items-center">
+            <Card
+                variant="glass"
+                className="min-w-0 flex-row px-1 py-2 sm:px-3"
+            >
                 <Pagination page={page} pages={pages} setPage={setPage} />
             </Card>
         </div>
