@@ -111,11 +111,13 @@ export function traitDescription({ key, value, edits, favourites }: Trait) {
     }
 }
 
-const topPercent = (percentile: number) =>
-    Math.max(1, Math.round((1 - percentile) * 100));
+function topPercent(percentile: number) {
+    const top = (1 - percentile) * 100;
+    return top >= 1 ? Math.round(top) : Math.max(0.01, top);
+}
 
 export const rankLabel = (percentile: number) =>
-    percentile >= 0.6 ? `топ ${topPercent(percentile)}%` : '—';
+    percentile >= 0.6 ? `топ ${uk(topPercent(percentile))}%` : '—';
 
 export function rankExplanation({ key, percentile }: Trait) {
     if (percentile < 0.6)
@@ -125,7 +127,7 @@ export function rankExplanation({ key, percentile }: Trait) {
         key === 'critic'
             ? 'відхилення від середньої менше'
             : 'результат нижчий';
-    return `Топ ${top}% означає, що приблизно у ${100 - top}% учасників із цією рисою ${comparison}.`;
+    return `Топ ${uk(top)}% означає, що приблизно у ${uk(100 - top)}% учасників із цією рисою ${comparison}.`;
 }
 
 export function traitExplanation(row: Trait) {

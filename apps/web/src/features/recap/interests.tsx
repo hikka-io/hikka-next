@@ -26,6 +26,7 @@ import {
     yearBins,
 } from './format';
 import { RecapHint } from './hints';
+import { rankLabel } from './ornament';
 import type { Recap } from './types';
 import { useRecapName } from './use-recap-name';
 
@@ -758,7 +759,7 @@ export function Together({
                                 <p>
                                     <b>Завершено {titles(done)}.</b>{' '}
                                     {hikka.titles_percentile >= 0.99
-                                        ? 'Цей результат входить до топ 1% серед активних користувачів Hikka.'
+                                        ? `Цей результат входить до ${rankLabel(hikka.titles_percentile)} серед активних користувачів Hikka.`
                                         : `Це більше, ніж у ${percent(hikka.titles_percentile)} активних користувачів Hikka.`}
                                 </p>
                             </div>

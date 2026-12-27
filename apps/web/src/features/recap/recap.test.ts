@@ -30,6 +30,8 @@ import {
 import {
     drawOrnament,
     ornament,
+    rankExplanation,
+    rankLabel,
     rarityLabel,
     traitName,
     traitValue,
@@ -291,6 +293,23 @@ describe('profile ornament', () => {
             { key: 'critic', percentile: 0.94, value: 1.5 },
         ],
     };
+    it.each([
+        [1, 'топ 0,01%'],
+        [0.9999, 'топ 0,01%'],
+        [0.999, 'топ 0,1%'],
+        [0.9975, 'топ 0,25%'],
+        [0.99, 'топ 1%'],
+        [0.93, 'топ 7%'],
+        [0.6, 'топ 40%'],
+        [0.59, '—'],
+    ] as const)('formats percentile %s as %s', (percentile, label) => {
+        expect(rankLabel(percentile)).toBe(label);
+    });
+    it('explains a top contributor’s rank at the same precision as the label', () => {
+        expect(
+            rankExplanation({ ...sample.traits[0], percentile: 1 }),
+        ).toContain('Топ 0,01% означає, що приблизно у 99,99%');
+    });
     it('uses the actual score direction and contribution details even on secondary types', () => {
         expect(traitName(sample, sample.type)).toBe('Щедрий критик');
         expect(traitName(sample, sample.suffix)).toBe('Куратор колекцій');

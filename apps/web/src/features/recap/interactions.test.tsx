@@ -403,8 +403,10 @@ describe('community and contributions', () => {
     });
 
     it.each([
-        [1, 'топ 1%'],
-        [0.99999, 'топ 1%'],
+        [1, 'топ 0,01%'],
+        [0.99999, 'топ 0,01%'],
+        [0.9975, 'топ 0,25%'],
+        [0.99, 'топ 1%'],
         [0.875, 'більше, ніж у 87,5%'],
     ] as const)(
         'describes the completion percentile %s without claiming to outrank everyone',

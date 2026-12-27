@@ -78,7 +78,7 @@
         display: grid;
         width: 100%;
         text-align: left;
-        grid-template-columns: 14px minmax(142px, auto) minmax(20px, 1fr) 64px 64px;
+        grid-template-columns: 14px minmax(142px, auto) minmax(20px, 1fr) 64px 80px;
         gap: 12px;
         align-items: center;
         padding-block: 6px;
@@ -280,7 +280,7 @@
             margin-top: 14px;
         }
         .ty-ax button {
-            grid-template-columns: 12px 142px minmax(16px, 1fr) 48px 56px;
+            grid-template-columns: 12px 142px minmax(16px, 1fr) 48px 68px;
             gap: 8px;
             padding-block: 4px;
         }
@@ -292,7 +292,7 @@
 
     @media (max-width: 379px) {
         .ty-ax button {
-            grid-template-columns: 10px 123px minmax(5px, 1fr) 43px 48px;
+            grid-template-columns: 10px 123px minmax(5px, 1fr) 43px 68px;
             gap: 5px;
             font-size: 12px;
         }
