@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum } from '@hikka/api';
 import { contentDetailSearchSchema } from '@hikka/core';
@@ -14,7 +13,7 @@ import {
 import { contentInfoOptions } from '@/utils/api/content-queries';
 
 export const Route = createFileRoute('/_pages/manga/$slug')({
-    validateSearch: zodValidator(contentDetailSearchSchema),
+    validateSearch: contentDetailSearchSchema,
     loader: ({ params, context }) =>
         loadContentDetail(ContentTypeEnum.MANGA, params.slug, context),
     head: ({ loaderData }) =>

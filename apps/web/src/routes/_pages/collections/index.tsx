@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { collectionsSearchSchema } from '@hikka/core';
 
@@ -27,7 +26,7 @@ import { Link } from '@/utils/navigation';
 import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/collections/')({
-    validateSearch: zodValidator(collectionsSearchSchema),
+    validateSearch: collectionsSearchSchema,
     beforeLoad: ({ search }) => {
         if (!search.page) {
             throw redirect({

@@ -137,7 +137,7 @@ export const zArticleContentArgs = z.object({
  */
 export const zArticleArgs = z.object({
     title: z.string().min(3).max(255),
-    document: z.array(z.record(z.unknown())).min(1),
+    document: z.array(z.record(z.string(), z.unknown())).min(1),
     content: zArticleContentArgs.nullish(),
     tags: z.array(z.string()).max(3),
     draft: z.boolean().optional().default(true),
@@ -430,7 +430,7 @@ export const zDigestResponse = z.object({
     container: zDigestContainerResponse.nullable(),
     created: z.number().int(),
     updated: z.number().int(),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
     name: z.string(),
 });
 
@@ -440,7 +440,7 @@ export const zDigestResponse = z.object({
 export const zEditArgs = z.object({
     description: z.string().max(2048).nullish(),
     auto: z.boolean().optional().default(false),
-    after: z.record(z.unknown()),
+    after: z.record(z.string(), z.unknown()),
 });
 
 /**
@@ -819,7 +819,7 @@ export const zImportReadArgs = z.object({
     my_read_volumes: z.number().int().gte(0).lte(10000),
     my_score: z.number().int().gte(0).lte(10),
     my_status: zImportReadStatusEnum,
-    my_comments: z.union([z.string(), z.record(z.unknown())]),
+    my_comments: z.union([z.string(), z.record(z.string(), z.unknown())]),
     my_times_read: z.number().int().gte(0),
 });
 
@@ -851,7 +851,7 @@ export const zImportWatchArgs = z.object({
     my_times_watched: z.number().int().gte(0).optional().default(0),
     my_score: z.number().int().gte(0).lte(10).optional().default(0),
     my_status: zImportWatchStatusEnum,
-    my_comments: z.union([z.string(), z.record(z.unknown())]),
+    my_comments: z.union([z.string(), z.record(z.string(), z.unknown())]),
 });
 
 /**
@@ -1654,7 +1654,7 @@ export const zAnimeInfoResponse = z.object({
     videos: z.array(zAnimeVideoResponse),
     ost: z.array(zAnimeOstResponse),
     stats: zAnimeStatsResponse,
-    schedule: z.array(z.record(z.unknown())),
+    schedule: z.array(z.record(z.string(), z.unknown())),
     translated_ua: z.boolean(),
     mal_id: z.number().int(),
 });
@@ -2368,7 +2368,7 @@ export const zArticleDocumentResponse = z.object({
             zArticleMangaNovelContentResponse,
         ])
         .nullable(),
-    document: z.array(z.record(z.unknown())),
+    document: z.array(z.record(z.string(), z.unknown())),
 });
 
 /**
@@ -2395,7 +2395,7 @@ export const zArticlePreviewResponse = z.object({
             zArticleMangaNovelContentResponse,
         ])
         .nullable(),
-    preview: z.array(z.record(z.unknown())),
+    preview: z.array(z.record(z.string(), z.unknown())),
 });
 
 /**
@@ -2509,7 +2509,7 @@ export const zClientPaginationResponse = z.object({
 /**
  * CommentResponse
  */
-export const zCommentResponse: z.AnyZodObject = z.object({
+export const zCommentResponse: z.ZodObject = z.object({
     data_type: z.literal('comment'),
     replies: z
         .array(z.lazy(() => zCommentResponse))
@@ -2527,7 +2527,7 @@ export const zCommentResponse: z.AnyZodObject = z.object({
     vote_score: z.number().int(),
     reference: z.string(),
     my_score: z.number().int(),
-    preview: z.record(z.unknown()),
+    preview: z.record(z.string(), z.unknown()),
     hidden: z.boolean(),
     depth: z.number().int(),
 });
@@ -2558,7 +2558,7 @@ export const zCommentResponseFeed = z.object({
     vote_score: z.number().int(),
     reference: z.string(),
     my_score: z.number().int(),
-    preview: z.record(z.unknown()),
+    preview: z.record(z.string(), z.unknown()),
     hidden: z.boolean(),
     depth: z.number().int(),
 });
@@ -2575,9 +2575,9 @@ export const zEditResponse = z.object({
     edit_id: z.number().int(),
     moderator: zUserResponse.nullable(),
     author: zUserResponse.nullable(),
-    before: z.record(z.unknown()).nullable(),
+    before: z.record(z.string(), z.unknown()).nullable(),
     system_edit: z.boolean(),
-    after: z.record(z.unknown()),
+    after: z.record(z.string(), z.unknown()),
     content: z.discriminatedUnion('data_type', [
         zAnimeResponse,
         zMangaResponse,
@@ -2601,10 +2601,10 @@ export const zEditSimpleResponse = z.object({
     edit_id: z.number().int(),
     moderator: zUserResponse.nullable(),
     author: zUserResponse.nullable(),
-    before: z.record(z.unknown()).nullable(),
+    before: z.record(z.string(), z.unknown()).nullable(),
     system_edit: z.boolean(),
-    after: z.record(z.unknown()),
-    content: z.record(z.unknown()),
+    after: z.record(z.string(), z.unknown()),
+    content: z.record(z.string(), z.unknown()),
 });
 
 /**
@@ -2649,7 +2649,7 @@ export const zHistoryResponse = z.object({
     user: zUserResponse,
     history_type: zHistoryTypeEnum,
     reference: z.string(),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
 });
 
 /**
@@ -2669,7 +2669,7 @@ export const zNotificationResponse = z.object({
     created: z.number().int(),
     reference: z.string(),
     seen: z.boolean(),
-    data: z.record(z.unknown()),
+    data: z.record(z.string(), z.unknown()),
 });
 
 /**
@@ -2775,7 +2775,7 @@ export const zValidationError = z.object({
     msg: z.string(),
     type: z.string(),
     input: z.unknown().optional(),
-    ctx: z.record(z.unknown()).optional(),
+    ctx: z.record(z.string(), z.unknown()).optional(),
 });
 
 /**

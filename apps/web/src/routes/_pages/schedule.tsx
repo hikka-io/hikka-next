@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { scheduleSearchSchema } from '@hikka/core';
 
@@ -20,7 +19,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/schedule')({
-    validateSearch: zodValidator(scheduleSearchSchema),
+    validateSearch: scheduleSearchSchema,
     loaderDeps: ({ search }) => search,
     loader: async ({ context: { queryClient, apiClient }, deps }) => {
         await queryClient.prefetchInfiniteQuery(

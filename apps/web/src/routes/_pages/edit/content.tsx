@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { editContentSearchSchema } from '@hikka/core';
 
@@ -26,7 +25,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/edit/content')({
-    validateSearch: zodValidator(editContentSearchSchema),
+    validateSearch: editContentSearchSchema,
     head: () =>
         generateHeadMeta({
             title: 'Незаповнений контент',

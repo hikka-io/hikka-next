@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import {
     type CommentContentTypeEnum,
@@ -43,7 +42,7 @@ import {
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/comments/$content_type/$slug/')({
-    validateSearch: zodValidator(commentsSearchSchema),
+    validateSearch: commentsSearchSchema,
     beforeLoad: ({ params, context }) => {
         if (params.content_type === ContentTypeEnum.CONTAINER)
             return redirectToContainer(params.slug, undefined, context);

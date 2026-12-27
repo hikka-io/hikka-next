@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum } from '@hikka/api';
 import { animeSearchSchema } from '@hikka/core';
@@ -9,7 +8,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/anime/')({
-    validateSearch: zodValidator(animeSearchSchema),
+    validateSearch: animeSearchSchema,
     head: () =>
         generateHeadMeta({
             title: 'Аніме',

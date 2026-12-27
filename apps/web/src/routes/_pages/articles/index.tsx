@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { getArticleTopOptions, paginationPageParam } from '@hikka/api';
 import { articlesSearchSchema } from '@hikka/core';
@@ -18,7 +17,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/articles/')({
-    validateSearch: zodValidator(articlesSearchSchema),
+    validateSearch: articlesSearchSchema,
     loaderDeps: ({ search }) => search,
     loader: async ({ context: { queryClient, apiClient }, deps }) => {
         await Promise.all([

@@ -94,7 +94,8 @@ export default defineConfig({
         { name: '@hey-api/sdk', validator: { response: 'zod' } },
         {
             name: 'zod',
-            // Zod 3 parseAsync runs every union branch and allocates a promise per node; no schema is async.
+            compatibilityVersion: 4,
+            // All response schemas are synchronous.
             $resolvers: {
                 validator: {
                     response: ({ $, symbols }) =>

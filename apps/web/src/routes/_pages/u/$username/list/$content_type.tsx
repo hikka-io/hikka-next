@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum, type MainContentTypeEnum } from '@hikka/api';
 import { CONTENT_TYPES, userlistSearchSchema } from '@hikka/core';
@@ -28,7 +27,7 @@ import { awaitOnServer } from '@/utils/api/loader-prefetch';
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/u/$username/list/$content_type')({
-    validateSearch: zodValidator(userlistSearchSchema),
+    validateSearch: userlistSearchSchema,
     loaderDeps: ({ search }) => search,
     beforeLoad: ({ params, search }) => {
         const { username, content_type } = params;

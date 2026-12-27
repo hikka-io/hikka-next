@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { editsTopInfiniteOptions, paginationPageParam } from '@hikka/api';
 import { editSearchSchema } from '@hikka/core';
@@ -25,7 +24,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/edit/')({
-    validateSearch: zodValidator(editSearchSchema),
+    validateSearch: editSearchSchema,
     beforeLoad: ({ search }) => {
         if (!search.page) {
             throw redirect({

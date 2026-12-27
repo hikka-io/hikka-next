@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { collectionNewSearchSchema } from '@hikka/core';
 
@@ -10,7 +9,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/collections/new')({
     staticData: { immersive: true },
-    validateSearch: zodValidator(collectionNewSearchSchema),
+    validateSearch: collectionNewSearchSchema,
     beforeLoad: async ({ context: { queryClient } }) => {
         requireAuth(queryClient);
     },

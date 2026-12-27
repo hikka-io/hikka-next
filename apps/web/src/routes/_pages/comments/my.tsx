@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum } from '@hikka/api';
 import { commentsSearchSchema } from '@hikka/core';
@@ -7,7 +6,7 @@ import { commentsSearchSchema } from '@hikka/core';
 import { requireAuth } from '@/utils/auth';
 
 export const Route = createFileRoute('/_pages/comments/my')({
-    validateSearch: zodValidator(commentsSearchSchema),
+    validateSearch: commentsSearchSchema,
     beforeLoad: ({ context: { queryClient }, search }) => {
         const session = requireAuth(queryClient);
 

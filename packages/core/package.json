@@ -27,14 +27,14 @@
         "@tanstack/query-core": "^5.104.0",
         "date-fns": "^4.1.0",
         "marked": "^12.0.1",
-        "zod": "^3.25.76"
+        "zod": "^4.6.7"
     },
     "devDependencies": {
         "@tanstack/router-core": "^1.171.38",
         "@types/node": "^22.12.0",
-        "rimraf": "^5.0.1",
+        "rimraf": "^6.1.6",
         "tsdown": "^0.23.7",
         "typescript": "6.0.3",
-        "vitest": "^4.1.9"
+        "vitest": "^4.1.12"
     }
 }

@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 import { z } from 'zod';
 
 import { recapPath } from '@hikka/core';
@@ -12,9 +11,9 @@ import { getPublicSiteUrl, SITE_ORIGIN } from '@/utils/url';
 export const Route = createFileRoute('/recap/2026/$username')({
     staticData: { forcedTheme: 'dark', immersive: true },
     headers: () => ({ 'Cache-Control': 'private, no-store' }),
-    validateSearch: zodValidator(
-        z.object({ comment: z.string().uuid().optional().catch(undefined) }),
-    ),
+    validateSearch: z.object({
+        comment: z.string().uuid().optional().catch(undefined),
+    }),
     loader: ({ context, params }) => loadRecap(context, params.username),
     head: ({ params: { username }, loaderData }) => {
         const title = `Підсумки 2026 · @${username} — Hikka`;

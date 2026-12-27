@@ -6,72 +6,29 @@ import { API_LIMITS } from './limits';
 
 type Bound = 'min' | 'max';
 type Range = Partial<Record<Bound, number>>;
-type Check = {
-    kind: string;
-    value?: number;
-    inclusive?: boolean;
-    regex?: RegExp;
-};
 
-// Reads zod v3 internals (`_def.checks`, `_def.innerType`, array `_def.minLength`); rewrite for zod 4.
-const zodV3 = {
-    unwrap(schema: z.ZodTypeAny): z.ZodTypeAny {
-        const inner = schema._def.innerType as z.ZodTypeAny | undefined;
-        return inner ? zodV3.unwrap(inner) : schema;
-    },
-
-    range(schema: z.ZodTypeAny): Record<Bound, number | null> {
-        const def = zodV3.unwrap(schema)._def;
-
-        if (def.typeName === z.ZodFirstPartyTypeKind.ZodArray) {
-            return {
-                min: def.minLength?.value ?? null,
-                max: def.maxLength?.value ?? null,
-            };
-        }
-
-        if (
-            def.typeName !== z.ZodFirstPartyTypeKind.ZodString &&
-            def.typeName !== z.ZodFirstPartyTypeKind.ZodNumber
-        ) {
-            throw new Error(`no length or range reader for ${def.typeName}`);
-        }
-
-        const read = (kind: Bound) => {
-            const checks = (def.checks as Check[]).filter(
-                (check) => check.kind === kind,
-            );
-
-            if (checks.length > 1 || checks[0]?.inclusive === false) {
-                throw new Error(`${kind} is not a single inclusive bound`);
-            }
-
-            return checks[0]?.value ?? null;
-        };
-
-        return { min: read('min'), max: read('max') };
-    },
-
-    pattern(schema: z.ZodTypeAny): RegExp | undefined {
-        const checks = (zodV3.unwrap(schema)._def.checks ?? []) as Check[];
-
-        return checks.find((check) => check.kind === 'regex')?.regex;
-    },
-};
-
-const field = (ref: string): z.ZodTypeAny => {
+const field = (ref: string) => {
     const [schemaName, key] = ref.split('.');
     const schema = (gen as Record<string, unknown>)[schemaName];
     const carrier =
         schema instanceof z.ZodObject
-            ? (schema.shape as Record<string, z.ZodTypeAny>)[key]
+            ? (schema.shape as Record<string, z.ZodType>)[key]
             : undefined;
 
     if (!carrier) {
         throw new Error(`${ref} is not in zod.gen.ts`);
     }
 
-    return carrier;
+    let schemaField: z.core.$ZodType = carrier;
+    while (
+        schemaField instanceof z.ZodOptional ||
+        schemaField instanceof z.ZodNullable ||
+        schemaField instanceof z.ZodDefault
+    ) {
+        schemaField = schemaField.unwrap();
+    }
+
+    return z.toJSONSchema(schemaField);
 };
 
 const limitAt = (path: string): Range =>
@@ -199,14 +156,19 @@ const patternRows = Object.entries(PATTERN_PINS).flatMap(([path, refs]) =>
 
 describe('API_LIMITS', () => {
     it.each(rangeRows)('$leaf equals $ref', ({ ref, bound, expected }) => {
-        expect(zodV3.range(field(ref))[bound]).toBe(expected);
+        const schema = field(ref);
+        const limit =
+            bound === 'min'
+                ? (schema.minimum ?? schema.minLength ?? schema.minItems)
+                : (schema.maximum ?? schema.maxLength ?? schema.maxItems);
+        expect(limit).toBe(expected);
     });
 
     it.each(patternRows)('$path equals the $ref pattern', ({ path, ref }) => {
         const { min, max } = limitAt(path) as Required<Range>;
 
-        expect(String(zodV3.pattern(field(ref)))).toBe(
-            `/^[A-Za-z0-9][A-Za-z0-9_]{${min - 1},${max - 1}}$/`,
+        expect(field(ref).pattern).toBe(
+            `^[A-Za-z0-9][A-Za-z0-9_]{${min - 1},${max - 1}}$`,
         );
     });
 

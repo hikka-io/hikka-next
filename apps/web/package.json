@@ -48,7 +48,6 @@
         "@tanstack/react-router": "^1.170.45",
         "@tanstack/react-router-ssr-query": "^1.167.3",
         "@tanstack/react-start": "^1.169.3",
-        "@tanstack/zod-adapter": "^1.167.0",
         "@unpic/core": "^1.0.3",
         "@unpic/react": "^1.0.2",
         "class-variance-authority": "^0.7.1",
@@ -56,7 +55,6 @@
         "cmdk": "^1.1.1",
         "date-fns": "^4.1.0",
         "html-entities": "^2.6.0",
-        "i18next": "^23.16.5",
         "lodash-es": "^4.17.21",
         "lucide-react": "^1.49.0",
         "mdast-util-directive": "^3.1.0",
@@ -85,8 +83,7 @@
         "tailwind-merge": "^3.7.0",
         "tw-animate-css": "^1",
         "xml-js": "^1.6.11",
-        "zod": "^3.25.76",
-        "zod-i18n-map": "^2.27.0",
+        "zod": "^4.6.7",
         "zustand": "^5.0.15"
     },
     "devDependencies": {
@@ -105,10 +102,10 @@
         "@vitejs/plugin-react": "^6.1.1",
         "jsdom": "^29.1.1",
         "oxc-transform-react": "~0.145.0",
-        "rimraf": "^5.0.1",
+        "rimraf": "^6.1.6",
         "tailwindcss": "^4.3.3",
         "typescript": "6.0.3",
-        "vite": "^8.3.1",
-        "vitest": "^4.1.9"
+        "vite": "^8.4.6",
+        "vitest": "^4.1.12"
     }
 }

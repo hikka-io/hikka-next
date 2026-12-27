@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum, type EditContentTypeEnum } from '@hikka/api';
 import { editNewSearchSchema } from '@hikka/core';
@@ -13,7 +12,7 @@ import { contentInfoOptions } from '@/utils/api/content-queries';
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/edit/new')({
-    validateSearch: zodValidator(editNewSearchSchema),
+    validateSearch: editNewSearchSchema,
     beforeLoad: ({ search: { content_type, slug } }) => {
         if (!content_type || !slug) throw redirect({ to: '/edit' });
 

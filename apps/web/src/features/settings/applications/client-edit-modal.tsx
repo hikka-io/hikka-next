@@ -30,7 +30,7 @@ const formSchema = z.object({
     name: clientNameSchema,
     description: clientDescriptionSchema,
     endpoint: endpointSchema,
-    revoke_secret: z.coerce.boolean(),
+    revoke_secret: z.boolean(),
 });
 
 type Props = {

@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { feedSearchSchema } from '@hikka/core';
 
@@ -19,7 +18,7 @@ const HeaderWordmark = () => (
 );
 
 export const Route = createFileRoute('/_pages/')({
-    validateSearch: zodValidator(feedSearchSchema),
+    validateSearch: feedSearchSchema,
     head: () =>
         generateHeadMeta({
             title: 'Hikka - енциклопедія аніме, манґи та ранобе українською',

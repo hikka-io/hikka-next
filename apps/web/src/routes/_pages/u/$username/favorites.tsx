@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum, serviceUserStatsOptions } from '@hikka/api';
 import { favoritesSearchSchema } from '@hikka/core';
@@ -10,7 +9,7 @@ import { awaitOnServer } from '@/utils/api/loader-prefetch';
 import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/u/$username/favorites')({
-    validateSearch: zodValidator(favoritesSearchSchema),
+    validateSearch: favoritesSearchSchema,
     loaderDeps: ({ search }) => ({ type: search.type }),
     loader: async ({ params, deps, context: { queryClient, apiClient } }) => {
         const { username } = params;

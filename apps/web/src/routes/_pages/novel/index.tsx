@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { ContentTypeEnum } from '@hikka/api';
 import { novelSearchSchema } from '@hikka/core';
@@ -9,7 +8,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 import { SITE_ORIGIN } from '@/utils/url';
 
 export const Route = createFileRoute('/_pages/novel/')({
-    validateSearch: zodValidator(novelSearchSchema),
+    validateSearch: novelSearchSchema,
     head: () =>
         generateHeadMeta({
             title: 'Ранобе',

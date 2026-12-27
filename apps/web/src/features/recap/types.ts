@@ -17,7 +17,7 @@ const excerpt = z
             .replace(/\s+/g, ' ')
             .trim(),
     );
-const counts = z.record(number);
+const counts = z.record(z.string(), number);
 const months = z.array(number).length(12);
 const content = z.object({
     content_type: z.nativeEnum(ContentTypeEnum).nullish().catch(undefined),
@@ -89,7 +89,7 @@ const optional = <T extends z.ZodTypeAny>(schema: T) =>
 export const recapCoverSchema = z.object({
     version: z.literal(2),
     user: optional(z.object({ since: number.nullish() })),
-    status: z.record(z.object({ completed: number })),
+    status: z.record(z.string(), z.object({ completed: number })),
     planned: counts.default({}),
     chapters_total: number.default(0),
     volumes_total: number.default(0),
@@ -116,7 +116,7 @@ export const recapCoverSchema = z.object({
         z.object({
             episodes: number.optional(),
             anime_by_month: months.optional(),
-            reading_by_month: z.record(months).optional(),
+            reading_by_month: z.record(z.string(), months).optional(),
             chapters: counts.optional(),
         }),
     ),

@@ -11,6 +11,7 @@ ENV CI=true
 
 # Install dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ ./patches/
 COPY turbo.json ./
 COPY tsconfig.base.json ./
 COPY packages/api/package.json ./packages/api/

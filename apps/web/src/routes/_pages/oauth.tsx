@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { zodValidator } from '@tanstack/zod-adapter';
 
 import { getClientByReferenceOptions } from '@hikka/api';
 import { oauthSearchSchema } from '@hikka/core';
@@ -14,7 +13,7 @@ import { generateHeadMeta } from '@/utils/metadata';
 
 export const Route = createFileRoute('/_pages/oauth')({
     staticData: { headerless: true },
-    validateSearch: zodValidator(oauthSearchSchema),
+    validateSearch: oauthSearchSchema,
     beforeLoad: ({ search: { reference, scope } }) => {
         if (!reference || !scope) throw redirect({ to: '/' });
 

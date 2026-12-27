@@ -28,6 +28,8 @@ const UserHistoryPage: FC<Props> = ({ className }) => {
     const type = searchType || 'user';
 
     const handleChangeType = (value: string) => {
+        if (value !== 'user' && value !== 'following') return;
+
         router.navigate({
             to: '.',
             search: { type: value },
