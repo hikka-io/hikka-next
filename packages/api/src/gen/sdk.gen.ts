@@ -301,6 +301,12 @@ import type {
     MangaInfoData,
     MangaInfoErrors,
     MangaInfoResponses,
+    NotificationGroupsData,
+    NotificationGroupSeenData,
+    NotificationGroupSeenErrors,
+    NotificationGroupSeenResponses,
+    NotificationGroupsErrors,
+    NotificationGroupsResponses,
     NotificationsData,
     NotificationSeenData,
     NotificationSeenErrors,
@@ -567,6 +573,8 @@ import {
     zMalContentResponse,
     zMangaCharactersResponse,
     zMangaInfoResponse2,
+    zNotificationGroupSeenResponse,
+    zNotificationGroupsResponse,
     zNotificationSeenResponse,
     zNotificationsResponse,
     zNovelCharactersResponse,
@@ -657,6 +665,50 @@ export const notifications = <ThrowOnError extends boolean = false>(
     >({
         responseValidator: async (data) => zNotificationsResponse.parse(data),
         url: '/notifications',
+        ...options,
+    });
+
+/**
+ * Grouped notifications
+ *
+ * Notifications aggregated by type and day, newest activity first. Pagination counts groups, not notifications.
+ */
+export const notificationGroups = <ThrowOnError extends boolean = false>(
+    options?: Options<NotificationGroupsData, ThrowOnError>,
+): RequestResult<
+    NotificationGroupsResponses,
+    NotificationGroupsErrors,
+    ThrowOnError
+> =>
+    (options?.client ?? client).get<
+        NotificationGroupsResponses,
+        NotificationGroupsErrors,
+        ThrowOnError
+    >({
+        responseValidator: async (data) =>
+            zNotificationGroupsResponse.parse(data),
+        url: '/notifications/grouped',
+        ...options,
+    });
+
+/**
+ * Mark notification group as seen
+ */
+export const notificationGroupSeen = <ThrowOnError extends boolean = false>(
+    options: Options<NotificationGroupSeenData, ThrowOnError>,
+): RequestResult<
+    NotificationGroupSeenResponses,
+    NotificationGroupSeenErrors,
+    ThrowOnError
+> =>
+    (options.client ?? client).post<
+        NotificationGroupSeenResponses,
+        NotificationGroupSeenErrors,
+        ThrowOnError
+    >({
+        responseValidator: async (data) =>
+            zNotificationGroupSeenResponse.parse(data),
+        url: '/notifications/grouped/{group_reference}/seen',
         ...options,
     });
 

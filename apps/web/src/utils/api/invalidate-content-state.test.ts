@@ -290,7 +290,13 @@ describe('invalidation helpers', () => {
         [
             'invalidateNotifications',
             (queryClient) => invalidateNotifications(queryClient),
-            [expected(['notifications', 'unseenNotificationsCount'])],
+            [
+                expected([
+                    'notifications',
+                    'notificationGroups',
+                    'unseenNotificationsCount',
+                ]),
+            ],
         ],
         [
             'invalidateUserClients',
